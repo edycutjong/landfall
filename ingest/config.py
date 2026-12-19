@@ -1,0 +1,100 @@
+"""Path configuration and the licence guards every entry point goes through.
+
+The GRID data is licensed per participant and must never live in, or be written into, this
+repository. Two directories matter:
+
+* ``STL_DATA_DIR`` - the user's own clone of the official data starter (read-only).
+* ``LANDFALL_DERIVED_DIR`` - where derived data (DuckDB store, calibration tables) is written.
+
+Both are refused when they resolve inside the repository, so a mis-set variable fails loudly
+instead of quietly putting licensed data where ``git add`` could reach it.
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_DATA_DIR = "~/Data/stl-hackathon-2026-grid-starter"
+DEFAULT_DERIVED_DIR = "~/Data/landfall-derived"
+# Sub-paths of the official starter that landfall reads (starter README, "Repository layout").
+STARTER_EXPECTED = ("val/series.csv", "val-ability-supplements", "meta/games.csv")
+
+
+class ConfigError(RuntimeError):
+    """A path is missing, malformed or unsafe for licensed data."""
+
+
+def _resolve(raw: str) -> Path:
+    return Path(os.path.expandvars(os.path.expanduser(raw))).resolve()
+
+
+def is_inside(child: Path, parent: Path) -> bool:
+    try:
+        child.resolve().relative_to(parent.resolve())
+        return True
+    except ValueError:
+        return False
+
+
+@dataclass(frozen=True)
+class Paths:
+    data_dir: Path
+    derived_dir: Path
+
+    @property
+    def series_csv(self) -> Path:
+        return self.data_dir / "val" / "series.csv"
+
+    @property
+    def supplements_dir(self) -> Path:
+        return self.data_dir / "val-ability-supplements"
+
+    @property
+    def meta_dir(self) -> Path:
+        return self.data_dir / "meta"
+
+    def feed(self, series_id: str) -> Path:
+        return self.data_dir / "val" / f"events_{series_id}_grid.jsonl.zst"
+
+    def supplement(self, series_id: str) -> Path:
+        return self.supplements_dir / f"{series_id}.jsonl.zst"
+
+
+def load_paths(env: dict[str, str] | None = None, *, repo_root: Path = REPO_ROOT,
+               require_data: bool = True, create_derived: bool = True) -> Paths:
+    """Resolve and validate both directories.
+
+    Raises ConfigError when the data clone is missing or incomplete (if ``require_data``), or
+    when either directory sits inside the repository.
+    """
+    env = dict(os.environ) if env is None else env
+    data_dir = _resolve(env.get("STL_DATA_DIR") or DEFAULT_DATA_DIR)
+    derived_dir = _resolve(env.get("LANDFALL_DERIVED_DIR") or DEFAULT_DERIVED_DIR)
+
+    if is_inside(data_dir, repo_root):
+        raise ConfigError(
+            "STL_DATA_DIR points inside this repository. Clone the GRID starter next to the "
+            "project, not inside it, and point STL_DATA_DIR at that clone."
+        )
+    if is_inside(derived_dir, repo_root):
+        raise ConfigError(
+            "LANDFALL_DERIVED_DIR points inside this repository. Derived data contains licensed "
+            "GRID data and must be written outside the repo (default ~/Data/landfall-derived)."
+        )
+    if require_data:
+        if not data_dir.is_dir():
+            raise ConfigError(
+                f"STL_DATA_DIR={data_dir} does not exist. Clone the official GRID data starter and "
+                "set STL_DATA_DIR to it (see .env.example)."
+            )
+        missing = [p for p in STARTER_EXPECTED if not (data_dir / p).exists()]
+        if missing:
+            raise ConfigError(
+                f"STL_DATA_DIR={data_dir} does not look like the GRID starter: missing {', '.join(missing)}."
+            )
+    if create_derived:
+        derived_dir.mkdir(parents=True, exist_ok=True)
+    return Paths(data_dir=data_dir, derived_dir=derived_dir)
