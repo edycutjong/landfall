@@ -5,12 +5,13 @@ export
 
 PORT ?= 3107
 
-.PHONY: setup test lint day0 demo clean help
+.PHONY: setup test lint guard day0 demo clean help
 
 help:
 	@echo "make setup  - install Python deps into .venv (uv)"
 	@echo "make test   - unit tests on synthetic fixtures (no GRID data needed)"
 	@echo "make lint   - ruff"
+	@echo "make guard  - check staged files for licensed data"
 	@echo "make day0   - day-0 data checks on your GRID clone (aggregates only)"
 	@echo "make demo   - judge fast path (lands in a later milestone)"
 
@@ -22,6 +23,9 @@ test:
 
 lint:
 	uv run ruff check .
+
+guard:
+	uv run python scripts/guard_no_data.py
 
 day0:
 	uv run python -m scripts.day0.run
