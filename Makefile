@@ -16,6 +16,7 @@ help:
 setup: hooks
 	uv sync
 
+# `make hooks` is the no-dependency twin of .pre-commit-config.yaml (which needs the pre-commit tool); both run the same guard.
 hooks:
 	@printf '#!/bin/sh\n# local hook (not tracked): block licensed/derived data from any commit\nexec uv run python scripts/guard_no_data.py\n' > .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit && echo 'pre-commit data guard installed'
 

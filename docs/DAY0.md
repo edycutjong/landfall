@@ -29,6 +29,16 @@ row is pending and this page is updated with the measured results when the run h
 | 5 | Ingest speed | The demo subset decompresses, parses and filters in <= 5 min | `ingest` (throughput proxy) | not run |
 | 6 | JetBrains toolchain | A Junie task is logged on day 0, and a human Air session on `model/calibrate.py` follows when that file exists | — | Junie task done (below); Air session pending |
 
+**Amendments before any data was read (2026-12-19, during code review of the probes).** These make the plan's rules
+measurable without loosening any of them:
+- 2a: "neither present nor reconstructible" is made operational as a share. PRESENT or RECONSTRUCTIBLE needs >= 80% of
+  damage events, the same bar as check 1. A position counts only at a `target` path ending in `position`, and a
+  rebuilt sample counts only when the victim's x,y actually changed, so a carried-over value is not fresh.
+- 1: a candidate needs >= 30 casts in 5 Hz series (the floor of check 3) before its share counts.
+- 1: INCONCLUSIVE instead of FAIL when a candidate's id rule matches nothing, or when only a sample of series was read.
+- Feeds for 2a and 5 are sampled round-robin across events with a fixed seed (default 8 and 3 feeds); the sample
+  size and the number of events covered are reported.
+
 **Reading of check 1.** The candidates are the abilities the product may choose from. An ability can be chosen only if it
 passes check 1 on its own, so the verdict asks whether at least one candidate qualifies. The pooled share across all
 candidates is reported beside it.
