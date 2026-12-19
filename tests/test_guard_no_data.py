@@ -45,8 +45,9 @@ def test_clean_repo_passes(repo):
 
 @pytest.mark.parametrize(
     "extension",
-    ["zst", "zstd", "jsonl", "parquet", "sqlite", "sqlite3", "duckdb", "db", "csv", "feather", "arrow",
-     "gz", "tgz", "tar", "zip", "7z", "xz", "bz2", "pkl", "pickle", "joblib", "npy", "npz", "h5", "hdf5"],
+    ["zst", "zstd", "jsonl", "ndjson", "parquet", "sqlite", "sqlite3", "duckdb", "db", "csv", "tsv", "xls", "xlsx",
+     "feather", "arrow", "ipynb", "lz4", "gz", "tgz", "tar", "zip", "7z", "xz", "bz2", "pkl", "pickle", "joblib",
+     "npy", "npz", "h5", "hdf5", "pt", "pth", "onnx", "safetensors", "ckpt"],
 )
 def test_blocked_extensions(repo, extension):
     name = f"sample.{extension.upper()}"
@@ -66,7 +67,10 @@ def test_double_and_hidden_extensions_are_blocked(repo, name):
     assert name in result.stdout
 
 
-@pytest.mark.parametrize("component", ["stl-hackathon-2026-grid-starter", "landfall-derived", "derived", "meta"])
+@pytest.mark.parametrize(
+    "component",
+    ["stl-hackathon-2026-grid-starter", "landfall-derived", "derived", "meta", "val-ability-supplements", "META", "Derived"],
+)
 def test_blocked_path_components(repo, component):
     name = f"nested/{component}/file.txt"
     write_and_stage(repo, name)
@@ -117,15 +121,22 @@ def test_all_checks_tracked_files_even_if_not_staged(repo):
     assert SECRET not in result.stdout + result.stderr
 
 
-def test_all_ignores_untracked_files_and_size(repo):
-    path = repo / "large.txt"
-    with path.open("wb") as file:
-        file.truncate(5_000_001)
-    git(repo, "add", "--", "large.txt")
+def test_all_ignores_untracked_files(repo):
     (repo / "untracked.csv").write_text(SECRET)
     result = guard(repo, "--all")
     assert result.returncode == 0
     assert result.stdout == result.stderr == ""
+
+
+def test_all_checks_size_of_tracked_blobs(repo):
+    path = repo / "large.txt"
+    with path.open("wb") as file:
+        file.truncate(5_000_001)
+    git(repo, "add", "--", "large.txt")
+    git(repo, "commit", "-qm", "synthetic large blob")
+    result = guard(repo, "--all")
+    assert result.returncode == 1
+    assert "large.txt" in result.stdout and "5 MB" in result.stdout
 
 
 def test_only_paths_rules_and_hint_are_printed(repo):

@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - run: uv sync
+      - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run python scripts/guard_no_data.py --all
       # Synthetic fixtures only: CI never has, and never needs, the licensed GRID data.

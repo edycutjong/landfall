@@ -15,6 +15,37 @@ landfall-derived/
 derived/
 # copies of the starter's meta/ tables
 meta/
+val-ability-supplements/
+# other data-bearing or archive types (mirrors scripts/guard_no_data.py)
+*.zstd
+*.ndjson
+*.tsv
+*.xlsx
+*.xls
+*.feather
+*.arrow
+*.lz4
+*.gz
+*.tgz
+*.tar
+*.zip
+*.7z
+*.xz
+*.bz2
+*.ipynb
+# fitted-parameter files: the repo ships code, never parameters fitted on licensed data
+*.pkl
+*.pickle
+*.joblib
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.ckpt
 
 # --- environment / secrets ---
 .env
