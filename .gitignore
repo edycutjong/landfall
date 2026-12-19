@@ -1,0 +1,47 @@
+# --- GRID hackathon data: licensed, must NEVER be committed (data licence + starter AGENTS.md) ---
+stl-hackathon-2026-grid-starter/
+*.zst
+*.jsonl
+*.jsonl.*
+# extracts, caches and databases derived from the data
+*.parquet
+*.sqlite
+*.sqlite3
+*.duckdb
+*.duckdb.wal
+*.db
+*.csv
+landfall-derived/
+derived/
+# copies of the starter's meta/ tables
+meta/
+
+# --- environment / secrets ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Python ---
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+coverage/
+htmlcov/
+*.egg-info/
+
+# --- web ---
+node_modules/
+.next/
+web/.vite/
+
+# --- IDE state (JetBrains project files are committed only after a scrub of local paths) ---
+.idea/
+.junie/
+.air/
+.DS_Store
