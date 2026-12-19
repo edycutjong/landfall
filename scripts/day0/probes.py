@@ -10,16 +10,17 @@ from __future__ import annotations
 
 import bisect
 import csv
+import random
 import re
 import statistics
 import time
 from collections import Counter, defaultdict
 from collections.abc import Iterator
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from ingest.config import Paths
-from ingest.stream import iter_jsonl_zst, key_paths, safe_key
+from ingest.stream import iter_jsonl_zst, key_paths, looks_like_id, safe_key
 
 # Pre-registered candidate list (spec order) and the substring rules used to find each one's GRID
 # ability id. Fixed before any data was read; the probe reports which ids each rule matched.
@@ -43,7 +44,7 @@ _TERM = re.compile(r"[A-Za-z][A-Za-z0-9 _'/-]{0,39}")
 def term(s: object) -> str:
     """A game term (ability id, quality flag, map name) if it looks like one, else a placeholder."""
     t = str(s) if s is not None else "<null>"
-    if t == "<null>" or (_TERM.fullmatch(t) and not re.search(r"\d{4,}", t)):
+    if t in ("<null>", "<none>") or (_TERM.fullmatch(t) and not looks_like_id(t)):
         return t
     return "<other>"
 
@@ -60,7 +61,12 @@ def sample_series(rows: list[dict[str, str]], n: int | None) -> list[dict[str, s
     strata: dict[str, list[dict[str, str]]] = defaultdict(list)
     for r in rows:
         strata[r.get("event", "")].append(r)
-    order = [strata[k] for k in sorted(strata)]
+    rng = random.Random(0)  # noqa: S311 - sampling, not crypto; fixed seed for reproducibility
+    order = []
+    for k in sorted(strata):
+        bucket = list(strata[k])
+        rng.shuffle(bucket)
+        order.append(bucket)
     out: list[dict[str, str]] = []
     i = 0
     while len(out) < n:
@@ -152,8 +158,8 @@ def probe_schema(paths: Paths, *, max_series: int | None = None) -> dict[str, An
     unmatched = [n for n, c in candidates.items() if not c["ability_ids"]]
     if any(c["pass"] for c in candidates.values()):
         verdict = "PASS"
-    elif unmatched:
-        verdict = "INCONCLUSIVE"  # a wrong id rule must not read as a kill-test FAIL
+    elif unmatched or len(index) < len(rows):
+        verdict = "INCONCLUSIVE"  # a wrong id rule, or a sampled run, must not read as a kill-test FAIL
     else:
         verdict = "FAIL"
     return {
@@ -165,6 +171,7 @@ def probe_schema(paths: Paths, *, max_series: int | None = None) -> dict[str, An
         "record_key_names": sorted(keys),
         "quality_mix": dict(quality),
         "abilities_seen": len(by_ability),
+        "casts_with_unreadable_ability_id": by_ability["<other>"]["casts"] if "<other>" in by_ability else 0,
         "ability_cast_counts": {a: c["casts"] for a, c in sorted(by_ability.items(), key=lambda kv: -kv[1]["casts"])},
         "candidates": candidates,
         "candidates_without_id_match": unmatched,
@@ -172,36 +179,41 @@ def probe_schema(paths: Paths, *, max_series: int | None = None) -> dict[str, An
         "verdict": verdict,
         "rule": (f"PASS if >= 1 candidate has >= {SCHEMA_MIN_CASTS} casts in 5 Hz series and >= {SCHEMA_PASS_SHARE:.0%} "
                  "of them have quality ok + numeric interpolated position/view/velocity; INCONCLUSIVE if none passes "
-                 "and a candidate matched no ability id"),
+                 "and a candidate matched no ability id or the run was sampled"),
     }
+
+
+_EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 
 
 def _ms(ts: object) -> int | None:
     if not isinstance(ts, str):
         return None
     try:
-        return int(datetime.fromisoformat(ts.replace("Z", "+00:00")).timestamp() * 1000)
-    except ValueError:
+        return (datetime.fromisoformat(ts.replace("Z", "+00:00")) - _EPOCH) // timedelta(milliseconds=1)
+    except (ValueError, TypeError):
         return None
 
 
-def _entity_positions(obj: Any, depth: int = 8) -> Iterator[tuple[str, dict]]:
-    """Yield (entity id, position) for every dict that carries an ``id`` and a numeric x,y ``position``."""
-    if depth < 0:
+def _players(state: object) -> Iterator[dict]:
+    """Player dicts at the documented path ``games[].teams[].players[]`` of a (partial) series state."""
+    if not isinstance(state, dict):
         return
-    if isinstance(obj, dict):
-        pid = obj.get("id")
-        if isinstance(pid, str) and _xy(obj.get("position")):
-            yield pid, obj["position"]
-        state = obj.get("state")
-        if isinstance(pid, str) and isinstance(state, dict) and _xy(state.get("position")):
-            yield pid, state["position"]
-        for v in obj.values():
-            if isinstance(v, dict | list):
-                yield from _entity_positions(v, depth - 1)
-    elif isinstance(obj, list):
-        for v in obj:
-            yield from _entity_positions(v, depth - 1)
+    for g in state.get("games") or []:
+        for tm in (g.get("teams") or []) if isinstance(g, dict) else []:
+            for pl in (tm.get("players") or []) if isinstance(tm, dict) else []:
+                if isinstance(pl, dict):
+                    yield pl
+
+
+def _entity_xy(ent: object) -> Iterator[tuple[str, tuple[float, float], str]]:
+    """(id, (x, y), where) for an actor/target/player dict: own ``position``, ``state.position`` or ``stateDelta.position``."""
+    if not isinstance(ent, dict) or not isinstance(ent.get("id"), str):
+        return
+    for where, holder in (("position", ent), ("state", ent.get("state")), ("stateDelta", ent.get("stateDelta"))):
+        pos = holder.get("position") if isinstance(holder, dict) else None
+        if _xy(pos):
+            yield ent["id"], (float(pos["x"]), float(pos["y"])), where
 
 
 def _xy_paths(obj: Any, prefix: str = "", depth: int = 6) -> Iterator[str]:
@@ -216,46 +228,73 @@ def _xy_paths(obj: Any, prefix: str = "", depth: int = 6) -> Iterator[str]:
             yield from _xy_paths(v, p, depth - 1)
 
 
-def probe_damage(paths: Paths, *, max_series: int = 8, progress: bool = True) -> dict[str, Any]:
+def _scalar_paths(obj: Any, prefix: str = "", depth: int = 5) -> Iterator[str]:
+    """Sanitised paths of NON-NULL scalar leaves (names only)."""
+    if depth < 0 or not isinstance(obj, dict):
+        return
+    for k, v in obj.items():
+        p = f"{prefix}.{safe_key(k)}" if prefix else safe_key(k)
+        if isinstance(v, dict):
+            yield from _scalar_paths(v, p, depth - 1)
+        elif v is not None and v != "" and not isinstance(v, list):
+            yield p
+
+
+def probe_damage(paths: Paths, *, max_series: int = 8, progress: bool = True, heartbeat: int = 250_000) -> dict[str, Any]:
     """Check 2a: does each player-damaged-player event give the victim's x,y at event time?
 
-    Either on the event itself (a numeric x,y under ``target``), or rebuilt from the victim's nearest
-    position sample anywhere in the feed (any entity dict with that id and a numeric position) within
-    500 ms. Reports shares, offset percentiles and sanitised key names; never values or ids.
+    Either on the event itself (a numeric x,y at a ``target`` path ending in ``position``), or rebuilt from
+    the victim's nearest position SAMPLE within 500 ms. A sample is a (player, time) at which that player's
+    x,y CHANGED, read from actor/target (``position``/``state``/``stateDelta``) and from the documented
+    ``games[].teams[].players[]`` path of ``seriesStateDelta`` and ``seriesState``; an unchanged, carried-over
+    position is not a new sample, so a stale value cannot pass for a fresh one. Reports shares, offset
+    percentiles and sanitised key names; never values or ids.
     """
     index = sample_series(read_series_index(paths), max_series)
-    n_events = 0
-    on_event = 0
-    rebuilt = 0
+    n_events = on_event = on_event_changed = rebuilt = 0
     offsets: list[int] = []
     xy_paths: Counter[str] = Counter()
     source_paths: Counter[str] = Counter()
     state_paths: Counter[str] = Counter()
+    sample_roots: Counter[str] = Counter()
     for i, row in enumerate(index, start=1):
         t0 = time.perf_counter()
         samples: dict[str, list[int]] = defaultdict(list)
+        last_xy: dict[str, tuple[float, float]] = {}
         pending: list[tuple[str, int]] = []
         feed_damage = 0
-        for env in iter_jsonl_zst(paths.data_dir / row["file"], label=f"feed #{i}"):
+        for n_env, env in enumerate(iter_jsonl_zst(paths.data_dir / row["file"], label=f"feed #{i}"), start=1):
+            if progress and n_env % heartbeat == 0:
+                print(f"[day0] damage: feed #{i}/{len(index)} {n_env:,} envelopes, {time.perf_counter() - t0:.0f}s")
             t = _ms(env.get("occurredAt"))
             for ev in env.get("events") or []:
+                victim_changed = False
                 if t is not None:
-                    for pid, _ in _entity_positions({k: ev.get(k) for k in ("actor", "target", "seriesStateDelta",
-                                                                             "seriesState")}):
-                        samples[pid].append(t)
+                    found = [(pid, xy, f"{root}.{where}") for root in ("actor", "target")
+                             for pid, xy, where in _entity_xy(ev.get(root))]
+                    for root in ("seriesStateDelta", "seriesState"):
+                        found += [(pid, xy, root) for pl in _players(ev.get(root)) for pid, xy, _ in _entity_xy(pl)]
+                    tgt_id = (ev.get("target") or {}).get("id") if isinstance(ev.get("target"), dict) else None
+                    for pid, xy, root in found:
+                        if last_xy.get(pid) != xy:
+                            last_xy[pid] = xy
+                            samples[pid].append(t)
+                            sample_roots[root] += 1
+                            victim_changed |= pid == tgt_id
                 if ev.get("type") != "player-damaged-player":
                     continue
                 n_events += 1
                 feed_damage += 1
                 light = {k: v for k, v in ev.items() if k not in ("seriesState", "seriesStateDelta")}
-                source_paths.update({p for p in set(key_paths(light, max_depth=5)) if SOURCE_HINT.search(p)})
+                source_paths.update({p for p in set(_scalar_paths(light)) if SOURCE_HINT.search(p)})
                 paths_here = set(_xy_paths(light))
                 xy_paths.update(paths_here)
                 if feed_damage <= 50:
                     st = {"seriesState": ev.get("seriesState"), "seriesStateDelta": ev.get("seriesStateDelta")}
                     state_paths.update(p for p in set(key_paths(st, max_depth=8)) if POSITION_HINT.search(p))
-                if any(p.startswith("target") for p in paths_here):
+                if any(p.startswith("target") and p.endswith("position") for p in paths_here):
                     on_event += 1
+                    on_event_changed += victim_changed
                 else:
                     tgt = ev.get("target") or {}
                     tid = tgt.get("id") if isinstance(tgt, dict) else None
@@ -287,22 +326,25 @@ def probe_damage(paths: Paths, *, max_series: int = 8, progress: bool = True) ->
         verdict = "RECONSTRUCTIBLE"
     else:
         verdict = "FAIL"
+    offsets.sort()
     return {
         "feeds_sampled": len(index),
         "events_covered": len({r.get("event", "") for r in index}),
         "damage_events": n_events,
         "share_victim_xy_on_event": round(on_event / n_events, 4) if n_events else None,
+        "share_of_those_with_changed_xy": round(on_event_changed / on_event, 4) if on_event else None,
         "share_rebuilt_within_500ms": round(rebuilt / n_events, 4) if n_events else None,
         "share_present_or_rebuilt": round(covered, 4) if n_events else None,
-        "rebuild_offset_ms": ({"median": statistics.median(offsets), "p90": sorted(offsets)[int(0.9 * (len(offsets) - 1))]}
+        "rebuild_offset_ms": ({"median": statistics.median(offsets), "p90": offsets[int(0.9 * (len(offsets) - 1))]}
                               if offsets else None),
+        "position_samples_by_root": dict(sample_roots),
         "xy_paths_on_event": shares(xy_paths),
-        "source_like_paths_on_event": shares(source_paths),
+        "source_like_nonnull_paths_on_event": shares(source_paths),
         "position_like_paths_in_state": sorted(state_paths),
         "verdict": verdict,
-        "rule": (f"PRESENT if >= {VICTIM_PASS_SHARE:.0%} of damage events carry a numeric victim x,y; RECONSTRUCTIBLE if "
-                 f"present-or-rebuilt (nearest sample of the victim within {RECONSTRUCT_MS} ms) >= {VICTIM_PASS_SHARE:.0%}; "
-                 "else FAIL"),
+        "rule": (f"PRESENT if >= {VICTIM_PASS_SHARE:.0%} of damage events carry a numeric victim x,y (a target path ending "
+                 f"in position); RECONSTRUCTIBLE if present-or-rebuilt (victim's nearest changed-position sample within "
+                 f"{RECONSTRUCT_MS} ms) >= {VICTIM_PASS_SHARE:.0%}; else FAIL"),
     }
 
 

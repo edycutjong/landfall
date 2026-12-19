@@ -73,7 +73,8 @@ def build_starter(root: Path, *, n_series: int = 3, casts_per_series: int = 40, 
         for e in range(30):
             t = e * 2000
             victim = PLAYER_IDS[e % 10]
-            target: dict = {"type": "player", "id": victim, "state": {"health": 50}}
+            # a decoy x,y that is NOT a position (aim): must never count as the victim's position
+            target: dict = {"type": "player", "id": victim, "state": {"health": 50, "view": {"x": 0.1, "y": 0.9}}}
             if damage_has_position:
                 target["state"]["position"] = {"x": rng.uniform(-900, 900), "y": rng.uniform(-900, 900)}
             ev_type = "player-damaged-player" if e % 3 == 0 else "player-used-ability"
@@ -84,7 +85,9 @@ def build_starter(root: Path, *, n_series: int = 3, casts_per_series: int = 40, 
                             "actor": {"type": "player", "id": PLAYER_IDS[0], "state": {"damageSource": "synthetic"}},
                             "target": target,
                             # an id-KEYED dict, the shape that would leak ids through naive key printing
-                            "seriesState": {"games": [{"map": {"name": "m"}, "byPlayer": {victim: {"kills": 1}}}]},
+                            "seriesState": {"games": [{"map": {"name": "m"},
+                                                           "byPlayer": {victim: {"kills": 1,
+                                                                                 "position": {"x": 0.0, "y": 0.0}}}}]},
                             "seriesStateDelta": {}, "includesFullState": False}],
             }))
             if not damage_has_position and ev_type == "player-damaged-player":

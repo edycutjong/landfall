@@ -52,6 +52,7 @@ def test_sample_series_round_robins_across_events():
     picked = probes.sample_series(rows, 2)
     assert {r["event"] for r in picked} == {"A", "B"}
     assert probes.sample_series(rows, None) == rows
+    assert probes.sample_series(rows, 3) == probes.sample_series(rows, 3)  # seeded: reproducible
 
 
 def test_term_rejects_id_like_values():
@@ -94,7 +95,7 @@ def test_damage_probe_present_on_event(paths):
     assert out["share_victim_xy_on_event"] == 1.0
     assert out["verdict"] == "PRESENT"
     assert out["xy_paths_on_event"]["target.state.position"] == 1.0
-    assert "actor.state.damageSource" in out["source_like_paths_on_event"]
+    assert "actor.state.damageSource" in out["source_like_nonnull_paths_on_event"]
 
 
 def test_damage_probe_rebuilds_within_500ms(tmp_path):
@@ -127,8 +128,8 @@ def test_runner_all_checks_output_has_no_ids(paths, monkeypatch, capsys):
     assert data["damage"]["verdict"] == "PRESENT"
     _assert_no_ids(printed)
     _assert_no_ids(json.dumps(data))
-    # the id-keyed dict inside seriesState surfaces only as a sanitised name, if at all
-    assert all(PLAYER_IDS[0] not in p for p in data["damage"]["position_like_paths_in_state"])
+    # the id-keyed dict inside seriesState surfaces only as a sanitised name
+    assert "seriesState.games[].byPlayer.<id>.position" in data["damage"]["position_like_paths_in_state"]
 
 
 def test_runner_records_corrupt_input_by_class_only(tmp_path, monkeypatch, capsys):
@@ -141,12 +142,47 @@ def test_runner_records_corrupt_input_by_class_only(tmp_path, monkeypatch, capsy
 
 
 def test_output_validator_flags_id_like_strings():
-    assert run.id_like_strings({"a": 1, "b": ["toxic-screen"], "c": 123456}) == []
-    assert run.id_like_strings({"k": "x 1000042"}) == ["x 1000042"]
-    assert run.id_like_strings({"d1ef0926-aaaa-bbbb-cccc-1234567890ab": 1})
+    assert run.id_like_paths({"a": 1, "b": ["toxic-screen", "ABILITY_1"], "c": 123456, "rule": "within 500 ms"}) == []
+    assert run.id_like_paths({"k": "x 1000042"}) == ["k"]
+    assert run.id_like_paths({"m": {"d1ef0926-aaaa-bbbb-cccc-1234567890ab": 1}}) == ["m.<id> (key)"]
+    assert run.id_like_paths({"h": ["a3f9c1e07b"]}) == ["h[]"]  # dash-less hex id
 
 
 def test_runner_rejects_unknown_check(paths, monkeypatch):
     monkeypatch.setenv("STL_DATA_DIR", str(paths.data_dir))
     monkeypatch.setenv("LANDFALL_DERIVED_DIR", str(paths.derived_dir))
     assert run.main(["--checks", "nope"]) == 2
+
+
+def test_damage_probe_ignores_non_position_xy_on_target(tmp_path):
+    # with no position on the event and samples too far away, the decoy target.state.view must not read as PRESENT
+    out = probes.probe_damage(_paths(tmp_path, "v", damage_has_position=False, rebuild_gap_ms=900), progress=False)
+    assert out["xy_paths_on_event"].get("target.state.view") == 1.0
+    assert out["share_victim_xy_on_event"] == 0.0 and out["verdict"] == "FAIL"
+
+
+def test_stale_carried_over_position_is_not_a_new_sample(tmp_path):
+    """A victim x,y repeated unchanged at the damage time must not pass for a fresh sample (offset 0)."""
+    import zstandard
+
+    p = _paths(tmp_path, "s", n_series=1)
+
+    def env(ms, events):
+        return json.dumps({"id": "e", "occurredAt": f"2099-01-01T00:00:{ms // 1000:02d}.{ms % 1000:03d}Z", "events": events})
+
+    victim = PLAYER_IDS[2]
+    sample = {"type": "game-sampled-positions", "seriesStateDelta": {"games": [{"teams": [{"players": [
+        {"id": victim, "position": {"x": 5.0, "y": 6.0}}]}]}]}}
+    damage = {"type": "player-damaged-player", "target": {"type": "player", "id": victim}}
+    lines = [env(0, [sample]), env(1000, [sample, damage])]  # same x,y again at the damage time: stale
+    feed = p.data_dir / "val" / f"events_{series_id(0)}_grid.jsonl.zst"
+    feed.write_bytes(zstandard.ZstdCompressor().compress(("\n".join(lines) + "\n").encode()))
+    out = probes.probe_damage(p, progress=False)
+    assert out["damage_events"] == 1
+    assert out["position_samples_by_root"] == {"seriesStateDelta": 1}
+    assert out["share_rebuilt_within_500ms"] == 0.0 and out["verdict"] == "FAIL"
+
+
+def test_sampled_schema_run_is_inconclusive_not_fail(tmp_path):
+    out = probes.probe_schema(_paths(tmp_path, "smp"), max_series=1)
+    assert out["series_sampled"] == 1 and out["verdict"] == "INCONCLUSIVE"
