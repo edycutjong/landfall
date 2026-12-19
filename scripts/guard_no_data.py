@@ -10,7 +10,13 @@ import shutil
 import subprocess
 import sys
 
-BLOCKED_EXTENSION = re.compile(r"\.(zst|jsonl|parquet|sqlite3?|duckdb|db|csv)(?=\.|$)", re.IGNORECASE)
+# Data and derived tables; archives that could carry them; and fitted-parameter files (the data licence forbids a model
+# trained on the data leaving the project, so the repo ships code, never fitted parameters).
+BLOCKED_EXTENSION = re.compile(
+    r"\.(zst|zstd|jsonl|parquet|sqlite3?|duckdb|db|csv|feather|arrow|gz|tgz|tar|zip|7z|xz|bz2|pkl|pickle|joblib|npy|npz|h5|hdf5)"
+    r"(?=\.|$)",
+    re.IGNORECASE,
+)
 BLOCKED_COMPONENTS = {"stl-hackathon-2026-grid-starter", "landfall-derived", "derived", "meta"}
 MAX_SIZE = 5_000_000
 

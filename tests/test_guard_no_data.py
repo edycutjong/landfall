@@ -43,7 +43,11 @@ def test_clean_repo_passes(repo):
     assert result.stdout == result.stderr == ""
 
 
-@pytest.mark.parametrize("extension", ["zst", "jsonl", "parquet", "sqlite", "sqlite3", "duckdb", "db", "csv"])
+@pytest.mark.parametrize(
+    "extension",
+    ["zst", "zstd", "jsonl", "parquet", "sqlite", "sqlite3", "duckdb", "db", "csv", "feather", "arrow",
+     "gz", "tgz", "tar", "zip", "7z", "xz", "bz2", "pkl", "pickle", "joblib", "npy", "npz", "h5", "hdf5"],
+)
 def test_blocked_extensions(repo, extension):
     name = f"sample.{extension.upper()}"
     write_and_stage(repo, name)
