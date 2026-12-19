@@ -63,14 +63,30 @@ class Paths:
         return self.supplements_dir / f"{series_id}.jsonl.zst"
 
 
+def read_dotenv(path: Path) -> dict[str, str]:
+    """Minimal ``KEY=VALUE`` reader for ``.env`` (comments and blank lines skipped, quotes stripped)."""
+    out: dict[str, str] = {}
+    if not path.is_file():
+        return out
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        out[k.strip()] = v.strip().strip("'\"")
+    return out
+
+
 def load_paths(env: dict[str, str] | None = None, *, repo_root: Path = REPO_ROOT,
                require_data: bool = True, create_derived: bool = True) -> Paths:
     """Resolve and validate both directories.
 
-    Raises ConfigError when the data clone is missing or incomplete (if ``require_data``), or
-    when either directory sits inside the repository.
+    With ``env=None`` the process environment is used, falling back to ``.env`` in the repo root for
+    unset keys. Raises ConfigError when the data clone is missing or incomplete (if ``require_data``),
+    when either directory sits inside the repository, or when the derived dir sits inside the data clone.
     """
-    env = dict(os.environ) if env is None else env
+    if env is None:
+        env = {**read_dotenv(repo_root / ".env"), **os.environ}
     data_dir = _resolve(env.get("STL_DATA_DIR") or DEFAULT_DATA_DIR)
     derived_dir = _resolve(env.get("LANDFALL_DERIVED_DIR") or DEFAULT_DERIVED_DIR)
 
@@ -83,6 +99,11 @@ def load_paths(env: dict[str, str] | None = None, *, repo_root: Path = REPO_ROOT
         raise ConfigError(
             "LANDFALL_DERIVED_DIR points inside this repository. Derived data contains licensed "
             "GRID data and must be written outside the repo (default ~/Data/landfall-derived)."
+        )
+    if is_inside(derived_dir, data_dir):
+        raise ConfigError(
+            "LANDFALL_DERIVED_DIR points inside the GRID starter clone. Keep the official clone untouched and "
+            "write derived data to its own directory (default ~/Data/landfall-derived)."
         )
     if require_data:
         if not data_dir.is_dir():

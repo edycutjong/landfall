@@ -1,11 +1,9 @@
 # landfall — one command per job. Data is read from STL_DATA_DIR (your clone of the GRID starter);
-# derived data goes to LANDFALL_DERIVED_DIR, outside this repo. See .env.example.
--include .env
-export
-
+# derived data goes to LANDFALL_DERIVED_DIR, outside this repo. Both are read from the environment or .env
+# (see .env.example) by the Python code itself.
 PORT ?= 3107
 
-.PHONY: setup test lint guard day0 demo clean help
+.PHONY: setup hooks test lint guard day0 demo clean help
 
 help:
 	@echo "make setup  - install Python deps into .venv (uv)"
@@ -15,8 +13,11 @@ help:
 	@echo "make day0   - day-0 data checks on your GRID clone (aggregates only)"
 	@echo "make demo   - judge fast path (lands in a later milestone)"
 
-setup:
+setup: hooks
 	uv sync
+
+hooks:
+	@printf '#!/bin/sh\n# local hook (not tracked): block licensed/derived data from any commit\nexec uv run python scripts/guard_no_data.py\n' > .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit && echo 'pre-commit data guard installed'
 
 test:
 	uv run pytest
