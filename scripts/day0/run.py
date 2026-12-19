@@ -6,7 +6,7 @@
 Reads STL_DATA_DIR / LANDFALL_DERIVED_DIR from the environment or from ``.env`` in the repo root.
 Each check is isolated: a failure is recorded as its error class only (never a message that could
 carry data). Before anything is printed or written, every string in the result (keys and values)
-is checked for id-like content (UUIDs, runs of 5+ digits); a check whose output fails is replaced by
+is checked for id-like content (4+ digit runs, hex ids); a check whose output fails is replaced by
 an error marker instead of being shown.
 """
 
@@ -14,12 +14,12 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 import time
 from typing import Any
 
 from ingest.config import ConfigError, load_paths
+from ingest.stream import looks_like_id, safe_key
 from scripts.day0 import probes
 
 CHECKS = {  # order matters: ingest runs before damage so the OS page cache does not flatter its timing
@@ -28,26 +28,23 @@ CHECKS = {  # order matters: ingest runs before damage so the OS page cache does
     "schema": lambda p, a: probes.probe_schema(p, max_series=a.max_series),
     "damage": lambda p, a: probes.probe_damage(p, max_series=a.damage_series),
 }
-_UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I)
-_LONG_DIGITS = re.compile(r"\d{5,}")
 
 
-def id_like_strings(obj: Any) -> list[str]:
-    """Return the id-like strings (keys or values) found anywhere in ``obj``. Numbers are fine."""
+def id_like_paths(obj: Any, prefix: str = "") -> list[str]:
+    """Sanitised locations of id-like strings (keys or values) anywhere in ``obj``; the values themselves are
+    never returned, so a blocked check can be debugged without re-reading the data. Numbers are fine."""
     hits: list[str] = []
-
-    def walk(o: Any) -> None:
-        if isinstance(o, dict):
-            for k, v in o.items():
-                walk(str(k))
-                walk(v)
-        elif isinstance(o, list | tuple):
-            for v in o:
-                walk(v)
-        elif isinstance(o, str) and (_UUID.search(o) or _LONG_DIGITS.search(o)):
-            hits.append(o)
-
-    walk(obj)
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            here = f"{prefix}.{safe_key(k)}" if prefix else safe_key(k)
+            if looks_like_id(str(k)):
+                hits.append(f"{here} (key)")
+            hits += id_like_paths(v, here)
+    elif isinstance(obj, list | tuple):
+        for v in obj:
+            hits += id_like_paths(v, f"{prefix}[]")
+    elif isinstance(obj, str) and looks_like_id(obj):
+        hits.append(prefix or "<root>")
     return hits
 
 
@@ -79,8 +76,9 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as exc:  # noqa: BLE001 - record the class only; messages may carry data
             res = {"error": type(exc).__name__}
             failed = True
-        if id_like_strings(res):
-            res = {"error": "output validator blocked id-like strings", "count": len(id_like_strings(res))}
+        blocked = id_like_paths(res)
+        if blocked:
+            res = {"error": "output validator blocked id-like strings", "at": sorted(set(blocked))[:20]}
             failed = True
         res["seconds"] = round(time.perf_counter() - t0, 1)
         results[name] = res

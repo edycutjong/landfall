@@ -53,11 +53,21 @@ def iter_jsonl_zst(path: Path, *, label: str = "input", limit: int | None = None
 # UUIDs, hashes) is shown as "<id>", so a dict keyed by player or team id never prints the id.
 _SAFE_KEY = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z][A-Za-z0-9_]*)*")
 _DIGIT_RUN = re.compile(r"\d{4,}")
+_TOKEN = re.compile(r"[A-Za-z0-9]+")
+
+
+def looks_like_id(s: str) -> bool:
+    """True for strings carrying an id-shaped token: a run of 4+ digits, or a hex-only token of 8+ chars
+    with 2+ digits (UUID parts, hashes). Shared by every output sanitiser so they agree."""
+    if _DIGIT_RUN.search(s):
+        return True
+    return any(len(t) >= 8 and all(c in "0123456789abcdefABCDEF" for c in t) and sum(c.isdigit() for c in t) >= 2
+               for t in _TOKEN.findall(s))
 
 
 def safe_key(k: object) -> str:
     s = str(k)
-    if len(s) <= 40 and _SAFE_KEY.fullmatch(s) and not _DIGIT_RUN.search(s):
+    if len(s) <= 40 and _SAFE_KEY.fullmatch(s) and not looks_like_id(s):
         return s
     return "<id>"
 
