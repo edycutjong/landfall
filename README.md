@@ -3,8 +3,9 @@
 > Work in progress for Sky's The Limit 2026 (Cloud9 x JetBrains), Category 1: VALORANT tactical scouting.
 
 GRID's ability supplement says **where an ability was cast from** and where the caster was aiming, but never **where it landed**.
-landfall infers the landing with a per-ability throw model calibrated on damage events, draws the error ellipse,
-and turns recurring setups into a short "clear these spots" plan, each claim shown with its sample size.
+landfall is being built to infer the landing with a per-ability throw model calibrated on damage events, draw the error
+ellipse, and turn recurring setups into a short "clear these spots" plan, each claim shown with its sample size. None of
+that exists yet: the first milestone is the day-0 data check below.
 
 ## Status
 
@@ -24,9 +25,9 @@ This repo contains **code only**. The GRID data is licensed to each participant 
 
 ```bash
 cp .env.example .env      # set STL_DATA_DIR to your clone of the GRID starter
-make setup                # uv sync
+make setup                # uv sync + pre-commit data guard
 make test                 # unit tests, synthetic fixtures
-make day0                 # day-0 checks on your clone; prints aggregates only
+make day0                 # day-0 checks on your clone; output is aggregates (id-like strings are blocked)
 ```
 
 ## Licence
