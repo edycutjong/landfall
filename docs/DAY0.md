@@ -25,7 +25,7 @@ results as soon as the run happens; until then, nothing on it is a result.
 | 3 | Cluster separation | For >= 2 maps a candidate ability has >= 30 casts in scope and HDBSCAN on cast origins finds >= 2 clusters of >= 5 distinct rounds each, reported beside a label-permuted null | (next) | not run |
 | 3b | Self-scout data | >= 1 Cloud9 Game Changers team id has series with a supplement | (next) | not run |
 | 3c | Demo subset | The exact `make demo` subset rule yields scouting and self-scout views with n above the floor; footprint coverage per demo map reported | (next) | not run |
-| 4 | Licence-safe pipeline | Nothing data-like is tracked or staged; `.gitignore` carries the data patterns; the derived directory is outside the repo (enforced in `ingest/config.py`) | tests | PASS (code + tests; see below) |
+| 4 | Licence-safe pipeline | Nothing data-like is tracked or staged; `.gitignore` carries the data patterns; the derived directory is outside the repo (enforced in `ingest/config.py`) | `make guard`, tests | PASS (code + tests; see below) |
 | 5 | Ingest speed | The demo subset decompresses, parses and filters in <= 5 min | `ingest` | not run |
 
 Candidate abilities, in pre-registered order (none is added after seeing errors, and every candidate's result is
@@ -38,7 +38,8 @@ flight-time tolerance, and each candidate's nominal range (value + source).
 
 Check 4 is the only one that needs no data. `ingest/config.py` refuses a data or derived directory that resolves inside
 the repo (`tests/test_config.py`), `ingest/stream.py` never echoes a data line in an error (`tests/test_stream.py`), and
-`.gitignore` blocks `*.zst *.jsonl *.parquet *.sqlite *.duckdb *.db *.csv`.
+`.gitignore` blocks `*.zst *.jsonl *.parquet *.sqlite *.duckdb *.db *.csv`. `scripts/guard_no_data.py` (pre-commit hook + CI step, `tests/test_guard_no_data.py`) fails any commit that
+stages a data, derived, archive or fitted-parameter file type, a data directory, or a blob over 5 MB.
 
 ## Reproduce
 
