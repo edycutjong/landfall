@@ -44,14 +44,15 @@ CREATE TABLE wins (series_row INTEGER, game_id VARCHAR, round_seq INTEGER, team_
 CREATE TABLE plants (series_row INTEGER, game_id VARCHAR, t_ms BIGINT, x DOUBLE, y DOUBLE);
 """
 
-FOOTPRINT_SQL = f"""  # noqa: S608 - a module constant, no input
+# a module constant built from constants only (no input reaches it)
+FOOTPRINT_SQL = f"""
 CREATE TABLE footprint AS
 SELECT g.map, CAST(floor(c.ox / {FOOTPRINT_CELL_CM}) AS INTEGER) AS ix, CAST(floor(c.oy / {FOOTPRINT_CELL_CM}) AS INTEGER) AS iy,
        count(*) AS n, median(c.oz) AS z_med
 FROM casts c JOIN games g USING (game_id)
 WHERE g.map IS NOT NULL
 GROUP BY 1, 2, 3;
-"""
+"""  # noqa: S608
 
 COLUMNS = {
     "casts": ("cast_id", "series_row", "game_id", "t_ms", "player_id", "team_id", "side", "ability", "round_seq",
