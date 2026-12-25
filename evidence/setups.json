@@ -1,0 +1,914 @@
+{
+ "protocol": "docs/SETUPS.md (pre-registered in commit 1e033ca, before any run)",
+ "params": {
+  "spot_radius_m": 2.5,
+  "min_spot_casts": 5,
+  "min_spot_rounds": 3,
+  "cover_target": 0.8,
+  "k_max": 3,
+  "folds": 5,
+  "null_draws": 20,
+  "n_boot": 2000,
+  "seed": 20261225,
+  "min_train_rounds": 4,
+  "min_train_series": 2
+ },
+ "population": {
+  "casts": 1160087,
+  "series": 723,
+  "teams": 157,
+  "maps": 13
+ },
+ "verdict": {
+  "shock-bolt": {
+   "post": {
+    "n_team_scopes": 175,
+    "n_test_rounds": 1472,
+    "n_test_series": 374,
+    "n_test_rounds_with_null": 1432,
+    "hit_team": {
+     "rate": 0.154,
+     "ci": [
+      0.135,
+      0.174
+     ]
+    },
+    "hit_league": {
+     "rate": 0.165,
+     "ci": [
+      0.144,
+      0.185
+     ]
+    },
+    "hit_null": {
+     "rate": 0.117,
+     "ci": [
+      0.107,
+      0.127
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.011,
+     "lo": -0.03,
+     "hi": 0.009
+    },
+    "team_minus_null": {
+     "point": 0.042,
+     "lo": 0.025,
+     "hi": 0.058
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 394,
+    "n_test_rounds": 10114,
+    "n_test_series": 512,
+    "n_test_rounds_with_null": 10095,
+    "hit_team": {
+     "rate": 0.328,
+     "ci": [
+      0.313,
+      0.342
+     ]
+    },
+    "hit_league": {
+     "rate": 0.333,
+     "ci": [
+      0.318,
+      0.346
+     ]
+    },
+    "hit_null": {
+     "rate": 0.219,
+     "ci": [
+      0.211,
+      0.227
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.005,
+     "lo": -0.014,
+     "hi": 0.005
+    },
+    "team_minus_null": {
+     "point": 0.11,
+     "lo": 0.1,
+     "hi": 0.119
+    },
+    "supported": false
+   }
+  },
+  "snake-bite": {
+   "post": {
+    "n_team_scopes": 155,
+    "n_test_rounds": 979,
+    "n_test_series": 309,
+    "n_test_rounds_with_null": 868,
+    "hit_team": {
+     "rate": 0.077,
+     "ci": [
+      0.059,
+      0.095
+     ]
+    },
+    "hit_league": {
+     "rate": 0.075,
+     "ci": [
+      0.058,
+      0.092
+     ]
+    },
+    "hit_null": {
+     "rate": 0.059,
+     "ci": [
+      0.049,
+      0.069
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.002,
+     "lo": -0.018,
+     "hi": 0.021
+    },
+    "team_minus_null": {
+     "point": 0.028,
+     "lo": 0.01,
+     "hi": 0.046
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 343,
+    "n_test_rounds": 7266,
+    "n_test_series": 446,
+    "n_test_rounds_with_null": 7208,
+    "hit_team": {
+     "rate": 0.234,
+     "ci": [
+      0.22,
+      0.247
+     ]
+    },
+    "hit_league": {
+     "rate": 0.231,
+     "ci": [
+      0.219,
+      0.244
+     ]
+    },
+    "hit_null": {
+     "rate": 0.151,
+     "ci": [
+      0.144,
+      0.159
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.002,
+     "lo": -0.008,
+     "hi": 0.013
+    },
+    "team_minus_null": {
+     "point": 0.085,
+     "lo": 0.075,
+     "hi": 0.095
+    },
+    "supported": false
+   }
+  }
+ },
+ "sensitivity": {
+  "r_1.5m": {
+   "shock-bolt": {
+    "post": {
+     "n_team_scopes": 175,
+     "n_test_rounds": 1472,
+     "n_test_series": 374,
+     "n_test_rounds_with_null": 1335,
+     "hit_team": {
+      "rate": 0.096,
+      "ci": [
+       0.079,
+       0.114
+      ]
+     },
+     "hit_league": {
+      "rate": 0.122,
+      "ci": [
+       0.105,
+       0.142
+      ]
+     },
+     "hit_null": {
+      "rate": 0.071,
+      "ci": [
+       0.064,
+       0.08
+      ]
+     },
+     "team_minus_league": {
+      "point": -0.026,
+      "lo": -0.042,
+      "hi": -0.011
+     },
+     "team_minus_null": {
+      "point": 0.034,
+      "lo": 0.019,
+      "hi": 0.049
+     },
+     "supported": false
+    },
+    "pre": {
+     "n_team_scopes": 394,
+     "n_test_rounds": 10114,
+     "n_test_series": 512,
+     "n_test_rounds_with_null": 10069,
+     "hit_team": {
+      "rate": 0.295,
+      "ci": [
+       0.28,
+       0.31
+      ]
+     },
+     "hit_league": {
+      "rate": 0.284,
+      "ci": [
+       0.269,
+       0.299
+      ]
+     },
+     "hit_null": {
+      "rate": 0.183,
+      "ci": [
+       0.174,
+       0.191
+      ]
+     },
+     "team_minus_league": {
+      "point": 0.011,
+      "lo": 0.003,
+      "hi": 0.019
+     },
+     "team_minus_null": {
+      "point": 0.114,
+      "lo": 0.104,
+      "hi": 0.123
+     },
+     "supported": true
+    }
+   },
+   "snake-bite": {
+    "post": {
+     "n_team_scopes": 155,
+     "n_test_rounds": 979,
+     "n_test_series": 309,
+     "n_test_rounds_with_null": 672,
+     "hit_team": {
+      "rate": 0.048,
+      "ci": [
+       0.034,
+       0.064
+      ]
+     },
+     "hit_league": {
+      "rate": 0.038,
+      "ci": [
+       0.026,
+       0.05
+      ]
+     },
+     "hit_null": {
+      "rate": 0.028,
+      "ci": [
+       0.021,
+       0.037
+      ]
+     },
+     "team_minus_league": {
+      "point": 0.01,
+      "lo": -0.002,
+      "hi": 0.023
+     },
+     "team_minus_null": {
+      "point": 0.042,
+      "lo": 0.025,
+      "hi": 0.058
+     },
+     "supported": false
+    },
+    "pre": {
+     "n_team_scopes": 343,
+     "n_test_rounds": 7266,
+     "n_test_series": 446,
+     "n_test_rounds_with_null": 7122,
+     "hit_team": {
+      "rate": 0.176,
+      "ci": [
+       0.165,
+       0.188
+      ]
+     },
+     "hit_league": {
+      "rate": 0.164,
+      "ci": [
+       0.153,
+       0.176
+      ]
+     },
+     "hit_null": {
+      "rate": 0.098,
+      "ci": [
+       0.092,
+       0.104
+      ]
+     },
+     "team_minus_league": {
+      "point": 0.012,
+      "lo": 0.002,
+      "hi": 0.022
+     },
+     "team_minus_null": {
+      "point": 0.082,
+      "lo": 0.073,
+      "hi": 0.091
+     },
+     "supported": true
+    }
+   }
+  },
+  "r_4m": {
+   "shock-bolt": {
+    "post": {
+     "n_team_scopes": 175,
+     "n_test_rounds": 1472,
+     "n_test_series": 374,
+     "n_test_rounds_with_null": 1446,
+     "hit_team": {
+      "rate": 0.223,
+      "ci": [
+       0.2,
+       0.244
+      ]
+     },
+     "hit_league": {
+      "rate": 0.252,
+      "ci": [
+       0.228,
+       0.275
+      ]
+     },
+     "hit_null": {
+      "rate": 0.2,
+      "ci": [
+       0.186,
+       0.214
+      ]
+     },
+     "team_minus_league": {
+      "point": -0.029,
+      "lo": -0.049,
+      "hi": -0.008
+     },
+     "team_minus_null": {
+      "point": 0.027,
+      "lo": 0.009,
+      "hi": 0.044
+     },
+     "supported": false
+    },
+    "pre": {
+     "n_team_scopes": 394,
+     "n_test_rounds": 10114,
+     "n_test_series": 512,
+     "n_test_rounds_with_null": 10103,
+     "hit_team": {
+      "rate": 0.387,
+      "ci": [
+       0.374,
+       0.4
+      ]
+     },
+     "hit_league": {
+      "rate": 0.389,
+      "ci": [
+       0.376,
+       0.402
+      ]
+     },
+     "hit_null": {
+      "rate": 0.295,
+      "ci": [
+       0.286,
+       0.305
+      ]
+     },
+     "team_minus_league": {
+      "point": -0.002,
+      "lo": -0.012,
+      "hi": 0.007
+     },
+     "team_minus_null": {
+      "point": 0.092,
+      "lo": 0.084,
+      "hi": 0.102
+     },
+     "supported": false
+    }
+   },
+   "snake-bite": {
+    "post": {
+     "n_team_scopes": 155,
+     "n_test_rounds": 979,
+     "n_test_series": 309,
+     "n_test_rounds_with_null": 952,
+     "hit_team": {
+      "rate": 0.155,
+      "ci": [
+       0.131,
+       0.179
+      ]
+     },
+     "hit_league": {
+      "rate": 0.159,
+      "ci": [
+       0.136,
+       0.182
+      ]
+     },
+     "hit_null": {
+      "rate": 0.11,
+      "ci": [
+       0.098,
+       0.123
+      ]
+     },
+     "team_minus_league": {
+      "point": -0.004,
+      "lo": -0.027,
+      "hi": 0.017
+     },
+     "team_minus_null": {
+      "point": 0.05,
+      "lo": 0.029,
+      "hi": 0.069
+     },
+     "supported": false
+    },
+    "pre": {
+     "n_team_scopes": 343,
+     "n_test_rounds": 7266,
+     "n_test_series": 446,
+     "n_test_rounds_with_null": 7216,
+     "hit_team": {
+      "rate": 0.295,
+      "ci": [
+       0.281,
+       0.309
+      ]
+     },
+     "hit_league": {
+      "rate": 0.287,
+      "ci": [
+       0.273,
+       0.301
+      ]
+     },
+     "hit_null": {
+      "rate": 0.21,
+      "ci": [
+       0.202,
+       0.219
+      ]
+     },
+     "team_minus_league": {
+      "point": 0.007,
+      "lo": -0.003,
+      "hi": 0.018
+     },
+     "team_minus_null": {
+      "point": 0.086,
+      "lo": 0.076,
+      "hi": 0.096
+     },
+     "supported": false
+    }
+   }
+  },
+  "cover_70": {
+   "shock-bolt": {
+    "post": {
+     "n_team_scopes": 175,
+     "n_test_rounds": 1472,
+     "n_test_series": 374,
+     "n_test_rounds_with_null": 1432,
+     "hit_team": {
+      "rate": 0.154,
+      "ci": [
+       0.135,
+       0.174
+      ]
+     },
+     "hit_league": {
+      "rate": 0.164,
+      "ci": [
+       0.143,
+       0.184
+      ]
+     },
+     "hit_null": {
+      "rate": 0.117,
+      "ci": [
+       0.107,
+       0.127
+      ]
+     },
+     "team_minus_league": {
+      "point": -0.01,
+      "lo": -0.029,
+      "hi": 0.009
+     },
+     "team_minus_null": {
+      "point": 0.042,
+      "lo": 0.026,
+      "hi": 0.058
+     },
+     "supported": false
+    },
+    "pre": {
+     "n_team_scopes": 394,
+     "n_test_rounds": 10114,
+     "n_test_series": 512,
+     "n_test_rounds_with_null": 10095,
+     "hit_team": {
+      "rate": 0.326,
+      "ci": [
+       0.311,
+       0.339
+      ]
+     },
+     "hit_league": {
+      "rate": 0.323,
+      "ci": [
+       0.31,
+       0.336
+      ]
+     },
+     "hit_null": {
+      "rate": 0.215,
+      "ci": [
+       0.207,
+       0.223
+      ]
+     },
+     "team_minus_league": {
+      "point": 0.002,
+      "lo": -0.008,
+      "hi": 0.012
+     },
+     "team_minus_null": {
+      "point": 0.111,
+      "lo": 0.101,
+      "hi": 0.121
+     },
+     "supported": false
+    }
+   },
+   "snake-bite": {
+    "post": {
+     "n_team_scopes": 155,
+     "n_test_rounds": 979,
+     "n_test_series": 309,
+     "n_test_rounds_with_null": 868,
+     "hit_team": {
+      "rate": 0.076,
+      "ci": [
+       0.058,
+       0.094
+      ]
+     },
+     "hit_league": {
+      "rate": 0.075,
+      "ci": [
+       0.058,
+       0.092
+      ]
+     },
+     "hit_null": {
+      "rate": 0.058,
+      "ci": [
+       0.049,
+       0.069
+      ]
+     },
+     "team_minus_league": {
+      "point": 0.001,
+      "lo": -0.018,
+      "hi": 0.02
+     },
+     "team_minus_null": {
+      "point": 0.027,
+      "lo": 0.01,
+      "hi": 0.045
+     },
+     "supported": false
+    },
+    "pre": {
+     "n_team_scopes": 343,
+     "n_test_rounds": 7266,
+     "n_test_series": 446,
+     "n_test_rounds_with_null": 7208,
+     "hit_team": {
+      "rate": 0.234,
+      "ci": [
+       0.22,
+       0.247
+      ]
+     },
+     "hit_league": {
+      "rate": 0.231,
+      "ci": [
+       0.218,
+       0.244
+      ]
+     },
+     "hit_null": {
+      "rate": 0.15,
+      "ci": [
+       0.143,
+       0.158
+      ]
+     },
+     "team_minus_league": {
+      "point": 0.003,
+      "lo": -0.007,
+      "hi": 0.013
+     },
+     "team_minus_null": {
+      "point": 0.085,
+      "lo": 0.075,
+      "hi": 0.095
+     },
+     "supported": false
+    }
+   }
+  },
+  "cover_90": {
+   "shock-bolt": {
+    "post": {
+     "n_team_scopes": 175,
+     "n_test_rounds": 1472,
+     "n_test_series": 374,
+     "n_test_rounds_with_null": 1432,
+     "hit_team": {
+      "rate": 0.154,
+      "ci": [
+       0.135,
+       0.174
+      ]
+     },
+     "hit_league": {
+      "rate": 0.165,
+      "ci": [
+       0.144,
+       0.185
+      ]
+     },
+     "hit_null": {
+      "rate": 0.117,
+      "ci": [
+       0.107,
+       0.128
+      ]
+     },
+     "team_minus_league": {
+      "point": -0.011,
+      "lo": -0.03,
+      "hi": 0.009
+     },
+     "team_minus_null": {
+      "point": 0.041,
+      "lo": 0.025,
+      "hi": 0.058
+     },
+     "supported": false
+    },
+    "pre": {
+     "n_team_scopes": 394,
+     "n_test_rounds": 10114,
+     "n_test_series": 512,
+     "n_test_rounds_with_null": 10095,
+     "hit_team": {
+      "rate": 0.329,
+      "ci": [
+       0.314,
+       0.343
+      ]
+     },
+     "hit_league": {
+      "rate": 0.335,
+      "ci": [
+       0.32,
+       0.348
+      ]
+     },
+     "hit_null": {
+      "rate": 0.22,
+      "ci": [
+       0.211,
+       0.228
+      ]
+     },
+     "team_minus_league": {
+      "point": -0.006,
+      "lo": -0.015,
+      "hi": 0.004
+     },
+     "team_minus_null": {
+      "point": 0.11,
+      "lo": 0.1,
+      "hi": 0.119
+     },
+     "supported": false
+    }
+   },
+   "snake-bite": {
+    "post": {
+     "n_team_scopes": 155,
+     "n_test_rounds": 979,
+     "n_test_series": 309,
+     "n_test_rounds_with_null": 868,
+     "hit_team": {
+      "rate": 0.077,
+      "ci": [
+       0.059,
+       0.095
+      ]
+     },
+     "hit_league": {
+      "rate": 0.075,
+      "ci": [
+       0.058,
+       0.092
+      ]
+     },
+     "hit_null": {
+      "rate": 0.059,
+      "ci": [
+       0.049,
+       0.069
+      ]
+     },
+     "team_minus_league": {
+      "point": 0.002,
+      "lo": -0.018,
+      "hi": 0.021
+     },
+     "team_minus_null": {
+      "point": 0.028,
+      "lo": 0.01,
+      "hi": 0.046
+     },
+     "supported": false
+    },
+    "pre": {
+     "n_team_scopes": 343,
+     "n_test_rounds": 7266,
+     "n_test_series": 446,
+     "n_test_rounds_with_null": 7208,
+     "hit_team": {
+      "rate": 0.234,
+      "ci": [
+       0.22,
+       0.247
+      ]
+     },
+     "hit_league": {
+      "rate": 0.231,
+      "ci": [
+       0.219,
+       0.244
+      ]
+     },
+     "hit_null": {
+      "rate": 0.151,
+      "ci": [
+       0.144,
+       0.159
+      ]
+     },
+     "team_minus_league": {
+      "point": 0.002,
+      "lo": -0.008,
+      "hi": 0.013
+     },
+     "team_minus_null": {
+      "point": 0.085,
+      "lo": 0.075,
+      "hi": 0.094
+     },
+     "supported": false
+    }
+   }
+  }
+ },
+ "product": {
+  "shock-bolt": {
+   "post": {
+    "team_scopes": 427,
+    "team_scopes_ge5_series": 106,
+    "k_counts": {
+     "0": 25,
+     "1": 60,
+     "2": 101,
+     "3": 241
+    },
+    "ladder_counts": {
+     "spots": 389,
+     "one_area": 13,
+     "none": 25
+    },
+    "cover_share_median": 0.5,
+    "plan_spots": 985,
+    "lineup_spots": 851,
+    "aim_spread_deg_median": 0.0,
+    "spots_with_damage_timing": 316
+   },
+   "pre": {
+    "team_scopes": 897,
+    "team_scopes_ge5_series": 169,
+    "k_counts": {
+     "0": 4,
+     "1": 35,
+     "2": 96,
+     "3": 762
+    },
+    "ladder_counts": {
+     "spots": 820,
+     "one_area": 73,
+     "none": 4
+    },
+    "cover_share_median": 0.571,
+    "plan_spots": 2513,
+    "lineup_spots": 1961,
+    "aim_spread_deg_median": 0.42,
+    "spots_with_damage_timing": 647
+   }
+  },
+  "snake-bite": {
+   "post": {
+    "team_scopes": 367,
+    "team_scopes_ge5_series": 61,
+    "k_counts": {
+     "0": 66,
+     "1": 104,
+     "2": 97,
+     "3": 100
+    },
+    "ladder_counts": {
+     "spots": 292,
+     "one_area": 9,
+     "none": 66
+    },
+    "cover_share_median": 0.333,
+    "plan_spots": 598,
+    "lineup_spots": 553,
+    "aim_spread_deg_median": 0.0,
+    "spots_with_damage_timing": 214
+   },
+   "pre": {
+    "team_scopes": 786,
+    "team_scopes_ge5_series": 156,
+    "k_counts": {
+     "0": 26,
+     "1": 59,
+     "2": 97,
+     "3": 604
+    },
+    "ladder_counts": {
+     "spots": 746,
+     "one_area": 14,
+     "none": 26
+    },
+    "cover_share_median": 0.461,
+    "plan_spots": 2065,
+    "lineup_spots": 1736,
+    "aim_spread_deg_median": 0.01,
+    "spots_with_damage_timing": 752
+   }
+  }
+ },
+ "product_all": {
+  "team_scopes": 54698,
+  "plan_spots": 123202,
+  "ladder_counts": {
+   "spots": 45905,
+   "one_area": 2102,
+   "none": 6691
+  }
+ },
+ "checks": {
+  "cast_side_matches_round_winner_side": 1.0,
+  "casts_checked": 1123425
+ },
+ "runtime_s": 1143
+}
