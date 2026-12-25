@@ -267,7 +267,8 @@ def map_base(store: Store, mp: str) -> dict[str, Any]:
             "plant_areas": areas}
 
 
-def plant_areas(cells: list[tuple[int, int, int]], *, cell_cm: int, min_n: int = 2, min_share: float = 0.08) -> list[dict[str, Any]]:
+def plant_areas(cells: list[tuple[int, int, int]], *, cell_cm: int, min_n: int = 2,
+                min_share: float = 0.08) -> list[dict[str, Any]]:
     """Landmarks from the data, never from map art: connected groups (8-neighbour) of plant cells with >= ``min_n``
     plants, kept when they hold >= ``min_share`` of all plants. Numbered by plant count ("plant area 1" = most plants);
     the site letter is never guessed (ui.md: letters only from a site field or the human's callouts file)."""
