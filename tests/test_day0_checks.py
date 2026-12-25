@@ -128,6 +128,7 @@ def test_clusters_two_spots_pass_and_null_reported():
     res = checks.check_clusters({0: ex, 1: ex2}, games)
     assert res["per_ability_map"][AB]["ascent"]["clusters_5r"] == 2
     assert "null_clusters_5r" in res["per_ability_map"][AB]["ascent"]
+    assert res["real_vs_null_summary"]["ability_map_pairs"] == 2
     assert res["verdict"] == "PASS"
 
 

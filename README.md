@@ -36,7 +36,7 @@ This repo contains **code only**. The GRID data is licensed to each participant 
 cp .env.example .env      # set STL_DATA_DIR to your clone of the GRID starter
 make setup                # uv sync + pre-commit data guard
 make test                 # unit tests, synthetic fixtures
-make day0                 # day-0 checks on your clone (~15 min first run); aggregates only, id-like strings are blocked
+make day0                 # day-0 checks on your clone (~20 min on first run); aggregates only, id-like strings are blocked
 ```
 
 ## Licence

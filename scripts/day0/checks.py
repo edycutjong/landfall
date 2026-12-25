@@ -460,8 +460,12 @@ def check_clusters(exs: dict[int, Extract], games: dict[str, dict[str, str]]) ->
         team_pass += _clusters_with_rounds(cl, xy, CLUSTER_MIN_ROUNDS) >= 2
         team_null_pass += _clusters_with_rounds(cl, _null_xy(xy, rng), CLUSTER_MIN_ROUNDS) >= 2
     ok = [ab for ab, ms in maps_passing.items() if len(ms) >= 2]
+    pairs = [(v["clusters_5r"], v["null_clusters_5r"]) for t in table.values() for v in t.values()]
     return {
         "per_ability_map": table,
+        "real_vs_null_summary": {"ability_map_pairs": len(pairs), "real_at_least_2x_null": sum(a >= 2 * b for a, b in pairs),
+                                 "real_above_null": sum(a > b for a, b in pairs),
+                                 "real_under_1_5x_null": sum(a < 1.5 * b for a, b in pairs)},
         "abilities_passing_on_2plus_maps": ok,
         "team_scope_context": {"team_map_ability_groups_ge30": team_groups, "with_2plus_clusters": team_pass,
                                "null_with_2plus_clusters": team_null_pass},

@@ -102,8 +102,8 @@ back. Method B (the corridor, comparison only) finds 490 to 3,786 evidenced cast
 ### Check 3c re-scope (the plan allows it at this step: "V1 and V3 candidates with n >= floor must exist, else re-scope")
 
 *As pre-registered* (opponent depth from Cloud9 GC's opponents, cap 12), the subset took 11 series and 2 opponents.
-V1 existed: an opponent's post-plant group with 11 rounds and 2 origin spots. V3 did not, because only one Cloud9 GC
-series entered the subset. *Re-scope, added after that result:* all 9 qualifying Cloud9 GC series enter first, then
+V1 existed: an opponent's post-plant group with 11 rounds and 2 origin spots. V3 did not: no Cloud9 GC group in the
+subset reached 5 rounds with an origin spot of 3 rounds. *Re-scope, added after that result:* all 9 qualifying Cloud9 GC series enter first, then
 opponent depth continues until the plan's other demo target is also met (>= 100 damage-evidenced casts for a
 qualifying ability), with the cap raised within the ingest budget. Result: 62 series, 6 opponents, 13 maps with
 >= 30 candidate casts. Shock bolt has 130 evidenced casts. The largest V1 group is an opponent's post-plant shock bolt
@@ -245,7 +245,7 @@ by `scripts/day0/checks.py`; see 3c and 5 above.)*
 cp .env.example .env              # STL_DATA_DIR = your clone of the GRID starter
 make setup                        # uv sync + the pre-commit data guard
 make day0                         # or: uv run python -m scripts.day0.run --checks footprint,ingest,schema,damage --damage-series 40
-uv run python -m scripts.day0.checks --checks 1b,2,3,3b,3c,3c-rescope   # ~15 min on 8 cores, first run
+uv run python -m scripts.day0.checks --checks 1b,2,3,3b,3c,3c-rescope   # ~20 min on 8 cores on first run (extracts every series)
 ```
 
 Both print aggregates only and write them to `$LANDFALL_DERIVED_DIR/day0/`, outside the repo, after every check. The

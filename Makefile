@@ -29,7 +29,7 @@ lint:
 guard:
 	uv run python scripts/guard_no_data.py
 
-day0:  ## both day-0 stages; the second extracts every series once (~15 min on 8 cores), cached outside the repo
+day0:  ## both day-0 stages; the second extracts every series once (~20 min on 8 cores), cached outside the repo
 	uv run python -m scripts.day0.run --damage-series 40
 	uv run python -m scripts.day0.checks --checks 1b,2,3,3b,3c,3c-rescope
 
