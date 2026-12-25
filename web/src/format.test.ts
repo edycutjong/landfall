@@ -55,7 +55,7 @@ describe("naming ladder", () => {
 describe("decision sentence", () => {
   it("uses only payload numbers, one unit on the time range, and the cover share", () => {
     const s = decisionSentence(card());
-    expect(s).toContain("thrown 5.5–21.6 s after the plant");
+    expect(s).toContain("(150 casts): half thrown 5.5–21.6 s after the plant, median 1");
     expect(s).toContain("From these 2 spots in 30 of the 120 rounds with a shock bolt thrown by attackers after the plant, across 40 series: clear them.");
     expect(s).not.toMatch(/s–\d/);
   });

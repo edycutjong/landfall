@@ -51,7 +51,7 @@ export function decisionSentence(card: Card): string {
   const s = card.scope;
   const ref = s.phase === "post" ? "the plant" : "round start";
   const t = card.timing?.scope;
-  const when = t ? `, thrown ${t.q1_s.toFixed(1)}–${secs(t.q3_s)} after ${ref} (median ${secs(t.median_s)}, ${plural(t.n_casts, "cast")})` : "";
+  const when = t ? ` (${plural(t.n_casts, "cast")}): half thrown ${t.q1_s.toFixed(1)}–${secs(t.q3_s)} after ${ref}, median ${secs(t.median_s)}` : "";
   const p = card.plan;
   const from = p.ladder === "spots" ? `From ${p.k === 1 ? "this spot" : `these ${p.k} spots`}` : "From one area";
   return `${s.ability_label}${when}. ${from} in ${nf.format(p.m_rounds)} of the ${nf.format(p.n_rounds)} ${roundSet(card)}, across ${nf.format(

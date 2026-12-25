@@ -207,7 +207,7 @@ body {
 
 .chip-hint {
   font-family: var(--font-data);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   font-weight: 400;
 }
@@ -312,7 +312,7 @@ body {
 .scale text {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 18px;
+  font-size: 20px;
   fill: var(--ink);
 }
 
@@ -590,10 +590,10 @@ body {
 
 .bar-row {
   display: grid;
-  grid-template-columns: 82px 1fr 40px;
+  grid-template-columns: 150px 1fr 44px;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .bar-label {
@@ -878,7 +878,7 @@ body {
     white-space: nowrap;
   }
   .chart-pane {
-    min-height: 440px;
+    min-height: 600px;
   }
   .headline {
     font-size: 42px;
@@ -947,7 +947,7 @@ body {
 }
 
 .keystrip text {
-  font-size: 16px;
+  font-size: 17px;
   fill: var(--ink);
 }
 
@@ -971,14 +971,14 @@ body {
 
 .loupe-meta {
   font-family: var(--font-data);
-  font-size: 15px;
+  font-size: 16px;
   fill: var(--muted);
 }
 
 .loupe-cap {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 16px;
+  font-size: 18px;
   fill: var(--muted);
 }
 
@@ -1029,4 +1029,16 @@ body {
 
 .footer details p {
   margin-top: 6px;
+}
+
+.ledger-row.is-pinned {
+  box-shadow: inset 3px 0 0 var(--after);
+}
+
+.loupe:focus-visible {
+  outline: none;
+}
+
+.loupe:focus-visible circle:first-of-type {
+  stroke: var(--before);
 }

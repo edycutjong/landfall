@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, api, type Card, type MapBase, type Phase, type ScopesResponse, type Side } from "./api";
 import { CLOCK_MS, Chart } from "./Chart";
 import {
@@ -12,7 +12,6 @@ import {
   opponentSentence,
   pct,
   plural,
-  roundSet,
   secs,
   titleCase,
   verdictSentence,
@@ -133,7 +132,8 @@ export function App() {
   };
 
   const maps = useMemo(() => (scopes ? Array.from(new Set(scopes.scopes.map((s) => s.map))).sort() : []), [scopes]);
-  const revealKey = card ? `${card.scope.ability}|${card.scope.phase}|${card.scope.map}|${card.scope.side}|${card.focus?.key ?? ""}|${replay}` : "";
+  // an opponent change re-colours the marks without replaying the clock (comparing teams stays fast)
+  const revealKey = card ? `${card.scope.ability}|${card.scope.phase}|${card.scope.map}|${card.scope.side}|${replay}` : "";
   const stale = !!card && !!sel && (card.scope.map !== sel.map || card.scope.ability !== sel.ability || card.scope.phase !== sel.phase || card.scope.side !== sel.side);
 
   if (error && !card) return <ErrorState error={error} />;
@@ -200,6 +200,7 @@ export function App() {
                 revealKey={revealKey}
                 reduced={reduced}
                 active={active}
+                selected={selected}
                 onHover={setHovered}
                 onSelect={(r) => setSelected((cur) => (cur === r ? null : r))}
                 onSettled={() => setSettled(true)}
@@ -217,7 +218,7 @@ export function App() {
         </section>
 
         {card && base && sel && (
-          <Log card={card} base={base} reduced={reduced} revealKey={revealKey} active={active} onHover={setHovered} onSelect={(r) => setSelected((cur) => (cur === r ? null : r))} sel={sel} choose={choose} />
+          <Log card={card} base={base} reduced={reduced} revealKey={revealKey} active={active} selected={selected} onHover={setHovered} onSelect={(r) => setSelected((cur) => (cur === r ? null : r))} sel={sel} choose={choose} />
         )}
       </main>
 
@@ -246,10 +247,16 @@ function ChipGroup(props: {
     requestAnimationFrame(() => (group.querySelector(`[data-v="${n.value}"]`) as HTMLElement | null)?.focus());
   };
   const hasDisabled = options.some((o) => !o.enabled);
+  const rowRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = rowRef.current;
+    const btn = row?.querySelector<HTMLElement>('[aria-checked="true"]');
+    if (row && btn && row.scrollWidth > row.clientWidth) row.scrollLeft = btn.offsetLeft - row.offsetLeft - row.clientWidth / 2 + btn.offsetWidth / 2;
+  }, [value]);
   return (
     <div className="chipgroup" role="radiogroup" aria-label={label} onKeyDown={onKey}>
       <span className="chipgroup-label">{label}</span>
-      <div className="chips">
+      <div className="chips" ref={rowRef}>
         {options.map((o) => (
           <button
             key={o.value}
@@ -278,12 +285,13 @@ function Log(props: {
   reduced: boolean;
   revealKey: string;
   active: number | null;
+  selected: number | null;
   onHover: (r: number | null) => void;
   onSelect: (r: number) => void;
   sel: Sel;
   choose: (q: Partial<Sel>) => void;
 }) {
-  const { card, base, reduced, revealKey, active, onHover, onSelect, sel, choose } = props;
+  const { card, base, reduced, revealKey, active, selected, onHover, onSelect, sel, choose } = props;
   const h = headline(card);
   const train = card.plan.m_rounds / card.plan.n_rounds;
   const s = card.scope;
@@ -315,55 +323,11 @@ function Log(props: {
           </div>
           <CoverBars train={train} held={card.heldout.hit} lo={card.heldout.lo} hi={card.heldout.hi} />
           <p className="small">
-            95% {interval(card.heldout.lo, card.heldout.hi)} · {nf.format(card.heldout.n_rounds)} {roundSet(card)} · {nf.format(card.heldout.n_series)} series, each scored on a plan built
+            95% interval {interval(card.heldout.lo, card.heldout.hi)} · {nf.format(card.heldout.n_rounds)} rounds · {nf.format(card.heldout.n_series)} series, each scored on spots picked
             without it. {elsewhereSentence(card)}
           </p>
         </section>
       </div>
-
-      <section className="ledger" aria-label="Spots">
-        <h2 className="section-h">The log</h2>
-        <ol className="ledger-rows">
-          {card.spots.map((sp, i) => {
-            const near = nearestArea(sp.x, sp.y, base.plant_areas);
-            return (
-              <li key={sp.rank} className={`ledger-row${active === sp.rank ? " is-active" : ""}`} onPointerEnter={() => onHover(sp.rank)} onPointerLeave={() => onHover(null)}>
-                <button type="button" className="ledger-btn" aria-pressed={active === sp.rank} aria-label={`Spot ${sp.rank + 1}`} onClick={() => onSelect(sp.rank)}>
-                  <span className="pin" aria-hidden="true">
-                    {sp.rank + 1}
-                  </span>
-                </button>
-                <div className="ledger-body">
-                  <div className="ledger-top">
-                    <span className="ledger-kind">
-                      {sp.lineup ? "Lineup" : "Origin spot"}
-                      {near && <span className="ledger-near"> · {near.m.toFixed(0)} m from plant area {near.id}</span>}
-                    </span>
-                    <span className="ledger-n">
-                      <em>{card.focus ? `${card.focus.per_spot[i]} of ${card.focus.n_rounds}` : nf.format(sp.n_rounds)}</em> rds
-                    </span>
-                  </div>
-                  <div className="ledger-meta mono">
-                    {sp.t_q1 != null && sp.t_q3 != null && (
-                      <span>
-                        +{sp.t_q1.toFixed(0)}–{sp.t_q3.toFixed(0)} s
-                      </span>
-                    )}
-                    {sp.aim_spread_deg != null && <span>aim ±{sp.aim_spread_deg.toFixed(0)}°</span>}
-                    <span>{plural(sp.n_series, "series", "series")}</span>
-                    {sp.dt_dmg_med != null && sp.n_dmg >= 5 && (
-                      <span>
-                        damage {secs(sp.dt_dmg_med)} later (n {sp.n_dmg})
-                      </span>
-                    )}
-                    {i > 0 && <span>+{sp.adds_rounds} new rds</span>}
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
 
       {card.opponents.length > 0 && (
         <section className="opponents" aria-label="Opponent">
@@ -383,6 +347,50 @@ function Log(props: {
           <p className="small verdict">{verdictSentence(card)}</p>
         </section>
       )}
+      <section className="ledger" aria-label="Spots">
+        <h2 className="section-h">The log</h2>
+        <ol className="ledger-rows">
+          {card.spots.map((sp, i) => {
+            const near = nearestArea(sp.x, sp.y, base.plant_areas);
+            return (
+              <li key={sp.rank} className={`ledger-row${active === sp.rank ? " is-active" : ""}${selected === sp.rank ? " is-pinned" : ""}`} onPointerEnter={() => onHover(sp.rank)} onPointerLeave={() => onHover(null)}>
+                <button type="button" className="ledger-btn" aria-pressed={selected === sp.rank} aria-label={`Spot ${sp.rank + 1}`} onClick={() => onSelect(sp.rank)}>
+                  <span className="pin" aria-hidden="true">
+                    {sp.rank + 1}
+                  </span>
+                </button>
+                <div className="ledger-body">
+                  <div className="ledger-top">
+                    <span className="ledger-kind">
+                      {sp.lineup ? "Lineup" : "Origin spot"}
+                      {near && <span className="ledger-near"> · {near.m.toFixed(0)} m from plant area {near.id}</span>}
+                    </span>
+                    <span className="ledger-n">
+                      <em>{card.focus ? `${card.focus.per_spot[i]} of ${card.focus.n_rounds}` : nf.format(sp.n_rounds)}</em> rds
+                    </span>
+                  </div>
+                  <div className="ledger-meta mono">
+                    {sp.t_q1 != null && sp.t_q3 != null && (
+                      <span>
+                        mid-half +{sp.t_q1.toFixed(0)}–{sp.t_q3.toFixed(0)} s
+                      </span>
+                    )}
+                    {sp.aim_spread_deg != null && <span>aim ±{sp.aim_spread_deg.toFixed(0)}°</span>}
+                    <span>{plural(sp.n_series, "series", "series")}</span>
+                    {sp.dt_dmg_med != null && sp.n_dmg >= 5 && (
+                      <span>
+                        damage {secs(sp.dt_dmg_med)} later (n {sp.n_dmg})
+                      </span>
+                    )}
+                    {i > 0 && <span>+{sp.adds_rounds} new rds</span>}
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
     </aside>
   );
 }
@@ -391,14 +399,14 @@ function CoverBars({ train, held, lo, hi }: { train: number; held: number; lo: n
   return (
     <div className="bars" role="img" aria-label={`Cover of the rounds the plan was built from ${pct(train, 0)}; held out ${pct(held, 1)} (${interval(lo, hi)})`}>
       <div className="bar-row">
-        <span className="bar-label">Built from</span>
+        <span className="bar-label">Series used to pick</span>
         <div className="bar-track">
           <div className="bar-fill train" style={{ width: `${train * 100}%` }} />
         </div>
         <span className="bar-val mono">{pct(train, 0)}</span>
       </div>
       <div className="bar-row">
-        <span className="bar-label">Never seen</span>
+        <span className="bar-label">Series held out</span>
         <div className="bar-track">
           <div className="bar-ci" style={{ left: `${lo * 100}%`, width: `${(hi - lo) * 100}%` }} />
           <div className="bar-fill held" style={{ width: `${held * 100}%` }} />
