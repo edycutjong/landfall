@@ -71,6 +71,7 @@ node_modules/
 .next/
 web/.vite/
 web/dist/
+web/*.tsbuildinfo
 
 # --- IDE state (JetBrains project files are committed only after a scrub of local paths) ---
 .idea/

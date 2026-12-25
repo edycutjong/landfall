@@ -42,7 +42,7 @@ class Store:
     """One DuckDB connection with ``lf`` (landfall.duckdb) and ``su`` (setups.duckdb) attached read-only."""
 
     def __init__(self, paths: Paths | None = None) -> None:
-        self.paths = paths or load_paths()
+        self.paths = paths or load_paths(require_data=False, create_derived=False)
         lf = self.paths.derived_dir / "landfall.duckdb"
         su = self.paths.derived_dir / "setups.duckdb"
         missing = [p for p in (lf, su) if not p.is_file()]
