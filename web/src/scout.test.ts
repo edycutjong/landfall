@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Card, CovRow, Scout } from "./api";
 import { coverageSummary } from "./Calibration";
-import { blurNote, halfRange, headline, scoutHeadline, scoutOverlap, scoutReading, scoutSentence } from "./format";
+import { blurNote, decisionSentence, halfRange, headline, scoutHeadline, scoutOverlap, scoutReading, scoutSentence } from "./format";
 
 // Synthetic numbers only (no GRID data).
 function held(diff: { point: number; lo: number | null; hi: number | null }, n_series = 7, only: [number, number] = [5, 2]): Scout["heldout"] {
@@ -45,8 +45,8 @@ describe("self-scout wording", () => {
     expect(scoutHeadline(card(3, 2)).k).toBeNull();
   });
   it("overlap separates league spots from ours", () => {
-    expect(scoutOverlap(card(3, 2), sc(2))).toBe("2 of our 3 spots are league spots (everyone throws there); 1 is not in the league plan.");
-    expect(scoutOverlap(card(3, 3), sc(3))).toContain("we throw where everyone throws");
+    expect(scoutOverlap(card(3, 2), sc(2))).toBe("2 of our 3 spots are also league spots; 1 is not in the league plan.");
+    expect(scoutOverlap(card(3, 3), sc(3))).toBe("All 3 of our spots are also league spots.");
     expect(scoutOverlap(card(2, 0), sc(0))).toBe("None of our 2 spots is in the league plan.");
   });
   it("sentence is labelled in-sample and never predicts", () => {
@@ -80,6 +80,12 @@ describe("one-area wording names the pins it merged", () => {
     expect(headline(card(3, 0, "one_area", [])).lead).toBe("Thrown from one area");
     expect(blurNote(card(3, 0, "one_area", [[0, 1]]))).toContain("Spots 1 and 2 sit closer than twice their own spread");
     expect(blurNote(card(3, 0))).toBeNull();
+    // only some spots blur: the sentence keeps all K spots and names the merged pair (never "the rest")
+    expect(decisionSentence(card(3, 0, "one_area", [[1, 2]]))).toContain("Thrown from these 3 spots (2 and 3 count as one area) in 19 of the 35");
+    const ss = scoutSentence(card(3, 0, "one_area", [[1, 2]]));
+    expect(ss).toContain("from our 3 spots (spots 2 and 3 are too close to count apart) in 19 of our 35");
+    expect(ss).not.toContain("the rest");
+    expect(scoutSentence(card(3, 0, "one_area", [[0, 1], [1, 2]]))).toContain("from one area (our 3 spots are too close to count apart)");
   });
 });
 
@@ -98,5 +104,7 @@ describe("degenerate interval", () => {
     expect(r.headline).toBe("No tell we can prove");
     expect(r.text).toContain("same number of rounds (15 of 35 in all); 2 rounds swapped each way");
     expect(r.text).not.toContain("0 to 0");
+    expect(r.text).toContain("cannot size the uncertainty");
+    expect(r.text).toContain("not proof there is none");
   });
 });

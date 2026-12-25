@@ -661,7 +661,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             </g>
           );
         })}
-        {K > 0 && size.w >= 640 && (
+        {K > 0 && (
           <text
             className="loupe-cap"
             x={wideL ? size.w - 24 : size.w / 2}
@@ -669,7 +669,13 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             textAnchor={wideL ? "end" : "middle"}
             style={{ opacity: reduced ? 1 : clamp01((elapsed - CLOCK_MS - SETTLE_MS * 0.55) / LOUPE_MS) }}
           >
-            {mode === "wide" ? "close-ups: 6 m radius · pale = walkable" : wideL ? "close-ups · 6 m radius" : `close-ups 6 m · half = middle 50% of throws, s ${refShort}`}
+            {mode === "wide"
+              ? "close-ups: 6 m radius · pale = walkable"
+              : wideL
+                ? "close-ups · 6 m radius"
+                : size.w < 640
+                  ? `times: middle half of throws, s ${refShort}`
+                  : `close-ups 6 m · half = middle 50% of throws, s ${refShort}`}
           </text>
         )}
 

@@ -103,8 +103,8 @@ the same scopes at full scope):
   35 and the league's 12 of 35, a gap of +8.6 points with a 95% interval of -3.0 to +17.1, so it is not settled.
 
 The demo subset is small on purpose. Every card says how many rounds and series stand behind it, and the scope bar
-says "Demo scope". For the README screenshots and the video we built the same code on all series (full scope) and
-say so beside each one.
+says "Demo scope". Any screenshot or video we publish from the full data is built by the same code on all series
+(full scope) and will say so beside it.
 
 ## Full scope
 

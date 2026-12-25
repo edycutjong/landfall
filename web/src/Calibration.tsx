@@ -10,6 +10,17 @@ const ROW_H = 48;
 const W = 480;
 const PAD = 8;
 
+/** A vertical reference line drawn only through each row's mark band (never through the label line above it). */
+function BandLine({ x, n, className }: { x: number; n: number; className: string }) {
+  return (
+    <>
+      {Array.from({ length: n }, (_, i) => (
+        <line key={i} x1={x} x2={x} y1={6 + i * ROW_H + 22} y2={6 + (i + 1) * ROW_H} className={className} />
+      ))}
+    </>
+  );
+}
+
 export function CalibrationPage(props: {
   ability: string | null;
   onAbility: (a: string) => void;
@@ -71,7 +82,11 @@ export function CalibrationPage(props: {
         </div>
       </div>
 
-      {a.gate_rule && <p className="small cal-rule">Gate rule, fixed before the test: {a.gate_rule}</p>}
+      {a.gate_rule && (
+        <p className="small cal-rule">
+          Gate rule, fixed before the test: {a.gate_rule}. Here c is the contamination estimate: the time-shifted placebo&rsquo;s evidence yield divided by the real yield.
+        </p>
+      )}
 
       <div className="cal-panels">
       <section className="cal-panel" aria-label="Held-out landing error">
@@ -141,13 +156,13 @@ function ErrorPlot({ rows, floor }: { rows: ErrRow[]; floor: number | null }) {
     <svg className="cal-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Held-out median landing error per guess, metres">
       {ticks.map((t) => (
         <g key={t}>
-          <line x1={x(t)} x2={x(t)} y1={6} y2={H - 22} className="cal-grid" />
+          <BandLine x={x(t)} n={rows.length} className="cal-grid" />
           <text x={x(t)} y={H - 6} className="cal-axis" textAnchor={t === 0 ? "start" : t === max ? "end" : "middle"}>
             {t} m
           </text>
         </g>
       ))}
-      {floor != null && <line x1={x(floor)} x2={x(floor)} y1={6} y2={H - 22} className="cal-floor" />}
+      {floor != null && <BandLine x={x(floor)} n={rows.length} className="cal-floor" />}
       {rows.map((r, i) => {
         const top = 6 + i * ROW_H;
         const y = top + 32;
@@ -195,7 +210,7 @@ function CoveragePlot({ rows }: { rows: CovRow[] }) {
     <svg className="cal-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Observed versus nominal coverage of the error ellipses">
       {[0.5, 0.68, 0.8, 0.9, 1].map((t) => (
         <g key={t}>
-          <line x1={x(t)} x2={x(t)} y1={6} y2={H - 22} className={t === 0.68 || t === 0.9 ? "cal-nominal" : "cal-grid"} />
+          <BandLine x={x(t)} n={rows.length} className={t === 0.68 || t === 0.9 ? "cal-nominal" : "cal-grid"} />
           <text x={x(t)} y={H - 6} className="cal-axis" textAnchor={t === 0.5 ? "start" : t === 1 ? "end" : "middle"}>
             {Math.round(t * 100)}%
           </text>

@@ -502,7 +502,6 @@ function Log(props: {
           <>
             <p className="verdict-short">{verdictShort(card)}</p>
             <p className="decision">{decisionSentence(card)}</p>
-            {blurNote(card) && <p className="small blur-note">{blurNote(card)}</p>}
 
             <section className="heldout" aria-label="Held-out check" title={heldoutSentence(card)}>
               <div className="heldout-big">
@@ -515,6 +514,7 @@ function Log(props: {
                 without it. {elsewhereSentence(card)}
               </p>
             </section>
+            {blurNote(card) && <p className="small blur-note">{blurNote(card)}</p>}
           </>
         )}
       </div>
@@ -648,7 +648,12 @@ function ScoutHeldout({ sc }: { sc: NonNullable<Card["scout"]> }) {
       </div>
       <p className="small">
         Held out: each of our {plural(h.n_series, "series", "series")} in turn, scored with spots picked without it: ours from our other series, the league's from every other team, same number of spots per fold
-        {ci ? ` · difference ${pp(h.diff.point)} [${pp(h.diff.lo!)}, ${pp(h.diff.hi!)}], 95% series bootstrap` : ` · under 5 series, so no interval`}.
+        {!ci
+          ? " · under 5 series, so no interval"
+          : Math.round(h.diff.lo! * 1000) === Math.round(h.diff.hi! * 1000)
+            ? ` · difference ${pp(h.diff.point)} in every series, so the bootstrap has no spread to show`
+            : ` · difference ${pp(h.diff.point)} [${pp(h.diff.lo!)}, ${pp(h.diff.hi!)}], 95% series bootstrap`}
+        .
         {h.only_team + h.only_league > 0 ? ` Rounds only one plan caught: ours ${h.only_team}, theirs ${h.only_league}.` : ""}
         {skipped}
       </p>

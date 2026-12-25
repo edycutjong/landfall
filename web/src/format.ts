@@ -77,7 +77,13 @@ export function decisionSentence(card: Card): string {
   const t = card.timing?.scope;
   const when = t ? ` (${plural(t.n_casts, "cast")}): half thrown ${t.q1_s.toFixed(1)}–${secs(t.q3_s)} after ${ref}, median ${secs(t.median_s)}` : "";
   const p = card.plan;
-  const from = p.ladder === "spots" ? `Thrown from ${p.k === 1 ? "this spot" : `these ${p.k} spots`}` : "Thrown from one area";
+  const b = blurredSpots(card);
+  const from =
+    p.ladder === "spots"
+      ? `Thrown from ${p.k === 1 ? "this spot" : `these ${p.k} spots`}`
+      : b.length >= 2 && b.length < p.k
+        ? `Thrown from these ${p.k} spots (${andList(b)} count as one area)`
+        : "Thrown from one area";
   const share = p.n_rounds > 0 ? `${pct(p.m_rounds / p.n_rounds, 0)}, on the series used to pick them` : "on the series used to pick them";
   return `${s.ability_label}${when}. ${from} in ${nf.format(p.m_rounds)} of the ${nf.format(p.n_rounds)} ${roundSet(card)} (${share}; ${nf.format(
     p.n_series,
@@ -103,7 +109,7 @@ export function verdictShort(card: Card): string {
     case "habit":
       return "Team habit beats the league on held-out series.";
     case "same_as_league":
-      return "League spots: on held-out series, teams throw where everyone throws.";
+      return "League spots: on held-out series, teams' own spots did no better than the league's.";
     default:
       return "League spots: held-out tests found no team habit for this throw.";
   }
@@ -136,7 +142,7 @@ export function verdictSentence(card: Card): string {
   if (v.reading === "same_as_league")
     return `${base}: a team's own spots predicted its next series no better than these league spots (${pp(tl.point)} [${pp(tl.lo)}, ${pp(
       tl.hi,
-    )}]). Teams throw where everyone throws.`;
+    )}]).`;
   return `${base}: no team habit found; a team's own spots did no better than other teams' or the league's.`;
 }
 
@@ -180,9 +186,9 @@ export function scoutOverlap(card: Card, sc: Scout): string {
   const k = card.spots.length;
   const ours = k - sc.shared_spots;
   if (k === 0) return "No spot of ours repeats often enough to name.";
-  if (ours === 0) return k === 1 ? "Our one spot is a league spot too: everyone throws from there." : `All ${k} of our spots are league spots too: we throw where everyone throws.`;
+  if (ours === 0) return k === 1 ? "Our one spot is also a league spot." : `All ${k} of our spots are also league spots.`;
   if (sc.shared_spots === 0) return k === 1 ? "Our one spot is not in the league plan." : `None of our ${k} spots is in the league plan.`;
-  return `${sc.shared_spots} of our ${k} spots ${sc.shared_spots === 1 ? "is a league spot" : "are league spots"} (everyone throws there); ${ours} ${ours === 1 ? "is" : "are"} not in the league plan.`;
+  return `${sc.shared_spots} of our ${k} spots ${sc.shared_spots === 1 ? "is also a league spot" : "are also league spots"}; ${ours} ${ours === 1 ? "is" : "are"} not in the league plan.`;
 }
 
 /** The self-scout plan sentence, labelled in-sample: how we looked on the series used to pick the spots. */
@@ -192,7 +198,13 @@ export function scoutSentence(card: Card): string {
   const sc = card.scout;
   const b = blurredSpots(card);
   const from =
-    p.ladder === "spots" ? `from ${p.k === 1 ? "this spot" : `these ${p.k} spots`}` : b.length >= 2 ? `from spots ${andList(b)}${b.length < p.k ? " and the rest" : ""} (one area: too close to count apart)` : "from one area";
+    p.ladder === "spots"
+      ? `from ${p.k === 1 ? "this spot" : `these ${p.k} spots`}`
+      : b.length >= 2 && b.length < p.k
+        ? `from our ${p.k} spots (spots ${andList(b)} are too close to count apart)`
+        : b.length >= 2
+          ? `from one area (our ${p.k} spots are too close to count apart)`
+          : "from one area";
   const rounds = `rounds with a ${s.ability_label.toLowerCase()} ${s.phase_label}`;
   const league = sc ? ` The league's ${plural(sc.league_k, "spot")} catch ${nf.format(sc.m_league)} of the same ${nf.format(sc.n_rounds)}.` : "";
   return `On the ${plural(p.n_series, "series", "series")} used to pick them, we threw ${from} in ${nf.format(p.m_rounds)} of our ${nf.format(p.n_rounds)} ${rounds} (${pct(
@@ -214,7 +226,7 @@ export function scoutReading(h: Scout["heldout"]): { tone: "tell" | "even" | "le
   if (d.lo != null && d.lo > 0)
     return { tone: "tell", headline: "Our habit gives us away", text: "Our own past reads us better than the league's spots on series it never saw: a real tell. Vary these spots." };
   if (d.hi != null && d.hi < 0)
-    return { tone: "league", headline: "We throw where everyone throws", text: "The league's spots read us better than our own past: no habit of ours to hide." };
+    return { tone: "league", headline: "The league reads us better than our past", text: "The league's spots read us better than our own past on held-out series: no habit of ours to hide." };
   if (d.lo == null || d.hi == null)
     return {
       tone: "even",
@@ -228,7 +240,7 @@ export function scoutReading(h: Scout["heldout"]): { tone: "tell" | "even" | "le
       text: `In every held-out series both plans caught the same number of rounds (${nf.format(h.m_team)} of ${nf.format(h.n_rounds)} in all); ${plural(
         h.only_team,
         "round",
-      )} swapped each way. An opponent learns no more from our past than from the league's spots.`,
+      )} swapped each way. No series differed, so this check cannot size the uncertainty: in these ${plural(h.n_series, "series", "series")} we found no extra give-away, which is not proof there is none.`,
     };
   return {
     tone: "even",

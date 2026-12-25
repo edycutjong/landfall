@@ -70,8 +70,9 @@ describe("decision sentence", () => {
 });
 
 describe("verdict + opponent wording", () => {
-  it("reads 'throws where everyone throws' when a team beats the null but not the league", () => {
-    expect(verdictSentence(card())).toContain("Teams throw where everyone throws.");
+  it("says the team's own spots did no better than the league's, without overstating shared location", () => {
+    expect(verdictSentence(card())).toContain("predicted its next series no better than these league spots");
+    expect(verdictSentence(card())).not.toContain("everyone throws");
   });
   it("never gives a share below the evidence floor", () => {
     const f: Focus = { key: "k", label: "Opponent A", n_rounds: 3, n_series: 2, m_rounds: 1, n_casts: 4, per_spot: [1, 0], enough: false, floor: 5 };
@@ -80,7 +81,7 @@ describe("verdict + opponent wording", () => {
     expect(opponentSentence({ ...f, n_rounds: 20, m_rounds: 5, enough: true })).toContain("5 of its 20 rounds with this throw (25%");
   });
   it("gives a short verdict line per reading and the held-out complement", () => {
-    expect(verdictShort(card())).toContain("teams throw where everyone throws");
+    expect(verdictShort(card())).toContain("teams' own spots did no better than the league's");
     expect(verdictShort(card({ verdict: { ...card().verdict, reading: "no_habit" } }))).toContain("no team habit");
     expect(elsewhereSentence(card())).toBe("In the other 80%, no throw came from these spots.");
   });
