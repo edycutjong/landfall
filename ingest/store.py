@@ -130,14 +130,20 @@ def _write_csv(path: Path, rows: list[tuple]) -> None:
             w.writerow(["" if v is None else v for v in r])
 
 
-def build(paths: Paths, *, workers: int = 8, limit: int | None = None, offset: int = 0) -> dict[str, Any]:
-    """(Re)build the store. Returns row counts and timings only."""
+def build(paths: Paths, *, workers: int = 8, limit: int | None = None, offset: int = 0,
+          only: list[int] | None = None) -> dict[str, Any]:
+    """(Re)build the store. Returns row counts and timings only. ``only`` restricts it to these series rows (the
+    ``make demo`` subset); otherwise every series with a supplement (``offset``/``limit`` for smoke runs)."""
     import duckdb
 
     t0 = time.perf_counter()
     games = load_games(paths)
-    rows = series_rows(paths)[offset:]
-    rows = rows[:limit] if limit else rows
+    if only is not None:
+        keep = set(only)
+        rows = [(i, r) for i, r in series_rows(paths) if i in keep]
+    else:
+        rows = series_rows(paths)[offset:]
+        rows = rows[:limit] if limit else rows
     tmp = paths.derived_dir / "tmp-store"
     tmp.mkdir(parents=True, exist_ok=True)
     buckets: dict[str, list[tuple]] = {k: [] for k in COLUMNS}

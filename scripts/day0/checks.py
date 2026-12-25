@@ -19,6 +19,7 @@ import statistics
 import sys
 import time
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from typing import Any
@@ -506,27 +507,35 @@ def check_self_scout(exs: dict[int, Extract], games: dict[str, dict[str, str]], 
 
 def demo_subset(exs: dict[int, Extract], games: dict[str, dict[str, str]], c9: set[str],
                 rows: dict[int, dict[str, str]], max_series: int = DEMO_MAX_SERIES,
-                include_c9: bool = False, calib_gates: list[Gate] | None = None) -> dict[str, Any]:
+                include_c9: bool = False, calib_gates: list[Gate] | None = None,
+                prefetch: Callable[[list[int]], None] | None = None) -> dict[str, Any]:
     """seed-data.md rule; returns the chosen row numbers (never printed) plus anonymised aggregates.
 
     ``include_c9`` is the P1a re-scope (docs/DAY0.md, after 3c failed on V3): every qualifying Cloud9 GC series
     enters the subset first (most recent first), then the opponent-depth rule fills the rest of the cap.
     ``calib_gates`` adds seed-data.md's other target: >= 100 damage-evidenced casts for >= 1 of these abilities,
-    raising the cap within the ingest budget (applied in the re-scope after QA review, 2026-12-25)."""
+    raising the cap within the ingest budget (applied in the re-scope after QA review, 2026-12-25).
+    ``prefetch`` (``make demo``) is called with each batch of metadata-qualifying candidates before their extracts
+    are read, so a lazy ``exs`` can extract them in parallel; the rule and its result are unchanged."""
     sg: dict[str, list[dict[str, str]]] = defaultdict(list)
     for g in games.values():
         sg[g["series_id"]].append(g)
 
-    def qualifies(i: int) -> bool:
+    def meta_ok(i: int) -> bool:
         row = rows[i]
         gs = sg.get(row.get("series_id", ""), [])
-        return (exs.get(i) is not None and exs[i].rate == "5hz" and bool(gs)
-                and all(g.get("session_valid") == "True" for g in gs) and "Game Changers" in row.get("event", ""))
+        return bool(gs) and all(g.get("session_valid") == "True" for g in gs) and "Game Changers" in row.get("event", "")
+
+    def qualifies(i: int) -> bool:
+        # metadata first, the extract (sample rate) last: with a lazy ``exs`` only plausible series get extracted
+        return meta_ok(i) and exs.get(i) is not None and exs[i].rate == "5hz"
 
     def teams(i: int) -> set[str]:
         return {t for g in sg.get(rows[i].get("series_id", ""), []) for t in (g["team1_id"], g["team2_id"])}
 
-    c9_series = [i for i in rows if qualifies(i) and c9 & teams(i)]
+    if prefetch:
+        prefetch([i for i in rows if c9 & teams(i) and meta_ok(i)])
+    c9_series = [i for i in rows if c9 & teams(i) and qualifies(i)]
     opp_n: Counter[str] = Counter()
     opp_last: dict[str, str] = {}
     for i in c9_series:
@@ -539,7 +548,9 @@ def demo_subset(exs: dict[int, Extract], games: dict[str, dict[str, str]], c9: s
     opponents: list[str] = []
     abilities = {g.ability for g in GATES.values()}
     for opp in ranked:
-        add = [i for i in rows if qualifies(i) and opp in teams(i) and i not in chosen]
+        if prefetch:
+            prefetch([i for i in rows if opp in teams(i) and i not in chosen and meta_ok(i)])
+        add = [i for i in rows if opp in teams(i) and i not in chosen and qualifies(i)]
         add.sort(key=lambda i: rows[i].get("scheduled_start", ""), reverse=True)
         room = max_series - len(chosen)
         if room <= 0:

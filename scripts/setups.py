@@ -26,7 +26,7 @@ from typing import Any
 import duckdb
 import numpy as np
 
-from ingest.config import ConfigError, load_paths
+from ingest.config import ConfigError, evidence_dir, load_paths
 from ingest.store import store_path
 from model import scoring
 from model import setups as S
@@ -42,7 +42,7 @@ CONTEXT_MIN_SCOPES = 30
 PRODUCT_MIN_ROUNDS = 3
 PARTS = ("verdict", "sensitivity", "context", "league", "product")
 SEED = scoring.SEED
-EVIDENCE = Path(__file__).resolve().parents[1] / "evidence" / "setups.json"
+EVIDENCE = evidence_dir() / "setups.json"
 
 LOAD_SQL = """
 WITH pr AS (

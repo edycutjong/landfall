@@ -63,6 +63,21 @@ class Paths:
         return self.supplements_dir / f"{series_id}.jsonl.zst"
 
 
+def evidence_dir(env: dict[str, str] | None = None) -> Path:
+    """Where aggregate evidence JSON is written and read: ``LANDFALL_EVIDENCE_DIR`` if set, else ``evidence/`` in the
+    repo. ``make demo`` points it at the demo's own derived dir so a judge's demo run never rewrites the committed
+    full-scope evidence (and never dirties their clone)."""
+    env = os.environ if env is None else env
+    raw = env.get("LANDFALL_EVIDENCE_DIR")
+    return _resolve(raw) if raw else REPO_ROOT / "evidence"
+
+
+def scope_name(env: dict[str, str] | None = None) -> str:
+    """``demo`` when the store was built by ``make demo`` (a rule-selected subset), else ``full``."""
+    env = os.environ if env is None else env
+    return "demo" if env.get("LANDFALL_SCOPE", "").lower() == "demo" else "full"
+
+
 def read_dotenv(path: Path) -> dict[str, str]:
     """Minimal ``KEY=VALUE`` reader for ``.env`` (comments and blank lines skipped, quotes stripped)."""
     out: dict[str, str] = {}

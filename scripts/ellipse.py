@@ -19,7 +19,7 @@ from typing import Any
 
 import numpy as np
 
-from ingest.config import ConfigError, load_paths
+from ingest.config import ConfigError, evidence_dir, load_paths
 from ingest.store import store_path
 from model import baselines, scoring
 from model.calibrate import N_BOOT, N_FOLDS, RANGE_LABELS, _fit, _predict, fold_map, folds_of
@@ -39,7 +39,7 @@ from model.footprint import Footprint
 from model.rangecurve import RangeCurve
 from model.throw import start_params
 
-OUT = Path(__file__).resolve().parent.parent / "evidence" / "ellipse.json"
+OUT = evidence_dir() / "ellipse.json"
 PROTOCOL_COMMIT = "bc7e970"
 LEVELS = (0.68, 0.90)
 RULES = ("gaussian", "conformal")

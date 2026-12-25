@@ -12,13 +12,12 @@ import argparse
 import json
 import sys
 import time
-from pathlib import Path
 
-from ingest.config import ConfigError, load_paths
+from ingest.config import ConfigError, evidence_dir, load_paths
 from ingest.store import store_path
 from model import calibrate
 
-OUT = Path(__file__).resolve().parent.parent / "evidence" / "calibration.json"
+OUT = evidence_dir() / "calibration.json"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -49,7 +48,7 @@ def main(argv: list[str] | None = None) -> int:
         print(text)
     else:
         OUT.write_text(text + "\n", encoding="utf-8")
-        print(f"wrote {OUT.relative_to(OUT.parent.parent)}")
+        print(f"wrote {OUT}")
     return 0
 
 

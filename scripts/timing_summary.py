@@ -17,17 +17,16 @@ from __future__ import annotations
 import json
 import sys
 from collections import defaultdict
-from pathlib import Path
 from typing import Any
 
 import duckdb
 import numpy as np
 
-from ingest.config import ConfigError, load_paths
+from ingest.config import ConfigError, evidence_dir, load_paths
 from ingest.store import store_path
 from scripts import setups as run
 
-EVIDENCE = Path(__file__).resolve().parents[1] / "evidence" / "timing.json"
+EVIDENCE = evidence_dir() / "timing.json"
 MIN_SCOPE_CASTS = 30
 
 
