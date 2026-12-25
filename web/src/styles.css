@@ -1464,4 +1464,5 @@ body {
   .chip, .opponents .chip, .canned-btn, .replay, .tab, .readable-btn, .floor-reset { min-height: 44px; }
   .ledger-btn { min-height: 44px; min-width: 44px; }
   .linkish { min-height: 44px; display: inline-flex; align-items: center; }
+  .footer summary, .cal-table summary { min-height: 44px; display: flex; align-items: center; }
 }
