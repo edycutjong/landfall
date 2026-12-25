@@ -82,7 +82,7 @@ export interface Card {
     phase_label: string;
     side_label: string;
   };
-  plan: { k: number; m_rounds: number; n_rounds: number; n_series: number; ladder: "spots" | "one_area"; radius_m: number; cover_target: number };
+  plan: { k: number; m_rounds: number; n_rounds: number; n_series: number; ladder: "spots" | "one_area"; radius_m: number; cover_target: number; close_pairs?: number[][] };
   heldout: { hit: number; lo: number; hi: number; n_rounds: number; n_series: number };
   plan_matches_store: boolean;
   spots: Spot[];
@@ -122,6 +122,8 @@ export interface Scout {
     series_skipped: number;
     m_team: number;
     m_league: number;
+    only_team: number;
+    only_league: number;
     team: { rate: number; lo: number | null; hi: number | null } | null;
     league: { rate: number; lo: number | null; hi: number | null } | null;
     diff: { point: number; lo: number | null; hi: number | null } | null;

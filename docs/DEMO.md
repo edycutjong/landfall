@@ -49,7 +49,8 @@ The default port is 3107. To choose another, set `PORT` in the shell or on the m
 After installing dependencies, the demo validates the starter path first: it requires `val/series.csv`,
 `val-ability-supplements` and `meta/games.csv`, and reports a configuration error if they are missing. If the path is
 valid but the chosen port is busy, it stops and names the port; an empty demo directory may already have been created.
-The Python CLI exits 2 for a configuration error or 3 for a busy port; make reports either recipe failure as exit 2.
+The Python CLI exits 2 for a configuration error, 3 for a busy port, or 4 when the API exits during start-up or does not
+answer within 60 s; make reports any recipe failure as exit 2.
 It never falls back to another port.
 
 Run `uv run python -m scripts.demo --help` for the CLI options. For example,

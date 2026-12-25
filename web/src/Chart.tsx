@@ -350,7 +350,10 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
   const ringR = Math.max(9, card.plan.radius_m * 100 * s);
   const refWord = card.scope.phase === "post" ? "after the plant" : "after round start";
   const refShort = card.scope.phase === "post" ? "after plant" : "after start";
-  const soundingFor = (i: number) => (card.focus ? `${card.focus.per_spot[i]} of ${card.focus.n_rounds}` : nf.format(card.spots[i].n_rounds));
+  const focusShort = card.focus ? card.focus.label.replace(/^Opponent /, "Opp. ") : "";
+  // map pins name the team ("Opp. C: 2 of 21"); the narrow loupe captions keep just the count
+  const soundingFor = (i: number, named = true) =>
+    card.focus ? `${named ? `${focusShort}: ` : ""}${card.focus.per_spot[i]} of ${card.focus.n_rounds}` : nf.format(card.spots[i].n_rounds);
 
   const areaLabels: { id: number; x: number; y: number; box: Box }[] = [];
   for (const a of base.plant_areas) {
@@ -372,7 +375,8 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
     areaLabels.map((a) => a.box),
   );
 
-  const barM = s * 1000 >= 70 ? 10 : s * 2000 >= 70 ? 20 : 50;
+  const barMin = size.w < 640 ? 40 : 70; // px; a phone gets the shorter bar so it fits beside the area labels
+  const barM = s * 1000 >= barMin ? 10 : s * 2000 >= barMin ? 20 : 50;
   const barPx = barM * 100 * s;
 
   // loupe slots: a margin column (wide) or a row under the map (narrow)
@@ -556,7 +560,9 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
           const w = sp.aim_spread_deg != null ? (Math.min(sp.aim_spread_deg, 60) * Math.PI) / 180 : 0;
           const L = R * 0.92;
           const cell = base.cell_cm * k;
-          const timeShort = sp.t_q1 != null && sp.t_q3 != null ? `half: ${halfRange(sp.t_q1, sp.t_q3)} s` : "";
+          // a narrow row cell (phone) has no room for the "half:" prefix; the strip caption already says what "half" means
+          const cellW = mode === "row" ? (size.w - 40) / Math.max(1, K) : loupeW;
+          const timeShort = sp.t_q1 != null && sp.t_q3 != null ? `${cellW < 150 ? "" : "half: "}${halfRange(sp.t_q1, sp.t_q3)} s` : "";
           const timeTxt = timeShort ? `${timeShort} ${refShort}` : "";
           const aimTxt = sp.lineup ? `lineup ±${sp.aim_spread_deg?.toFixed(0)}°` : sp.aim_spread_deg != null ? `aim ±${sp.aim_spread_deg.toFixed(0)}°` : `spread ${sp.spread_m?.toFixed(1)} m`;
           return (
@@ -623,7 +629,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
               {below ? (
                 <g className="loupe-text" transform={`translate(${lx} ${ly + R + 26})`}>
                   <text className="loupe-n" textAnchor="middle">
-                    {soundingFor(i)}
+                    {soundingFor(i, false)}
                     <tspan className="sounding-unit"> rds</tspan>
                   </text>
                   <text className="loupe-meta" textAnchor="middle" y={22}>
@@ -638,7 +644,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
               ) : (
                 <g className="loupe-text" transform={`translate(${lx - R - 16} ${ly})`}>
                   <text className="loupe-n" textAnchor="end" y={-14}>
-                    {soundingFor(i)}
+                    {soundingFor(i, false)}
                     <tspan className="sounding-unit"> rds</tspan>
                   </text>
                   <text className="loupe-meta" textAnchor="end" y={12}>
@@ -675,7 +681,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             </text>
           ) : card.focus ? (
             <text className="clock-t settled">
-              {card.focus.label} <tspan className="clock-sub">· {nf.format(card.focus.n_casts)} casts · {card.focus.m_rounds} of {card.focus.n_rounds} rounds from these spots</tspan>
+              League spots <tspan className="clock-sub">· {focusShort} overlaid: {card.focus.m_rounds} of their {card.focus.n_rounds} rds</tspan>
             </text>
           ) : (
             <text className="clock-t settled">
@@ -705,10 +711,13 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             )}
           </g>
         )}
-        <g transform={`translate(${size.w - loupeW - 34 - barPx} ${size.h - keyH - bandH - 22})`} className="scale">
+        <g
+          transform={size.w < 640 ? `translate(24 ${size.h - keyH - bandH - 22})` : `translate(${size.w - loupeW - 34 - barPx} ${size.h - keyH - bandH - 22})`}
+          className="scale"
+        >
           <rect width={barPx / 2} height={5} fill={C.ink} />
           <rect x={barPx / 2} width={barPx / 2} height={5} fill="none" stroke={C.ink} strokeWidth={1} />
-          <text x={0} y={-8}>0</text>
+          {barPx >= 70 && <text x={0} y={-8}>0</text>}
           <text x={barPx} y={-8} textAnchor="end">
             {barM} m
           </text>

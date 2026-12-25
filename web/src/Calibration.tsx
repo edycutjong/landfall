@@ -4,7 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import { ApiError, api, type CalibrationResponse, type CovRow, type ErrRow } from "./api";
 import { nf, pct } from "./format";
 
-const ROW_H = 34;
+const ROW_H = 48;
+// stacked rows: the label sits on its own line above its mark, so no label is ever clipped and the plot keeps the
+// full width on a phone (the old side-label layout lost a third of a 375 px screen to labels)
+const W = 480;
+const PAD = 8;
 
 export function CalibrationPage(props: {
   ability: string | null;
@@ -67,6 +71,9 @@ export function CalibrationPage(props: {
         </div>
       </div>
 
+      {a.gate_rule && <p className="small cal-rule">Gate rule, fixed before the test: {a.gate_rule}</p>}
+
+      <div className="cal-panels">
       <section className="cal-panel" aria-label="Held-out landing error">
         <h2 className="section-h">How far off, on held-out series</h2>
         <p className="small muted">
@@ -74,6 +81,9 @@ export function CalibrationPage(props: {
           ({pct(a.yield, 1)}) over {nf.format(a.series)} series. Lower is better.
         </p>
         <ErrorPlot rows={a.errors} floor={a.noise_floor_m} />
+        {a.noise_floor_m != null && (
+          <p className="small muted">Dashed line: proxy noise floor, {a.noise_floor_m} m. The damage evidence itself is this uncertain, so no guess can score below it.</p>
+        )}
       </section>
 
       <section className="cal-panel" aria-label="Error ellipse coverage">
@@ -81,8 +91,7 @@ export function CalibrationPage(props: {
         {a.coverage.length ? (
           <>
             <p className="small muted">
-              Share of held-out landings inside the 68% and 90% ellipses (dot, 95% interval). On the line = honest size. Gaussian ellipses miss; conformal ones are sized on held-out
-              errors.
+              Share of held-out landings inside the 68% and 90% ellipses (dot, 95% interval; dashed line = the claim). ✓ when the interval holds the claim. {coverageSummary(a.coverage)}
             </p>
             <CoveragePlot rows={a.coverage} />
           </>
@@ -90,6 +99,7 @@ export function CalibrationPage(props: {
           <p className="small">No ellipse coverage yet: run make ellipse (make demo runs it on the subset).</p>
         )}
       </section>
+      </div>
 
       <details className="cal-table">
         <summary>Table view</summary>
@@ -117,18 +127,14 @@ export function CalibrationPage(props: {
             ))}
           </tbody>
         </table>
-        {a.gate_rule && <p className="small muted">Gate rule: {a.gate_rule}</p>}
       </details>
     </main>
   );
 }
 
 function ErrorPlot({ rows, floor }: { rows: ErrRow[]; floor: number | null }) {
-  const W = 640;
-  const L = 250;
-  const R = 92;
   const max = Math.max(10, Math.ceil(Math.max(...rows.map((r) => Math.max(r.p80_m, r.median_ci?.[1] ?? 0))) / 5) * 5);
-  const x = (m: number) => L + (m / max) * (W - L - R);
+  const x = (m: number) => PAD + (m / max) * (W - 2 * PAD);
   const H = rows.length * ROW_H + 30;
   const ticks = Array.from({ length: Math.floor(max / 5) + 1 }, (_, i) => i * 5);
   return (
@@ -136,80 +142,82 @@ function ErrorPlot({ rows, floor }: { rows: ErrRow[]; floor: number | null }) {
       {ticks.map((t) => (
         <g key={t}>
           <line x1={x(t)} x2={x(t)} y1={6} y2={H - 22} className="cal-grid" />
-          <text x={x(t)} y={H - 6} className="cal-axis" textAnchor="middle">
+          <text x={x(t)} y={H - 6} className="cal-axis" textAnchor={t === 0 ? "start" : t === max ? "end" : "middle"}>
             {t} m
           </text>
         </g>
       ))}
-      {floor != null && (
-        <g>
-          <line x1={x(floor)} x2={x(floor)} y1={6} y2={H - 22} className="cal-floor" />
-          <title>Proxy noise floor {floor} m: the damage evidence itself is this uncertain</title>
-        </g>
-      )}
+      {floor != null && <line x1={x(floor)} x2={x(floor)} y1={6} y2={H - 22} className="cal-floor" />}
       {rows.map((r, i) => {
-        const y = 12 + i * ROW_H + ROW_H / 2;
+        const top = 6 + i * ROW_H;
+        const y = top + 32;
         const isModel = r.id === "model";
         return (
           <g key={r.id} className={`cal-row${isModel ? " is-model" : ""}`}>
             <title>{`${r.label}: median ${r.median_m.toFixed(2)} m${r.median_ci ? ` [${r.median_ci[0].toFixed(2)}, ${r.median_ci[1].toFixed(2)}]` : ""}, 80th pct ${r.p80_m.toFixed(1)} m, n ${nf.format(r.n)}`}</title>
-            <rect x={0} y={y - ROW_H / 2} width={W} height={ROW_H} className="cal-hit" />
-            <text x={L - 12} y={y + 4} textAnchor="end" className="cal-label">
+            <rect x={0} y={top} width={W} height={ROW_H} className="cal-hit" />
+            <text x={PAD} y={top + 16} className="cal-label">
               {r.label}
+            </text>
+            <text x={W - PAD} y={top + 16} textAnchor="end" className="cal-val">
+              {r.median_m.toFixed(1)} m
             </text>
             {r.median_ci && <line x1={x(r.median_ci[0])} x2={x(r.median_ci[1])} y1={y} y2={y} className="cal-ci" />}
             <line x1={x(r.p80_m)} x2={x(r.p80_m)} y1={y - 6} y2={y + 6} className="cal-p80" />
             <circle cx={x(r.median_m)} cy={y} r={5.5} className="cal-dot" />
-            <text x={W - R + 10} y={y + 4} className="cal-val">
-              {r.median_m.toFixed(1)} m
-            </text>
           </g>
         );
       })}
-      {floor != null && (
-        <text x={x(floor) + 4} y={14} className="cal-axis">
-          noise floor
-        </text>
-      )}
     </svg>
   );
 }
 
 const EST_LABEL: Record<string, string> = { ballistic: "Throw model", median_range: "Constant range", range_curve: "Range curve (post hoc)" };
+const RULE_LABEL: Record<string, string> = { gaussian: "Gaussian", conformal: "conformal" };
+
+const holds = (r: CovRow) => r.ci.length === 2 && r.ci[0] <= r.nominal && r.nominal <= r.ci[1];
+
+/** Generated from the marks, never hard-coded: how many ellipses of each sizing rule hold their claim. */
+export function coverageSummary(rows: CovRow[]): string {
+  const part = (rule: string, name: string) => {
+    const rr = rows.filter((r) => r.rule === rule);
+    return rr.length ? `${name}: ${rr.filter(holds).length} of ${rr.length} hold` : "";
+  };
+  const out = [part("gaussian", "Gaussian ellipses"), part("conformal", "conformal ones (sized on held-out errors)")].filter(Boolean);
+  return out.length ? `${out.join("; ")}.` : "";
+}
 
 function CoveragePlot({ rows }: { rows: CovRow[] }) {
-  const W = 640;
-  const L = 250;
-  const R = 70;
   const lo = 0.5;
-  const x = (v: number) => L + ((v - lo) / (1 - lo)) * (W - L - R);
-  const H = rows.length * 26 + 30;
+  const x = (v: number) => PAD + ((v - lo) / (1 - lo)) * (W - 2 * PAD);
+  const H = rows.length * ROW_H + 30;
   return (
     <svg className="cal-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Observed versus nominal coverage of the error ellipses">
       {[0.5, 0.68, 0.8, 0.9, 1].map((t) => (
         <g key={t}>
           <line x1={x(t)} x2={x(t)} y1={6} y2={H - 22} className={t === 0.68 || t === 0.9 ? "cal-nominal" : "cal-grid"} />
-          <text x={x(t)} y={H - 6} className="cal-axis" textAnchor="middle">
+          <text x={x(t)} y={H - 6} className="cal-axis" textAnchor={t === 0.5 ? "start" : t === 1 ? "end" : "middle"}>
             {Math.round(t * 100)}%
           </text>
         </g>
       ))}
       {rows.map((r, i) => {
-        const y = 12 + i * 26 + 13;
-        const ok = r.ci.length === 2 && r.ci[0] <= r.nominal && r.nominal <= r.ci[1];
+        const top = 6 + i * ROW_H;
+        const y = top + 32;
+        const ok = holds(r);
         return (
           <g key={`${r.estimator}-${r.rule}-${r.nominal}`} className={`cal-row${r.rule === "conformal" ? " is-conformal" : ""}`}>
             <title>{`${EST_LABEL[r.estimator] ?? r.estimator}, ${r.rule}, ${Math.round(r.nominal * 100)}% ellipse: ${pct(r.observed, 1)} inside${r.ci.length === 2 ? ` [${pct(r.ci[0], 1)}, ${pct(r.ci[1], 1)}]` : ""}, n ${nf.format(r.n)}`}</title>
-            <rect x={0} y={y - 13} width={W} height={26} className="cal-hit" />
-            <text x={L - 12} y={y + 4} textAnchor="end" className="cal-label">
-              {EST_LABEL[r.estimator] ?? r.estimator} · {r.rule} · {Math.round(r.nominal * 100)}%
+            <rect x={0} y={top} width={W} height={ROW_H} className="cal-hit" />
+            <text x={PAD} y={top + 16} className="cal-label">
+              {EST_LABEL[r.estimator] ?? r.estimator} · {RULE_LABEL[r.rule] ?? r.rule} · {Math.round(r.nominal * 100)}%
             </text>
-            <line x1={x(r.nominal)} x2={x(r.observed)} y1={y} y2={y} className="cal-gap" />
-            {r.ci.length === 2 && <line x1={x(Math.max(lo, r.ci[0]))} x2={x(r.ci[1])} y1={y} y2={y} className="cal-ci" />}
-            <circle cx={x(Math.max(lo, r.observed))} cy={y} r={5} className={`cal-dot${ok ? " is-ok" : " is-miss"}`} />
-            <text x={W - R + 10} y={y + 4} className="cal-val">
+            <text x={W - PAD} y={top + 16} textAnchor="end" className="cal-val">
               {pct(r.observed, 0)} {ok ? "✓" : "✗"}
             </text>
+            <line x1={x(r.nominal)} x2={x(Math.max(lo, r.observed))} y1={y} y2={y} className="cal-gap" />
+            {r.ci.length === 2 && <line x1={x(Math.max(lo, r.ci[0]))} x2={x(Math.max(lo, r.ci[1]))} y1={y} y2={y} className="cal-ci" />}
+            <circle cx={x(Math.max(lo, r.observed))} cy={y} r={5} className={`cal-dot${ok ? " is-ok" : " is-miss"}`} />
           </g>
         );
       })}

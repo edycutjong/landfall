@@ -31,13 +31,37 @@ export function plural(n: number, one: string, many = `${one}s`): string {
   return `${nf.format(n)} ${n === 1 ? one : many}`;
 }
 
-/** Headline per the naming ladder (SETUPS.md): "Clear these K spots" only when K is 1-3 and the spots are separated. */
+/** Plan spots the pre-registered ladder merges (1-based, sorted): centres within 2x the larger spread of another spot. */
+export function blurredSpots(card: Card): number[] {
+  const pairs = card.plan.close_pairs ?? [];
+  return [...new Set(pairs.flat())].sort((a, b) => a - b).map((r) => r + 1);
+}
+
+/** "1 and 2", "1, 2 and 3". */
+export function andList(xs: (string | number)[]): string {
+  const s = xs.map(String);
+  return s.length <= 1 ? s.join("") : `${s.slice(0, -1).join(", ")} and ${s[s.length - 1]}`;
+}
+
+/** Headline per the naming ladder (SETUPS.md): "Clear these K spots" only when K is 1-3 and the spots are separated.
+ * Otherwise say which pins blur into one area, so the headline never contradicts the pins on the map. */
 export function headline(card: Card): { lead: string; k: number | null; tail: string } {
   const { k, ladder } = card.plan;
   if (ladder === "spots" && k >= 1 && k <= 3) {
     return { lead: "Clear", k, tail: k === 1 ? "spot" : "spots" };
   }
+  const b = blurredSpots(card);
+  if (b.length >= 2 && b.length === k) return { lead: `These ${k} spots blur into one area`, k: null, tail: "" };
+  if (b.length >= 2) return { lead: `Spots ${andList(b)} blur into one area`, k: null, tail: "" };
   return { lead: "Thrown from one area", k: null, tail: "" };
+}
+
+/** Why the card says "one area": the pre-registered separation rule, named on the pins it merged. */
+export function blurNote(card: Card): string | null {
+  if (card.plan.ladder === "spots") return null;
+  const b = blurredSpots(card);
+  if (b.length < 2) return null;
+  return `Spots ${andList(b)} sit closer than twice their own spread, so the pre-registered rule will not call them separate: clear the area, not one pin.`;
 }
 
 /** What a round in this scope is: the plain-words denominator every count on the card uses. */
@@ -144,11 +168,11 @@ export function easeOutBack(x: number): number {
 
 // ---------------------------------------------------------------- self-scout (Cloud9 GC): "what we give away"
 
-/** Self-scout headline: what an opponent scouting our series would clear. */
+/** Self-scout headline: the held-out verdict leads (the in-sample plan is context, never the claim). */
 export function scoutHeadline(card: Card): { lead: string; k: number | null; tail: string } {
-  const { k, ladder } = card.plan;
-  if (ladder === "spots" && k >= 1 && k <= 3) return { lead: "We give away", k, tail: k === 1 ? "spot" : "spots" };
-  return { lead: "We give away one area", k: null, tail: "" };
+  const h = card.scout?.heldout;
+  const lead = !h ? "Too few series to check" : scoutReading(h).headline;
+  return { lead, k: null, tail: "" };
 }
 
 /** How many of our spots are the league's own (opponents clear those anyway) and how many are ours alone (the tell). */
@@ -156,36 +180,66 @@ export function scoutOverlap(card: Card, sc: Scout): string {
   const k = card.spots.length;
   const ours = k - sc.shared_spots;
   if (k === 0) return "No spot of ours repeats often enough to name.";
-  if (ours === 0) return k === 1 ? "It is a league spot too: everyone throws from there." : `All ${k} are league spots too: we throw where everyone throws.`;
-  if (sc.shared_spots === 0) return k === 1 ? "It is ours alone: not in the league plan." : `All ${k} are ours alone: none is in the league plan.`;
-  return `${sc.shared_spots} of the ${k} ${sc.shared_spots === 1 ? "is a league spot" : "are league spots"} (everyone throws there); ${ours} ${ours === 1 ? "is" : "are"} ours alone.`;
+  if (ours === 0) return k === 1 ? "Our one spot is a league spot too: everyone throws from there." : `All ${k} of our spots are league spots too: we throw where everyone throws.`;
+  if (sc.shared_spots === 0) return k === 1 ? "Our one spot is not in the league plan." : `None of our ${k} spots is in the league plan.`;
+  return `${sc.shared_spots} of our ${k} spots ${sc.shared_spots === 1 ? "is a league spot" : "are league spots"} (everyone throws there); ${ours} ${ours === 1 ? "is" : "are"} not in the league plan.`;
 }
 
-/** The self-scout decision sentence: our rounds from our spots, in-sample, and what the league plan already catches. */
+/** The self-scout plan sentence, labelled in-sample: how we looked on the series used to pick the spots. */
 export function scoutSentence(card: Card): string {
   const s = card.scope;
   const p = card.plan;
   const sc = card.scout;
-  const from = p.ladder === "spots" ? `from ${p.k === 1 ? "this spot" : `these ${p.k} spots`}` : "from one area";
+  const b = blurredSpots(card);
+  const from =
+    p.ladder === "spots" ? `from ${p.k === 1 ? "this spot" : `these ${p.k} spots`}` : b.length >= 2 ? `from spots ${andList(b)}${b.length < p.k ? " and the rest" : ""} (one area: too close to count apart)` : "from one area";
   const rounds = `rounds with a ${s.ability_label.toLowerCase()} ${s.phase_label}`;
-  const league = sc ? ` The league's ${plural(sc.league_k, "spot")} already catch ${nf.format(sc.m_league)} of the same ${nf.format(sc.n_rounds)}.` : "";
-  return `We threw ${from} in ${nf.format(p.m_rounds)} of our ${nf.format(p.n_rounds)} ${rounds} (${pct(p.n_rounds ? p.m_rounds / p.n_rounds : 0, 0)}, ${plural(
-    p.n_series,
-    "series",
-    "series",
-  )}): an opponent scouting these series would clear them.${league}`;
+  const league = sc ? ` The league's ${plural(sc.league_k, "spot")} catch ${nf.format(sc.m_league)} of the same ${nf.format(sc.n_rounds)}.` : "";
+  return `On the ${plural(p.n_series, "series", "series")} used to pick them, we threw ${from} in ${nf.format(p.m_rounds)} of our ${nf.format(p.n_rounds)} ${rounds} (${pct(
+    p.n_rounds ? p.m_rounds / p.n_rounds : 0,
+    0,
+  )}).${league} That is the picture, not the proof: the held-out check above says whether it carries to a series the spots never saw.`;
 }
 
 /** Plain reading of the leave-one-series-out check; the interval decides, never the point estimate alone. */
-export function scoutReading(h: Scout["heldout"]): { tone: "tell" | "even" | "league"; text: string } {
+export function scoutReading(h: Scout["heldout"]): { tone: "tell" | "even" | "league"; headline: string; text: string } {
   const d = h.diff;
-  if (!d) return { tone: "even", text: "Not enough held-out rounds to compare." };
-  if (d.point === 0 && d.lo === 0 && d.hi === 0)
-    return { tone: "even", text: "In every held-out series our own past spots and the league's caught exactly the same rounds: nothing here is ours alone." };
-  if (d.lo != null && d.lo > 0) return { tone: "tell", text: "Our own habit reads us better than the league's spots on series it never saw: a real tell. Vary these spots." };
-  if (d.hi != null && d.hi < 0) return { tone: "league", text: "The league's spots read us better than our own past: we throw where everyone throws." };
-  if (d.lo == null) return { tone: "even", text: `On ${plural(h.n_series, "series", "series")} the two can't be told apart (too few series for an interval). Read the spots, not the gap.` };
-  return { tone: "even", text: `Not separable on ${plural(h.n_series, "series", "series")}: an opponent learns about as much from the league's spots as from our own past.` };
+  if (!d || h.n_rounds === 0) return { tone: "even", headline: "Too few series to check", text: "Not enough held-out rounds to compare." };
+  if (h.only_team === 0 && h.only_league === 0)
+    return {
+      tone: "even",
+      headline: "Nothing here is ours alone",
+      text: `In every held-out series our own spots and the other teams' spots caught exactly the same ${plural(h.m_team, "round")}: an opponent learns nothing from us that the league doesn't already show.`,
+    };
+  if (d.lo != null && d.lo > 0)
+    return { tone: "tell", headline: "Our habit gives us away", text: "Our own past reads us better than the league's spots on series it never saw: a real tell. Vary these spots." };
+  if (d.hi != null && d.hi < 0)
+    return { tone: "league", headline: "We throw where everyone throws", text: "The league's spots read us better than our own past: no habit of ours to hide." };
+  if (d.lo == null || d.hi == null)
+    return {
+      tone: "even",
+      headline: "Too few series to call",
+      text: `${plural(h.n_series, "series", "series")} is under the 5 needed for an interval, so the gap can't be called. Read the spots, not the gap.`,
+    };
+  if (Math.round(d.lo * 100) === Math.round(d.hi * 100))
+    return {
+      tone: "even",
+      headline: "No tell we can prove",
+      text: `In every held-out series both plans caught the same number of rounds (${nf.format(h.m_team)} of ${nf.format(h.n_rounds)} in all); ${plural(
+        h.only_team,
+        "round",
+      )} swapped each way. An opponent learns no more from our past than from the league's spots.`,
+    };
+  return {
+    tone: "even",
+    headline: "No tell we can prove",
+    text: `Not separable on ${plural(h.n_series, "series", "series")}: the gap between our own past and the league's spots could be anywhere from ${ppSigned(d.lo)} to ${ppSigned(d.hi)} points.`,
+  };
+}
+
+function ppSigned(x: number): string {
+  const v = Math.round(x * 100);
+  return v > 0 ? `+${v}` : v < 0 ? `\u2212${-v}` : "0";
 }
 
 /** "29" when both quartiles round to the same second, else "4–18". */

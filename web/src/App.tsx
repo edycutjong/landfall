@@ -7,6 +7,7 @@ import {
   halfRange,
   pp,
   scoutHeadline,
+  blurNote,
   scoutOverlap,
   scoutReading,
   scoutSentence,
@@ -273,6 +274,7 @@ export function App() {
               <span className="canned-h" title={views.rule}>
                 Canned views
               </span>
+              <span className="canned-rule">picked by largest n, never by result</span>
               {views.views.map((v) => (
                 <button key={v.id} type="button" className="canned-btn" title={cannedTitle(v)} onClick={() => openCanned(v)} aria-current={isCurrent(v, view, sel, calAbility) ? "true" : undefined}>
                   <span className="canned-id">{v.id}</span> {v.kind === "scout-opponent" ? "Opponent plan" : v.kind === "calibration" ? "Calibration" : "Self-scout"}
@@ -492,14 +494,15 @@ function Log(props: {
         </h1>
         {sc ? (
           <>
+            <ScoutHeldout sc={sc} />
             <p className="verdict-short">{scoutOverlap(card, sc)}</p>
             <p className="decision">{scoutSentence(card)}</p>
-            <ScoutHeldout card={card} sc={sc} />
           </>
         ) : (
           <>
             <p className="verdict-short">{verdictShort(card)}</p>
             <p className="decision">{decisionSentence(card)}</p>
+            {blurNote(card) && <p className="small blur-note">{blurNote(card)}</p>}
 
             <section className="heldout" aria-label="Held-out check" title={heldoutSentence(card)}>
               <div className="heldout-big">
@@ -558,7 +561,7 @@ function Log(props: {
                   </div>
                   {sc && (
                     <div className={`ledger-tag ${sp.league_rank != null ? "is-league" : "is-ours"}`}>
-                      {sp.league_rank != null ? `League spot ${sp.league_rank + 1}: everyone throws here, so opponents clear it anyway` : "Ours alone: not in the league plan. This is the tell"}
+                      {sp.league_rank != null ? `Also league spot ${sp.league_rank + 1}` : "Not in the league plan"}
                     </div>
                   )}
                   <div className="ledger-meta mono">
@@ -585,11 +588,13 @@ function Log(props: {
 
       {sc && scoutList && scoutList.length > 1 && (
         <section className="readable" aria-label="Where else we are readable">
-          <h2 className="section-h">Where else we are readable</h2>
+          <h2 className="section-h">Where else we repeat</h2>
+          <p className="small muted">Share of our rounds from our own spots, on the series used to pick them. Open a row for its held-out check.</p>
           <ol className="readable-rows">
             {scoutList.map((x) => {
               const cur = x.ability === s.ability && x.phase === s.phase && x.map === s.map && x.side === s.side;
               const few = x.n_rounds < scoutFloor;
+              const thin = x.n_series < 5;
               return (
                 <li key={`${x.ability}|${x.phase}|${x.map}|${x.side}`}>
                   <button type="button" className="readable-btn" aria-current={cur ? "true" : undefined} onClick={() => choose({ ability: x.ability, phase: x.phase, map: x.map, side: x.side })}>
@@ -606,7 +611,7 @@ function Log(props: {
                       )}
                     </span>
                     {!few && (
-                      <span className="readable-bar" aria-hidden="true">
+                      <span className={`readable-bar${thin ? " is-thin" : ""}`} aria-hidden="true" title={thin ? "Under 5 series: no held-out interval" : undefined}>
                         <span style={{ width: `${(x.m_rounds / x.n_rounds) * 100}%` }} />
                       </span>
                     )}
@@ -615,14 +620,14 @@ function Log(props: {
               );
             })}
           </ol>
-          <p className="small muted">Most of our rounds first. A share is never given under {scoutFloor} rounds.</p>
+          <p className="small muted">Most of our rounds first. A share is never given under {scoutFloor} rounds; a grey bar means under 5 series, too few for a held-out interval.</p>
         </section>
       )}
     </aside>
   );
 }
 
-function ScoutHeldout({ card, sc }: { card: Card; sc: NonNullable<Card["scout"]> }) {
+function ScoutHeldout({ sc }: { sc: NonNullable<Card["scout"]> }) {
   const h = sc.heldout;
   if (!h.team || !h.league || !h.diff || h.n_rounds === 0) {
     return (
@@ -633,17 +638,19 @@ function ScoutHeldout({ card, sc }: { card: Card; sc: NonNullable<Card["scout"]>
   }
   const ci = h.diff.lo != null && h.diff.hi != null;
   const reading = scoutReading(h);
+  const skipped = h.series_skipped > 0 ? ` ${plural(h.series_skipped, "series", "series")} skipped: too little left to train on without it.` : "";
   return (
     <section className="heldout scout-held" aria-label="Does our past give away our next series?">
-      <h2 className="section-h">Does our past give away our next series?</h2>
-      <div className="duel" role="img" aria-label={`Our own past spots caught ${h.m_team} of ${h.n_rounds} rounds; the league's spots caught ${h.m_league}`}>
-        <DuelRow label="Our own past spots" m={h.m_team} n={h.n_rounds} rate={h.team.rate} lo={h.team.lo} hi={h.team.hi} tone="after" />
-        <DuelRow label={`League's ${plural(card.plan.k, "spot")}`} m={h.m_league} n={h.n_rounds} rate={h.league.rate} lo={h.league.lo} hi={h.league.hi} tone="before" />
-      </div>
       <p className={`duel-read is-${reading.tone}`}>{reading.text}</p>
+      <div className="duel" role="img" aria-label={`Held out: our own spots from other series caught ${h.m_team} of ${h.n_rounds} rounds; other teams' spots caught ${h.m_league}`}>
+        <DuelRow label="Our own spots" m={h.m_team} n={h.n_rounds} rate={h.team.rate} lo={h.team.lo} hi={h.team.hi} tone="after" />
+        <DuelRow label="League's spots" m={h.m_league} n={h.n_rounds} rate={h.league.rate} lo={h.league.lo} hi={h.league.hi} tone="before" />
+      </div>
       <p className="small">
-        Each of our {plural(h.n_series, "series", "series")} was held out in turn and scored with spots and plans built without it
+        Held out: each of our {plural(h.n_series, "series", "series")} in turn, scored with spots picked without it: ours from our other series, the league's from every other team, same number of spots per fold
         {ci ? ` · difference ${pp(h.diff.point)} [${pp(h.diff.lo!)}, ${pp(h.diff.hi!)}], 95% series bootstrap` : ` · under 5 series, so no interval`}.
+        {h.only_team + h.only_league > 0 ? ` Rounds only one plan caught: ours ${h.only_team}, theirs ${h.only_league}.` : ""}
+        {skipped}
       </p>
     </section>
   );

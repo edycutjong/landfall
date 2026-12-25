@@ -828,6 +828,9 @@ body {
     order: 4;
     padding-bottom: 16px;
   }
+  .readable {
+    order: 5;
+  }
 }
 
 @media (min-width: 1280px) and (max-height: 780px) {
@@ -1247,6 +1250,17 @@ body {
   border-radius: 2px;
   overflow: hidden;
 }
+.readable-bar.is-thin span {
+  background: var(--muted);
+}
+.blur-note {
+  margin-top: 6px;
+  color: var(--muted);
+}
+.canned-rule {
+  font-size: 12px;
+  color: var(--muted);
+}
 .readable-bar span {
   display: block;
   height: 100%;
@@ -1269,7 +1283,7 @@ body {
 
 /* ---------- P1e: calibration page */
 .cal {
-  max-width: 980px;
+  max-width: 1320px;
   padding: 22px 0 40px;
 }
 .cal-title {
@@ -1289,9 +1303,21 @@ body {
   padding-top: 14px;
   border-top: 1px solid var(--rule);
 }
+.cal-panels {
+  display: grid;
+  gap: 8px 40px;
+}
+@media (min-width: 1100px) {
+  .cal-panels {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.cal-rule {
+  max-width: 60em;
+}
 .cal-svg {
   width: 100%;
-  max-width: 760px;
+  max-width: 600px;
   height: auto;
   display: block;
   margin-top: 8px;
@@ -1320,6 +1346,14 @@ body {
 .cal-label {
   font-size: 15px;
   fill: var(--ink);
+}
+/* grid lines run under the stacked labels: a paper halo keeps every label readable */
+.cal-label,
+.cal-val {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
 }
 .cal-val {
   font-size: 14px;
@@ -1393,5 +1427,18 @@ body {
   }
   .tagline {
     display: none;
+  }
+}
+
+/* phones: the calibration SVGs scale down to ~0.7, so their text is set larger in viewBox units */
+@media (max-width: 599px) {
+  .cal-label {
+    font-size: 19px;
+  }
+  .cal-val {
+    font-size: 18px;
+  }
+  .cal-axis {
+    font-size: 16px;
   }
 }

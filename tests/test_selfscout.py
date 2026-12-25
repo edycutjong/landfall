@@ -44,6 +44,7 @@ def test_private_spot_is_a_tell():
     out = selfscout.leave_one_series_out(xy, team, ser, game, rnd, {"us"}, n_boot=200)
     assert out["n_rounds"] == 24 and out["n_series"] == 6 and out["series_skipped"] == 0
     assert out["m_team"] == 24 and out["m_league"] == 0   # the league plan never covers our private spot
+    assert out["only_team"] == 24 and out["only_league"] == 0
     assert out["diff"]["lo"] > 0                            # 6 series >= 5: an interval, and it excludes 0
 
 
@@ -52,6 +53,23 @@ def test_league_spot_gives_nothing_extra():
     out = selfscout.leave_one_series_out(xy, team, ser, game, rnd, {"us"}, n_boot=200)
     assert out["m_team"] == out["m_league"] == out["n_rounds"] == 24
     assert out["diff"]["point"] == 0
+    assert out["only_team"] == out["only_league"] == 0      # "exactly the same rounds" is a discordance count, not equal totals
+
+
+def test_discordant_rounds_are_counted_not_inferred_from_totals():
+    rows = [(1, True, False, 1), (2, False, True, 1), (3, True, True, 1), (4, False, False, 1)]
+    out = selfscout.summarise(rows, 0)
+    assert out["m_team"] == out["m_league"] == 2 and out["only_team"] == 1 and out["only_league"] == 1
+
+
+def test_close_pairs_follow_the_preregistered_ladder():
+    far = [{"rank": 0, "cx": 0.0, "cy": 0.0, "spread_cm": 100.0}, {"rank": 1, "cx": 1000.0, "cy": 0.0, "spread_cm": 100.0}]
+    near = [{"rank": 0, "cx": 0.0, "cy": 0.0, "spread_cm": 100.0}, {"rank": 1, "cx": 150.0, "cy": 0.0, "spread_cm": 100.0},
+            {"rank": 2, "cx": 2000.0, "cy": 0.0, "spread_cm": 100.0}]
+    for st, want in ((far, []), (near, [[0, 1]])):
+        assert engine._close_pairs(st) == want
+        lad = S.ladder(len(st), np.array([[r["cx"], r["cy"]] for r in st]), [r["spread_cm"] for r in st])
+        assert (lad == "one_area") == bool(want)
 
 
 def test_under_five_series_no_interval_and_too_few_skipped():
@@ -161,6 +179,8 @@ def test_scout_card_is_ours_only_and_matches_the_stored_plan(scout_env):
     league_xy = {(s["x"], s["y"]) for s in league_card["spots"]}
     assert all((s["league_rank"] is not None) == ((s["x"], s["y"]) in league_xy) for s in card["spots"])
     assert card["scout"]["shared_spots"] == sum(1 for s in card["spots"] if s["league_rank"] is not None)
+    for cd in (card, league_card):   # the UI names merged pins from close_pairs: it must agree with the stored ladder
+        assert (cd["plan"]["ladder"] == "one_area") == bool(cd["plan"]["close_pairs"]) or cd["plan"]["k"] > S.K_MAX
     # 2 series only: every held-out series leaves 1 training series, so the check honestly skips both
     assert card["scout"]["heldout"]["n_rounds"] == 0 and card["scout"]["heldout"]["series_skipped"] == 2
     blob = json.dumps(card)

@@ -3,12 +3,12 @@
 > Work in progress for Sky's The Limit 2026 (Cloud9 x JetBrains), Category 1: VALORANT tactical scouting.
 
 GRID's ability supplement says **where an ability was cast from** and where the caster was aiming, but never **where it landed**.
-landfall is being built to infer the landing with a per-ability throw model calibrated on damage events, draw the error
-ellipse, and turn recurring setups into a short "clear these spots" plan, each claim shown with its sample size. The
-day-0 data check, the first throw-model calibration, the held-out setups test and the error-ellipse check have run. The
-coach app runs on your own clone: an opponent's clearing plan, a Cloud9 GC self-scout tab ("what we give away") and a
-calibration page. **Judges: `STL_DATA_DIR=/path/to/your/grid-starter make demo` serves it in 143 s from a clean clone on
-our machine ([`docs/DEMO.md`](docs/DEMO.md)).**
+landfall is a coach app that runs on your own clone of the GRID data. It ships three views: an opponent's clearing plan
+(the spots a team throws from, each with its sample size and a held-out check), a Cloud9 GC self-scout tab ("what do we
+give away?", answered on series the spots never saw), and a calibration page. We also tried to infer the landing with a
+pre-registered throw model; it did not beat a constant-range guess, so the landing layer stays off and the calibration
+page shows the miss. **Judges: `STL_DATA_DIR=/path/to/your/grid-starter make demo` serves the app in 143 s after the
+dependency install (1 s on a warm uv cache), from a clean clone on our machine ([`docs/DEMO.md`](docs/DEMO.md)).**
 
 ## Status
 
@@ -109,7 +109,7 @@ make ellipse              # nested 68/90% error-ellipse coverage, aggregates to 
 make app-full             # serve the full-scope store on http://127.0.0.1:3107 by default (make app also rebuilds the UI; needs Node)
 ```
 
-Tests: 247 Python tests (`make test`) and 20 UI tests (`cd web && npx vitest run`), all on synthetic fixtures.
+Tests: 249 Python tests (`make test`) and 23 UI tests (`cd web && npx vitest run`), all on synthetic fixtures.
 
 ## Licence
 

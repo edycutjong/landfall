@@ -82,7 +82,11 @@ def summarise(rows: list[tuple[int, bool, bool, int]], skipped: int, *, n_boot: 
     n = len(rows)
     out: dict[str, Any] = {"method": "leave-one-series-out", "n_rounds": n, "n_series": len({r[0] for r in rows}),
                            "series_skipped": skipped, "m_team": sum(r[1] for r in rows),
-                           "m_league": sum(r[2] for r in rows), "team": None, "league": None, "diff": None}
+                           "m_league": sum(r[2] for r in rows),
+                           # discordant rounds: caught by one plan only (equal m_team/m_league can hide swaps)
+                           "only_team": sum(1 for r in rows if r[1] and not r[2]),
+                           "only_league": sum(1 for r in rows if r[2] and not r[1]),
+                           "team": None, "league": None, "diff": None}
     if n == 0:
         return out
     ser = np.array([r[0] for r in rows])

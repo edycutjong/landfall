@@ -126,6 +126,18 @@ def _calibration() -> dict[str, Any]:
     return out
 
 
+
+def _close_pairs(stored: list[dict[str, Any]]) -> list[list[int]]:
+    """Plan-spot pairs (0-based ranks) the pre-registered ladder counts as one area: centres no more than
+    SEPARATION_FACTOR x the larger spread apart. Empty for a "spots" plan; lets the UI say which spots merge."""
+    out = []
+    for i, a in enumerate(stored):
+        for b in stored[i + 1:]:
+            d = math.hypot(float(a["cx"]) - float(b["cx"]), float(a["cy"]) - float(b["cy"]))
+            if d <= S.SEPARATION_FACTOR * max(float(a["spread_cm"]), float(b["spread_cm"])):
+                out.append([int(a["rank"]), int(b["rank"])])
+    return out
+
 def _circ_mean_deg(bx: np.ndarray, by: np.ndarray) -> float | None:
     ok = np.isfinite(bx) & np.isfinite(by)
     if not ok.any():
@@ -226,7 +238,7 @@ def scope_card(store: Store, names: Names, ability: str, phase: str, mp: str, si
                   "phase_label": PHASES[phase], "side_label": SIDES[side]},
         "plan": {"k": int(card["k"]), "m_rounds": int(card["m_units"]), "n_rounds": int(card["n_units"]),
                  "n_series": int(card["n_series"]), "ladder": card["ladder"], "radius_m": S.SPOT_RADIUS_CM / 100.0,
-                 "cover_target": S.COVER_TARGET},
+                 "cover_target": S.COVER_TARGET, "close_pairs": _close_pairs(stored)},
         "heldout": {"hit": _r(card["heldout_hit"]), "lo": _r(card["heldout_lo"]), "hi": _r(card["heldout_hi"]),
                     "n_rounds": int(card["heldout_units"]), "n_series": int(card["heldout_series"])},
         "plan_matches_store": bool(matches),
@@ -399,7 +411,8 @@ def scout_card(store: Store, names: Names, ability: str, phase: str, mp: str, si
         **base,
         "mode": "scout",
         "plan": {**base["plan"], "k": len(plan), "m_rounds": S.covered(rsets, plan), "n_rounds": len(rsets),
-                 "n_series": len({u[0] for u in rsets}), "ladder": setup["ladder"]},
+                 "n_series": len({u[0] for u in rsets}), "ladder": setup["ladder"],
+                 "close_pairs": _close_pairs(stored)},
         "heldout": {"hit": _r(team_hit["rate"]) if team_hit else None,
                     "lo": _r(team_hit["lo"]) if team_hit else None, "hi": _r(team_hit["hi"]) if team_hit else None,
                     "n_rounds": held["n_rounds"], "n_series": held["n_series"]},
