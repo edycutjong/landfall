@@ -86,7 +86,9 @@ export interface Card {
   heldout: { hit: number; lo: number; hi: number; n_rounds: number; n_series: number };
   plan_matches_store: boolean;
   spots: Spot[];
-  casts: { x: number[]; y: number[]; t: (number | null)[]; spot: number[]; team: number[] };
+  casts: { x: number[]; y: number[]; t: (number | null)[]; spot: number[]; team: number[]; unit?: number[] };
+  /** Set by applyFloor when the evidence floor hides spots of the pre-registered plan. */
+  floorView?: { floor: number; k_full: number; hidden: number };
   n_casts: number;
   n_in_plan_casts: number;
   opponents: Opponent[];

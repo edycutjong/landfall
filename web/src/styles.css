@@ -1442,3 +1442,19 @@ body {
     font-size: 16px;
   }
 }
+
+/* evidence floor (the one control that moves every number) */
+.floor { margin: 18px 0 6px; padding: 10px 0 8px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.floor-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.floor-label { font-family: var(--font-body); font-size: 16px; font-weight: 600; color: var(--ink); }
+.floor-range { flex: 1 1 140px; min-width: 120px; accent-color: var(--after); height: 44px; cursor: pointer; }
+.floor-range:focus-visible, .floor-reset:focus-visible { outline: 3px solid var(--before); outline-offset: 2px; }
+.floor-out { font-family: var(--font-body); font-size: 16px; color: var(--ink); min-width: 92px; }
+.floor-out em { font-family: var(--font-display); font-size: 24px; font-style: italic; }
+.floor-reset { font: inherit; font-size: 15px; min-height: 44px; padding: 0 14px; border: 1px solid var(--rule); background: transparent; color: var(--ink); border-radius: 999px; cursor: pointer; transition: background .15s, transform .1s; }
+.floor-reset:hover { background: var(--shoal); }
+.floor-reset:active { transform: translateY(1px); }
+.floor-note { margin: 6px 0 0; color: var(--muted); }
+.heldout-off { border-left: 3px solid var(--rule); padding-left: 14px; }
+@media print { .floor { display: none; } }
+@media (prefers-reduced-motion: reduce) { .floor-reset { transition: none; } }

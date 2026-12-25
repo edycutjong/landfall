@@ -1,7 +1,9 @@
+import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, api, type Card, type DemoView, type Health, type MapBase, type Phase, type ScopesResponse, type ScoutScope, type ScoutScopesResponse, type Side, type ViewsResponse } from "./api";
 import { CalibrationPage } from "./Calibration";
 import { CLOCK_MS, Chart } from "./Chart";
+import { FLOOR_DEFAULT, FLOOR_MAX, FLOOR_MIN, applyFloor, floorSentence } from "./floor";
 import {
   decisionSentence,
   halfRange,
@@ -78,6 +80,8 @@ export function App() {
   const [selected, setSelected] = useState<number | null>(null);
   const [replay, setReplay] = useState(0);
   const [settled, setSettled] = useState(false);
+  // the evidence floor: spots of the plan thrown in fewer rounds than this are hidden and every count is redone
+  const [floor, setFloor] = useState(FLOOR_DEFAULT);
   // canned view V1 opens with the clearing plan already settled (spec: decision + n on the first screen); Replay plays it
   const [instant, setInstant] = useState(false);
   const lastOpp = useRef<Sel | null>(null);
@@ -226,6 +230,7 @@ export function App() {
   const maps = useMemo(() => Array.from(new Set(list.map((s) => s.map))).sort(), [list]);
   // an opponent change re-colours the marks without replaying the clock (comparing teams stays fast)
   const revealKey = card ? `${card.mode ?? "league"}|${card.scope.ability}|${card.scope.phase}|${card.scope.map}|${card.scope.side}|${replay}` : "";
+  const shown = useMemo(() => (card ? applyFloor(card, floor) : null), [card, floor]);
   const stale = !!card && !!sel && (card.scope.map !== sel.map || card.scope.ability !== sel.ability || card.scope.phase !== sel.phase || card.scope.side !== sel.side || (view === "scout") !== (card.mode === "scout"));
   const demo = health?.scope === "demo";
 
@@ -330,7 +335,7 @@ export function App() {
               {card && base ? (
                 <>
                   <Chart
-                    card={card}
+                    card={shown ?? card}
                     base={base}
                     revealKey={revealKey}
                     reduced={reduced || instant}
@@ -361,7 +366,20 @@ export function App() {
 
             {card && base && sel && (
               <Log
-                card={card}
+                card={shown ?? card}
+                floorControl={
+                  card.mode !== "scout" ? (
+                    <EvidenceFloor
+                      floor={floor}
+                      onChange={(f) => {
+                        setFloor(f);
+                        setSelected(null);
+                      }}
+                      shown={shown ?? card}
+                      full={card}
+                    />
+                  ) : null
+                }
                 base={base}
                 reduced={reduced || instant}
                 revealKey={revealKey}
@@ -453,6 +471,7 @@ function ChipGroup(props: {
 
 function Log(props: {
   card: Card;
+  floorControl: ReactNode;
   base: MapBase;
   reduced: boolean;
   revealKey: string;
@@ -467,7 +486,7 @@ function Log(props: {
   abilities: Record<string, { label: string; agent: string }>;
   onCalibration: () => void;
 }) {
-  const { card, base, reduced, revealKey, active, selected, onHover, onSelect, sel, choose, scoutList, scoutFloor, abilities } = props;
+  const { card, floorControl, base, reduced, revealKey, active, selected, onHover, onSelect, sel, choose, scoutList, scoutFloor, abilities } = props;
   const sc = card.mode === "scout" ? card.scout ?? null : null;
   const h = sc ? scoutHeadline(card) : headline(card);
   const train = card.plan.m_rounds / card.plan.n_rounds;
@@ -484,7 +503,9 @@ function Log(props: {
           {s.phase_label}
         </p>
         <h1 className="headline">
-          {h.k != null ? (
+          {card.floorView && card.spots.length === 0 ? (
+            `No spot was thrown in ${card.floorView.floor} rounds`
+          ) : h.k != null ? (
             <>
               {h.lead} <span className="headline-these">these</span> <span className="k">{h.k}</span> {h.tail}
             </>
@@ -503,6 +524,14 @@ function Log(props: {
             <p className="verdict-short">{verdictShort(card)}</p>
             <p className="decision">{decisionSentence(card)}</p>
 
+            {card.floorView ? (
+              <section className="heldout heldout-off" aria-label="Held-out check">
+                <p className="small">
+                  The held-out check ({pct(card.heldout.hit, 1)} of {nf.format(card.heldout.n_rounds)} held-out rounds) scored the plan as built, with all {card.floorView.k_full} spots. It does not describe this shorter list, so it is
+                  not shown. Put the floor back to {FLOOR_DEFAULT} to see it.
+                </p>
+              </section>
+            ) : (
             <section className="heldout" aria-label="Held-out check" title={heldoutSentence(card)}>
               <div className="heldout-big">
                 <span className="sounding-big">{pct(card.heldout.hit, 1)}</span>
@@ -514,11 +543,13 @@ function Log(props: {
                 without it. {elsewhereSentence(card)}
               </p>
             </section>
+            )}
             {blurNote(card) && <p className="small blur-note">{blurNote(card)}</p>}
           </>
         )}
       </div>
 
+      {floorControl}
       {!sc && card.opponents.length > 0 && (
         <section className="opponents" aria-label="Opponent">
           <h2 className="section-h">Check an opponent against these spots</h2>
@@ -695,6 +726,40 @@ function CoverBars({ train, held, lo, hi }: { train: number; held: number; lo: n
         <span className="bar-val mono">{pct(held, 0)}</span>
       </div>
     </div>
+  );
+}
+
+function EvidenceFloor({ floor, onChange, shown, full }: { floor: number; onChange: (f: number) => void; shown: Card; full: Card }) {
+  return (
+    <section className="floor" aria-label="Evidence floor">
+      <div className="floor-row">
+        <label htmlFor="floor-range" className="floor-label">
+          Evidence floor
+        </label>
+        <input
+          id="floor-range"
+          className="floor-range"
+          type="range"
+          min={FLOOR_MIN}
+          max={FLOOR_MAX}
+          step={1}
+          value={floor}
+          aria-valuetext={`at least ${floor} rounds`}
+          onChange={(e) => onChange(Number(e.target.value))}
+        />
+        <output htmlFor="floor-range" className="floor-out">
+          <em>{floor}</em> rounds
+        </output>
+        {floor !== FLOOR_DEFAULT && (
+          <button type="button" className="floor-reset" onClick={() => onChange(FLOOR_DEFAULT)}>
+            Back to {FLOOR_DEFAULT}
+          </button>
+        )}
+      </div>
+      <p className="small floor-note" aria-live="polite">
+        A spot needs at least this many rounds to be shown or counted. {floorSentence(shown, floor, full)}
+      </p>
+    </section>
   );
 }
 

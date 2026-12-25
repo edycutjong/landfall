@@ -190,6 +190,18 @@ def test_scope_card_matches_product_and_brute_force_round_counts(store):
     assert card["timing"] is None or card["timing"]["scope"] is None
 
 
+def test_cast_round_index_recounts_the_plan_exactly(store):
+    """The evidence-floor control recounts rounds in the browser from casts.unit: it must reproduce the server's numbers."""
+    card = engine.scope_card(store, engine.Names(store), *SCOPE.values())
+    unit, spot = card["casts"]["unit"], card["casts"]["spot"]
+    assert len(unit) == len(spot) == card["n_casts"]
+    assert set(unit) == set(range(card["plan"]["n_rounds"]))          # anonymous 0..N-1, no round or series id
+    assert len({u for u, r in zip(unit, spot, strict=True) if r >= 0}) == card["plan"]["m_rounds"]
+    for sp in card["spots"]:
+        assert len({u for u, r in zip(unit, spot, strict=True) if r == sp["rank"]}) == sp["n_rounds"]
+
+
+
 def test_tampered_spot_rejects_card(derived_dir, open_store):
     con = duckdb.connect(str(derived_dir / "setups.duckdb"))
     con.execute("UPDATE league_plan_spots SET cx = cx + 500 WHERE rank = 0")

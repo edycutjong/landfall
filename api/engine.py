@@ -229,9 +229,14 @@ def scope_card(store: Store, names: Names, ability: str, phase: str, mp: str, si
                  "enough": len(tu) >= OPPONENT_FLOOR, "floor": OPPONENT_FLOOR}
 
     order = np.argsort(np.where(np.isfinite(t_rel), t_rel, 1e9), kind="stable")
+    # anonymous round index per cast (an integer, never the round or series id): lets the evidence-floor control
+    # recount the rounds a shorter spot list still covers, exactly, in the browser
+    unit_index = {u: i for i, u in enumerate(usets)}
+    unit = np.array([unit_index[u] for u in units], dtype=int)
     casts = {"x": [round(float(v), 0) for v in xy[order, 0]], "y": [round(float(v), 0) for v in xy[order, 1]],
              "t": [None if not math.isfinite(v) else round(float(v), 1) for v in t_rel[order]],
-             "spot": plan_rank[order].tolist(), "team": is_team[order].astype(int).tolist()}
+             "spot": plan_rank[order].tolist(), "team": is_team[order].astype(int).tolist(),
+             "unit": unit[order].tolist()}
 
     return {
         "scope": {**params, "ability_label": ABILITIES[ability]["label"], "agent": ABILITIES[ability]["agent"],
