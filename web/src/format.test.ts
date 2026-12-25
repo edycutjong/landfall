@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Card, Focus } from "./api";
 import { placePins } from "./Chart";
-import { appearAt, decisionSentence, headline, interval, opponentSentence, pct, pp, verdictSentence } from "./format";
+import { appearAt, clockMax, decisionSentence, elsewhereSentence, headline, interval, nearestArea, opponentSentence, pct, pp, verdictShort, verdictSentence } from "./format";
 
 // Synthetic card: every number below is made up for the test, not taken from GRID data.
 function card(over: Partial<Card> = {}): Card {
@@ -56,12 +56,12 @@ describe("decision sentence", () => {
   it("uses only payload numbers, one unit on the time range, and the cover share", () => {
     const s = decisionSentence(card());
     expect(s).toContain("thrown 5.5–21.6 s after the plant");
-    expect(s).toContain("in 30 of 120 rounds across 40 series (25% of this scope's rounds): clear them.");
+    expect(s).toContain("From these 2 spots in 30 of the 120 rounds with a shock bolt thrown by attackers after the plant, across 40 series: clear them.");
     expect(s).not.toMatch(/s–\d/);
   });
   it("drops the instruction when the ladder says one area", () => {
     const s = decisionSentence(card({ plan: { ...card().plan, ladder: "one_area" } }));
-    expect(s).toContain("Thrown from one area");
+    expect(s).toContain("From one area in 30 of the 120");
     expect(s).not.toContain("clear them");
   });
   it("references round start before the plant", () => {
@@ -77,7 +77,12 @@ describe("verdict + opponent wording", () => {
     const f: Focus = { key: "k", label: "Opponent A", n_rounds: 3, n_series: 2, m_rounds: 1, n_casts: 4, per_spot: [1, 0], enough: false, floor: 5 };
     expect(opponentSentence(f)).toContain("too few to give a share");
     expect(opponentSentence(f)).not.toMatch(/%/);
-    expect(opponentSentence({ ...f, n_rounds: 20, m_rounds: 5, enough: true })).toContain("5 of 20 rounds (25%");
+    expect(opponentSentence({ ...f, n_rounds: 20, m_rounds: 5, enough: true })).toContain("5 of its 20 rounds with this throw (25%");
+  });
+  it("gives a short verdict line per reading and the held-out complement", () => {
+    expect(verdictShort(card())).toContain("teams throw where everyone throws");
+    expect(verdictShort(card({ verdict: { ...card().verdict, reading: "no_habit" } }))).toContain("no team habit");
+    expect(elsewhereSentence(card())).toBe("In the other 80%, no throw came from these spots.");
   });
 });
 
@@ -88,6 +93,18 @@ describe("plant clock", () => {
     expect(appearAt(99, 40, 1600)).toBe(1600);
     expect(appearAt(null, 40, 1600)).toBe(1600);
     expect(appearAt(-3, 40, 1600)).toBe(0);
+  });
+});
+
+describe("clock length + landmarks", () => {
+  it("takes the clock from the data's 95th percentile, rounded up to 10 s, never under 20 s", () => {
+    expect(clockMax([1, 2, 3])).toBe(20);
+    expect(clockMax(Array.from({ length: 100 }, (_, i) => i * 2))).toBe(190);
+    expect(clockMax([null, NaN, -1])).toBe(20);
+  });
+  it("finds the nearest plant area in metres", () => {
+    expect(nearestArea(0, 0, [{ id: 1, x: 1000, y: 0 }, { id: 2, x: 300, y: 400 }])).toEqual({ id: 2, m: 5 });
+    expect(nearestArea(0, 0, [])).toBeNull();
   });
 });
 

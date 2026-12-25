@@ -40,6 +40,12 @@ export function headline(card: Card): { lead: string; k: number | null; tail: st
   return { lead: "Thrown from one area", k: null, tail: "" };
 }
 
+/** What a round in this scope is: the plain-words denominator every count on the card uses. */
+export function roundSet(card: Card): string {
+  const s = card.scope;
+  return `rounds with a ${s.ability_label.toLowerCase()} thrown by ${s.side === "attacker" ? "attackers" : "defenders"} ${s.phase_label}`;
+}
+
 /** The decision sentence (origin half of spec.md's canonical sentence; the landing half waits on the landing layer). */
 export function decisionSentence(card: Card): string {
   const s = card.scope;
@@ -47,19 +53,53 @@ export function decisionSentence(card: Card): string {
   const t = card.timing?.scope;
   const when = t ? `, thrown ${t.q1_s.toFixed(1)}–${secs(t.q3_s)} after ${ref} (median ${secs(t.median_s)}, ${plural(t.n_casts, "cast")})` : "";
   const p = card.plan;
-  const share = pct(p.m_rounds / p.n_rounds, 0);
-  const spots = p.ladder === "spots" ? `${plural(p.k, "spot")}` : "one area";
-  return `${s.ability_label}${when}. Thrown from ${spots} in ${nf.format(p.m_rounds)} of ${nf.format(p.n_rounds)} rounds across ${nf.format(
+  const from = p.ladder === "spots" ? `From ${p.k === 1 ? "this spot" : `these ${p.k} spots`}` : "From one area";
+  return `${s.ability_label}${when}. ${from} in ${nf.format(p.m_rounds)} of the ${nf.format(p.n_rounds)} ${roundSet(card)}, across ${nf.format(
     p.n_series,
-  )} series (${share} of this scope's rounds)${p.ladder === "spots" ? ": clear them." : "."}`;
+  )} series${p.ladder === "spots" ? ": clear them." : "."}`;
 }
 
 export function heldoutSentence(card: Card): string {
   const h = card.heldout;
-  return `On series the plan never saw, the throw came from one of these spots in ${pct(h.hit)} of ${nf.format(h.n_rounds)} team-rounds (${interval(
+  return `On series the plan never saw, the throw came from one of these spots in ${pct(h.hit)} of ${nf.format(h.n_rounds)} ${roundSet(card)} (${interval(
     h.lo,
     h.hi,
   )}, 95%, ${nf.format(h.n_series)} series).`;
+}
+
+/** The complement, said plainly: in this share of held-out rounds no throw came from the spots. */
+export function elsewhereSentence(card: Card): string {
+  return `In the other ${pct(1 - card.heldout.hit, 0)}, no throw came from these spots.`;
+}
+
+/** One short line beside the headline, driven by the pre-registered verdict for this ability and phase. */
+export function verdictShort(card: Card): string {
+  switch (card.verdict.reading) {
+    case "habit":
+      return "Team habit beats the league on held-out series.";
+    case "same_as_league":
+      return "League spots: on held-out series, teams throw where everyone throws.";
+    default:
+      return "League spots: held-out tests found no team habit for this throw.";
+  }
+}
+
+/** Length of the replay clock: the 95th percentile of the scope's throw times, rounded up to 10 s (at least 20 s). */
+export function clockMax(t: (number | null)[]): number {
+  const v = t.filter((x): x is number => x != null && Number.isFinite(x) && x >= 0).sort((a, b) => a - b);
+  if (!v.length) return 20;
+  const p95 = v[Math.min(v.length - 1, Math.floor(0.95 * (v.length - 1)))];
+  return Math.max(20, Math.ceil(p95 / 10) * 10);
+}
+
+/** Nearest data-derived plant area to a point (cm), with its distance in metres. */
+export function nearestArea(x: number, y: number, areas: { id: number; x: number; y: number }[]): { id: number; m: number } | null {
+  let best: { id: number; m: number } | null = null;
+  for (const a of areas) {
+    const m = Math.hypot(a.x - x, a.y - y) / 100;
+    if (!best || m < best.m) best = { id: a.id, m };
+  }
+  return best;
 }
 
 export function verdictSentence(card: Card): string {
@@ -76,8 +116,8 @@ export function verdictSentence(card: Card): string {
 }
 
 export function opponentSentence(f: Focus): string {
-  if (!f.enough) return `${f.label}: only ${plural(f.n_rounds, "round")} in this scope (fewer than ${f.floor}), too few to give a share.`;
-  return `${f.label} threw from one of these spots in ${nf.format(f.m_rounds)} of ${nf.format(f.n_rounds)} rounds (${pct(
+  if (!f.enough) return `${f.label}: only ${plural(f.n_rounds, "round")} with this throw here (fewer than ${f.floor}), too few to give a share.`;
+  return `${f.label} threw from one of these spots in ${nf.format(f.m_rounds)} of its ${nf.format(f.n_rounds)} rounds with this throw (${pct(
     f.m_rounds / f.n_rounds,
     0,
   )}, ${plural(f.n_series, "series", "series")}).`;

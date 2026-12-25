@@ -259,7 +259,42 @@ def map_base(store: Store, mp: str) -> dict[str, Any]:
     lvl = np.log1p(n[inb])
     lvl = np.round(lvl / lvl.max() * 255).astype(int) if len(lvl) else lvl
     plants = store.query("map_plants", {"map": mp})
+    areas = plant_areas([(p["ix"], p["iy"], int(p["n"])) for p in plants], cell_cm=200)
     return {"map": mp, "cell_cm": 100, "bounds_cm": [(x0 - 4) * 100, (y0 - 4) * 100, (x1 + 5) * 100, (y1 + 5) * 100],
             "cells": {"ix": ix[inb].tolist(), "iy": iy[inb].tolist(), "v": lvl.tolist()},
             "plants": {"cell_cm": 200, "ix": [p["ix"] for p in plants], "iy": [p["iy"] for p in plants],
-                       "n": [int(p["n"]) for p in plants]}}
+                       "n": [int(p["n"]) for p in plants]},
+            "plant_areas": areas}
+
+
+def plant_areas(cells: list[tuple[int, int, int]], *, cell_cm: int, min_n: int = 2, min_share: float = 0.08) -> list[dict[str, Any]]:
+    """Landmarks from the data, never from map art: connected groups (8-neighbour) of plant cells with >= ``min_n``
+    plants, kept when they hold >= ``min_share`` of all plants. Numbered by plant count ("plant area 1" = most plants);
+    the site letter is never guessed (ui.md: letters only from a site field or the human's callouts file)."""
+    total = sum(n for _, _, n in cells)
+    dense = {(ix, iy): n for ix, iy, n in cells if n >= min_n}
+    seen: set[tuple[int, int]] = set()
+    groups = []
+    for start in dense:
+        if start in seen:
+            continue
+        stack, comp = [start], []
+        seen.add(start)
+        while stack:
+            c = stack.pop()
+            comp.append(c)
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    nb = (c[0] + dx, c[1] + dy)
+                    if nb in dense and nb not in seen:
+                        seen.add(nb)
+                        stack.append(nb)
+        n = sum(dense[c] for c in comp)
+        if total and n / total >= min_share:
+            x = sum((c[0] + 0.5) * cell_cm * dense[c] for c in comp) / n
+            y = sum((c[1] + 0.5) * cell_cm * dense[c] for c in comp) / n
+            groups.append({"x": round(x, 0), "y": round(y, 0), "n": n, "share": round(n / total, 3)})
+    groups.sort(key=lambda g: -g["n"])
+    for i, g in enumerate(groups):
+        g["id"] = i + 1
+    return groups

@@ -110,6 +110,7 @@ export interface MapBase {
   bounds_cm: [number, number, number, number];
   cells: { ix: number[]; iy: number[]; v: number[] };
   plants: { cell_cm: number; ix: number[]; iy: number[]; n: number[] };
+  plant_areas: { id: number; x: number; y: number; n: number; share: number }[];
 }
 
 export class ApiError extends Error {
