@@ -10,14 +10,31 @@ coach app does not exist yet.
 
 ## Status
 
-**Error ellipses (25 Dec 2026): honest, but long and thin.** Each ellipse is built only from series the scored ones
-never touched (nested folds), with a radius taken from those residuals rather than assumed Gaussian. On held-out series
-the 68% and 90% ellipses contain the damage evidence at their nominal rates for both abilities: shock bolt with the
-throw model 0.686 [0.668, 0.704] and 0.900 [0.889, 0.912] (3,786 casts, 578 series), snake bite 0.666 [0.648, 0.684]
-and 0.888 [0.875, 0.902] (3,274, 535); the same holds for the median-range baseline and the post-hoc range curve. A
-Gaussian radius misses in 5 of 6 cases. Direction is known far better than distance: the 68% ellipse reaches about
-5-6 m either side of the aim but 9-14 m along it, so it marks a lane, not a spot, and it does not make the throw model's
-point estimate any better (still FAIL, below). Protocol (committed before the code), results and caveats:
+**Where we are (25 Dec 2026), in plain words.** Measured on the full GRID data, on matches each model had not learned from:
+
+- **Where a throw lands:** our pre-registered throw model misses by a median of 7.2 m (Sova shock bolt) and 7.7 m (Viper
+  snake bite), no better than "the usual distance along the aim". It failed the bar we set before fitting it.
+- **Team habits after the plant:** for those two abilities, a team's own spots from its other matches were not measurably
+  better than the whole league's usual spots (shock bolt: 15.4% vs 16.5% of 1,472 rounds), so the card would name the map's
+  usual spots, not the team's.
+- **Team habits before the plant** do show up in a wider look at 79 other abilities (36 of the 38 team-specific rows
+  are pre-plant); the largest gaps are on setup utility (Viper poison cloud: team 68.8% vs league 52.6% of 14,071
+  rounds). That look was context, not the pre-registered question.
+- **Error ellipses:** the right size on average, but long lanes rather than spots.
+
+The dated results below are newest first; each links the protocol we committed before running it.
+
+**Error ellipses (25 Dec 2026): the right size on average, but long and thin.** Each ellipse is built without the
+matches it is tested on (nested folds), and its size comes from those other matches' errors rather than from a
+bell-curve assumption. On matches it had not seen, the damage evidence fell inside the 68% ellipse about 69 times in
+100 for shock bolt with the throw model (0.686 [0.668, 0.704]; 90% ellipse 0.900 [0.889, 0.912]; 3,786 throws, 578
+series) and about 67 in 100 for snake bite (0.666 [0.648, 0.684]; 0.888 [0.875, 0.902]; 3,274 throws, 535 series); the
+same holds for the two simpler estimators, and a bell-curve radius misses in 5 of 6 cases. Two limits: only throws with
+a matching enemy hit within 25 degrees of the aim count (14% of shock bolts, 24% of snake bites, about a quarter of
+those hits estimated unrelated), and that gate caps the sideways error by construction. The 68% ellipse reaches about
+5-6 m either side of the aim and 9-14 m short or long, so it marks a lane 19-29 m long, not a spot. A correctly sized
+ellipse is expected from this method for almost any estimator, and it does not make the throw model's point estimate
+any better (still FAIL, below). Protocol (committed before the code), results and caveats:
 [`docs/ELLIPSE.md`](docs/ELLIPSE.md); figures in [`evidence/ellipse.json`](evidence/ellipse.json).
 
 **Setups test (25 Dec 2026): team-specific setups are NOT supported for Sova shock bolt or Viper snake bite.** On
@@ -77,10 +94,10 @@ make day0                 # day-0 checks on your clone (~20 min on first run); a
 make store                # derived DuckDB store outside the repo (~1 min once the day-0 extracts exist)
 make calibrate            # pre-registered calibration + diagnostics + the post-hoc range curve (~1 min)
 make setups               # held-out setups test, league card, timing, setup tables outside the repo (~12-20 min: recorded part times sum to ~11.5 min; one earlier run took 19 min)
-make ellipse              # nested 68/90% error-ellipse coverage, aggregates to evidence/ (~30 s)
+make ellipse              # nested 68/90% error-ellipse coverage, aggregates to evidence/ (~1 min; recorded runs took 37 and 51 s)
 ```
 
-Tests: 214, all on synthetic fixtures (`make test`).
+Tests: 216, all on synthetic fixtures (`make test`).
 
 ## Licence
 

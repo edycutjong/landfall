@@ -217,7 +217,7 @@ height would be just as post hoc. Half of snake bite's casts sit in the 20-30 m 
 enemies stand relative to the aim. For snake bite the overall median would clear the bar, by 0.34 m, but **post
 hoc**: it was chosen after the pre-registered model failed, and every series had already been used in the first
 scoring, so no untouched hold-out exists. Contamination (c = 0.265) and the proxy (centroid of damaged enemies, not a
-landing) still apply, and it has no ellipse yet. The P1b verdict stays FAIL.
+landing) still apply, and it had no ellipse when this section was written (added in P1c: [`ELLIPSE.md`](ELLIPSE.md)). The P1b verdict stays FAIL.
 
 ## Deviations and corrections (after the first run)
 
