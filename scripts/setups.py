@@ -15,6 +15,8 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import shutil
+import subprocess  # noqa: S404
 import sys
 import time
 from collections import defaultdict
@@ -167,14 +169,15 @@ def evaluate_scope(d, idx: np.ndarray, folds: np.ndarray, *, r_cm: float, target
             plan_t = S.greedy_cover(train_sets[t], target=target, spot_weight=weight)
             kk = len(plan_t)
             league_sets = {(r, o): s for o in train_sets if o != t for r, s in train_sets[o].items()}
-            plan_l = S.greedy_cover(league_sets, k_fixed=kk, spot_weight=weight) if kk else []
+            plan_l = S.greedy_cover(league_sets, k_fixed=kk, spot_weight=weight, pad_from=weight) if kk else []
             others = [o for o in evaluable if o != t]
             null_plans = []
             if others and kk:
                 for o in rng.choice(len(others), N_NULL, replace=True):
                     key = (others[o], kk)
                     if key not in plan_cache:
-                        plan_cache[key] = S.greedy_cover(train_sets[others[o]], k_fixed=kk, spot_weight=weight)
+                        plan_cache[key] = S.greedy_cover(train_sets[others[o]], k_fixed=kk, spot_weight=weight,
+                                                         pad_from=weight)
                     null_plans.append(set(plan_cache[key]))
             pt, pl = set(plan_t), set(plan_l)
             for r, s in test_sets[t].items():
@@ -219,6 +222,7 @@ def summarise(rows: list[tuple], n_scopes: int, n_boot: int) -> dict[str, Any]:
         "hit_team": {"rate": _r(bt["point"][0]), "ci": [_r(x) for x in bt["ci"][0]]},
         "hit_league": {"rate": _r(bt["point"][1]), "ci": [_r(x) for x in bt["ci"][1]]},
         "hit_null": ({"rate": _r(bn["point"][1]), "ci": [_r(x) for x in bn["ci"][1]]} if bn else None),
+        "hit_team_on_null_rows": _r(bn["point"][0]) if bn else None,
         "team_minus_league": {k: _r(v) for k, v in vs_league.items()},
         "team_minus_null": ({k: _r(v) for k, v in vs_null.items()} if vs_null else None),
         "supported": supported,
@@ -241,7 +245,8 @@ def _unit_sets(keys: list[tuple], labels: np.ndarray) -> dict[tuple, set[int]]:
 
 def evaluate_league_scope(d, idx: np.ndarray, folds: np.ndarray, *, r_cm: float = S.SPOT_RADIUS_CM,
                           target: float = S.COVER_TARGET) -> tuple[list[tuple], list[tuple]]:
-    """Held-out league plan for one scope. Returns (test rows (series, hit), fold rows (k, train cover share))."""
+    """Held-out league plan for one scope. Returns (test rows (series, hit), fold rows (k, covered train units,
+    train units))."""
     xy = np.column_stack((d["ox"][idx], d["oy"][idx]))
     units = list(zip(d["team_id"][idx].tolist(), d["series_row"][idx].astype(int).tolist(),
                      d["game_id"][idx].tolist(), d["round_seq"][idx].tolist(), strict=True))
@@ -259,7 +264,7 @@ def evaluate_league_scope(d, idx: np.ndarray, folds: np.ndarray, *, r_cm: float 
         weight = {int(a): int(c) for a, c in zip(*np.unique(lab_tr[lab_tr >= 0], return_counts=True), strict=True)}
         train = _unit_sets([units[i] for i in tr], lab_tr)
         plan = set(S.greedy_cover(train, target=target, spot_weight=weight)) if weight else set()
-        fold_rows.append((len(plan), S.covered(train, plan) / len(train)))
+        fold_rows.append((len(plan), S.covered(train, plan), len(train)))
         lab_te = S.assign_spots(xy[te], centres, r_cm=r_cm)
         for u, sp in _unit_sets([units[i] for i in te], lab_te).items():
             rows.append((u[1], float(bool(sp & plan))))
@@ -274,6 +279,7 @@ def run_league(d, scopes: dict[tuple, np.ndarray], folds: np.ndarray, abilities:
     for ab in abilities:
         for ph in PHASES:
             pooled: list[tuple] = []
+            tr_cov = tr_all = 0
             scope_out = []
             for key, idx in sorted(scopes.items()):
                 if key[0] != ab or key[1] != ph:
@@ -282,13 +288,15 @@ def run_league(d, scopes: dict[tuple, np.ndarray], folds: np.ndarray, abilities:
                 if not rows:
                     continue
                 pooled.extend(rows)
+                tr_cov += sum(x[1] for x in fr)
+                tr_all += sum(x[2] for x in fr)
                 ser = np.array([r[0] for r in rows])
                 hit = np.array([r[1] for r in rows])
                 n_ser = len(set(ser.tolist()))
                 rec: dict[str, Any] = {"map": key[2], "side": key[3], "n_test_units": len(rows), "n_test_series": n_ser,
                                        "hit": _r(float(hit.mean())),
                                        "k_median": _r(float(np.median([x[0] for x in fr])), 1),
-                                       "train_cover_mean": _r(float(np.mean([x[1] for x in fr])))}
+                                       "train_cover": _r(sum(x[1] for x in fr) / sum(x[2] for x in fr))}
                 if n_ser >= 5:
                     bs = series_bootstrap(hit, ser, n_boot=n_boot)
                     rec["ci"] = [_r(x) for x in bs["ci"][0]]
@@ -310,7 +318,7 @@ def run_league(d, scopes: dict[tuple, np.ndarray], folds: np.ndarray, abilities:
             out.setdefault(ab, {})[ph] = {
                 "n_test_units": len(pooled), "n_test_series": len(set(ser.tolist())),
                 "hit": {"rate": _r(bs["point"][0]), "ci": [_r(x) for x in bs["ci"][0]]},
-                "train_cover_mean": _r(float(np.mean([r["train_cover_mean"] for r in scope_out]))) if scope_out else None,
+                "train_cover": _r(tr_cov / tr_all) if tr_all else None,  # pooled: covered / all training units
                 "scopes_ge30": len(scope_out),
                 "scope_hit_quartiles": ([_r(float(q)) for q in np.percentile(rates, [25, 50, 75])] if len(rates) else None),
                 "scope_hit_max": _r(float(rates.max())) if len(rates) else None,
@@ -587,8 +595,16 @@ def main(argv: list[str] | None = None) -> int:
     runs = res.setdefault("runs", {})
     stamp = time.strftime("%Y-%m-%dT%H:%M:%S%z")
 
+    commit = "unknown"
+    git = shutil.which("git")
+    if git:
+        out = subprocess.run([git, "rev-parse", "--short", "HEAD"], capture_output=True, text=True,  # noqa: S603
+                             cwd=Path(__file__).resolve().parents[1], check=False)
+        commit = out.stdout.strip() or "unknown"
+
     def done(part: str, t_part: float) -> None:
-        runs[part] = {"at": stamp, "runtime_s": round(time.time() - t_part)}
+        runs[part] = {"at": stamp, "commit": commit, "runtime_s": round(time.time() - t_part),
+                      "n_boot": a.n_boot, "abilities": verdict_ab}
         print(f"{part} {time.time() - t0:.0f}s", flush=True)
 
     if "verdict" in parts:
@@ -609,6 +625,15 @@ def main(argv: list[str] | None = None) -> int:
         ctx = run_test(d, all_scopes, folds, ctx_ab, n_boot=a.n_boot)
         res["context"] = {ab: v for ab, v in ctx.items()
                           if max(v[ph]["n_team_scopes"] for ph in PHASES) >= CONTEXT_MIN_SCOPES}
+        rows_ph = [(ph, v) for c in res["context"].values() for ph, v in c.items()]
+        big = [(ph, v) for ph, v in rows_ph if v["n_team_scopes"] >= CONTEXT_MIN_SCOPES]
+        res["context_summary"] = {
+            "abilities": len(res["context"]), "rows": len(rows_ph),
+            "rows_supported": sum(1 for _, v in rows_ph if v.get("supported")),
+            "rows_supported_pre": sum(1 for ph, v in rows_ph if v.get("supported") and ph == "pre"),
+            "rows_ge30_scopes": len(big),
+            "rows_ge30_supported": sum(1 for _, v in big if v.get("supported")),
+            "rows_ge30_supported_pre": sum(1 for ph, v in big if v.get("supported") and ph == "pre")}
         done("context", tp)
     held: dict[tuple, dict[str, Any]] = {}
     if "league" in parts:

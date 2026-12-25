@@ -88,10 +88,13 @@ def round_spot_sets(round_keys: Sequence[Hashable], labels: Sequence[int]) -> di
 
 
 def greedy_cover(round_sets: Mapping[Hashable, set[int]], *, target: float = COVER_TARGET, k_max: int = K_MAX,
-                 k_fixed: int | None = None, spot_weight: Mapping[int, int] | None = None) -> list[int]:
+                 k_fixed: int | None = None, spot_weight: Mapping[int, int] | None = None,
+                 pad_from: Iterable[int] | None = None) -> list[int]:
     """Greedy round cover: the spot covering the most not-yet-covered rounds (ties: larger ``spot_weight``, then the
     lower spot index) until ``target`` of the rounds is covered or ``k_max`` spots are chosen. With ``k_fixed`` exactly
-    that many spots are chosen (fewer only if fewer spots exist), ignoring the target."""
+    that many spots are chosen (fewer only if fewer spots exist), ignoring the target. Padding (when no spot gains a
+    new round) takes the heaviest unused spot from ``pad_from`` if given (the scope's spot list: "forced to the same
+    K", SETUPS.md errata), else from the spots present in ``round_sets``."""
     total = len(round_sets)
     if total == 0:
         return []
@@ -112,7 +115,8 @@ def greedy_cover(round_sets: Mapping[Hashable, set[int]], *, target: float = COV
             # nothing left to gain: with k_fixed, pad with the heaviest unused spots so plans have equal length
             if k_fixed is None:
                 break
-            rest = sorted({sp for s in round_sets.values() for sp in s} - set(plan),
+            pool = set(pad_from) if pad_from is not None else {sp for s in round_sets.values() for sp in s}
+            rest = sorted(pool - set(plan),
                           key=lambda sp: (-weight.get(sp, 0), sp))
             if not rest:
                 break

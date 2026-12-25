@@ -197,7 +197,7 @@ def test_league_scope_tests_each_unit_once_and_finds_a_common_spot():
     n_units = len(set(zip(d["team_id"].tolist(), d["series_row"].tolist(), d["round_seq"].tolist(), strict=True)))
     assert len(rows) == n_units
     assert 1 <= len(fold_rows) <= run.N_FOLDS
-    assert all(1 <= k <= S.K_MAX and 0 <= c <= 1 for k, c in fold_rows)
+    assert all(1 <= k <= S.K_MAX and 0 <= c <= n for k, c, n in fold_rows)
     # 8 equally likely spots, plan of <= 3: held-out hit rate near 3/8, well above 0
     hit = float(np.mean([h for _, h in rows]))
     assert 0.2 < hit < 0.6
@@ -211,7 +211,7 @@ def test_league_scope_scattered_casts_never_hit():
     d["oy"] = rng.uniform(-1e6, 1e6, len(d["oy"]))
     rows, fold_rows = run.evaluate_league_scope(d, np.arange(len(d["ox"])), folds)
     assert rows and all(h == 0.0 for _, h in rows)
-    assert all(k == 0 for k, _ in fold_rows)
+    assert all(k == 0 and c == 0 for k, c, _ in fold_rows)
 
 
 def test_run_league_pools_and_reports_scopes():
@@ -228,3 +228,26 @@ def test_run_league_pools_and_reports_scopes():
     assert s["n_test_units"] == per[("shock-bolt", "pre", "m1", "attacker")]["n_test_units"]
     assert s["scopes_ge30"] == 1 and s["hit"]["ci"][0] <= s["hit"]["rate"] <= s["hit"]["ci"][1]
     assert "post" not in out["shock-bolt"]
+
+
+def test_greedy_cover_k_fixed_pads_from_the_scope_pool():
+    """'Forced to the same K' (SETUPS.md errata): a one-spot team asked for K=3 gets 3 spots when the scope has them,
+    padded by weight from the scope's list; without pad_from it can only return its own spot."""
+    rs = {"r1": {0}, "r2": {0}}
+    w = {0: 9, 1: 5, 2: 7, 3: 1}
+    assert S.greedy_cover(rs, k_fixed=3, spot_weight=w) == [0]
+    assert S.greedy_cover(rs, k_fixed=3, spot_weight=w, pad_from=w) == [0, 2, 1]
+
+
+def test_league_fold_plan_ignores_its_test_fold():
+    """Held-out integrity: moving every cast of fold k far away changes nothing that fold k's plan was learned from,
+    so fold k's training summary (K, covered, units) is identical."""
+    d, folds = _synthetic_scope(habit=False)
+    idx = np.arange(len(d["ox"]))
+    _, before = run.evaluate_league_scope(d, idx, folds)
+    k = int(folds[0])
+    order = [kk for kk in range(run.N_FOLDS) if (folds == kk).any() and (folds != kk).any()]
+    d2 = {key: v.copy() for key, v in d.items()}
+    d2["ox"][folds == k] += 5e6
+    _, after = run.evaluate_league_scope(d2, idx, folds)
+    assert after[order.index(k)] == before[order.index(k)]
