@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/readme-hero-animated.svg" alt="landfall — Blue cast points pile up; red rings ink in around the fewest spots to clear; the strays fade." width="100%">
+  <img src="docs/assets/readme-hero-animated.svg" alt="landfall — Blue cast points pile up; red rings ink in around the usual spots to clear; the strays fade." width="100%">
 </p>
 
 # landfall: Where It Lands

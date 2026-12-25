@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="landfall — Blue cast points pile up; red rings ink in around the fewest spots to clear; the strays fade. A schematic chart, not GRID data.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="landfall — Blue cast points pile up; red rings ink in around the usual spots to clear; the strays fade. A schematic chart, not GRID data.">
 <!-- STORYBOARD (dur 6s — must equal this file's single master dur)
   0-10%   steady state: chart-paper plate, graticule, red ring around the blue knot, three faded strays (poster = the settled plan)
   10-16%  trigger:      the plan clears; the ring un-inks and every cast fades (the plant clock restarts)
   16-50%  casts pile up one by one in throw order, all in known-blue (strays included: nobody knows yet which are planned)
-  50-64%  mechanism:    Blue cast points pile up; red rings ink in around the fewest spots to clear; the strays fade.        data-story="beat-3"
+  50-64%  mechanism:    Blue cast points pile up; red rings ink in around the usual spots to clear; the strays fade.        data-story="beat-3"
   64-92%  resolution:   the ring holds; a slow red glow breath around it (the call is made and stays)    data-story="beat-4"
   92-100% breathe + seam: settled state identical to frame 0, so the loop restarts without a cut (rules 5-7)
 -->
