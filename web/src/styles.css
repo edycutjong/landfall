@@ -1458,3 +1458,10 @@ body {
 .heldout-off { border-left: 3px solid var(--rule); padding-left: 14px; }
 @media print { .floor { display: none; } }
 @media (prefers-reduced-motion: reduce) { .floor-reset { transition: none; } }
+
+/* below 768 px every tap target is at least 44 px (ui.md responsive strategy) */
+@media (max-width: 767px) {
+  .chip, .opponents .chip, .canned-btn, .replay, .tab, .readable-btn, .floor-reset { min-height: 44px; }
+  .ledger-btn { min-height: 44px; min-width: 44px; }
+  .linkish { min-height: 44px; display: inline-flex; align-items: center; }
+}

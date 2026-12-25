@@ -230,6 +230,10 @@ export function App() {
   const maps = useMemo(() => Array.from(new Set(list.map((s) => s.map))).sort(), [list]);
   // an opponent change re-colours the marks without replaying the clock (comparing teams stays fast)
   const revealKey = card ? `${card.mode ?? "league"}|${card.scope.ability}|${card.scope.phase}|${card.scope.map}|${card.scope.side}|${replay}` : "";
+  const scopeKey = sel ? `${sel.ability}|${sel.phase}|${sel.map}|${sel.side}` : "";
+  useEffect(() => {
+    setFloor(FLOOR_DEFAULT); // a floor left over from another scope would silently change the canned views
+  }, [scopeKey]);
   const shown = useMemo(() => (card ? applyFloor(card, floor) : null), [card, floor]);
   const stale = !!card && !!sel && (card.scope.map !== sel.map || card.scope.ability !== sel.ability || card.scope.phase !== sel.phase || card.scope.side !== sel.side || (view === "scout") !== (card.mode === "scout"));
   const demo = health?.scope === "demo";
@@ -368,7 +372,7 @@ export function App() {
               <Log
                 card={shown ?? card}
                 floorControl={
-                  card.mode !== "scout" ? (
+                  card.mode !== "scout" && card.casts.unit ? (
                     <EvidenceFloor
                       floor={floor}
                       onChange={(f) => {
@@ -521,8 +525,12 @@ function Log(props: {
           </>
         ) : (
           <>
-            <p className="verdict-short">{verdictShort(card)}</p>
-            <p className="decision">{decisionSentence(card)}</p>
+            {!card.floorView && <p className="verdict-short">{verdictShort(card)}</p>}
+            {card.spots.length > 0 || !card.floorView ? (
+              <p className="decision">{decisionSentence(card)}</p>
+            ) : (
+              <p className="decision">No spot of the plan was thrown in {card.floorView.floor} or more rounds. Lower the floor to see them.</p>
+            )}
 
             {card.floorView ? (
               <section className="heldout heldout-off" aria-label="Held-out check">
@@ -565,11 +573,12 @@ function Log(props: {
             ))}
           </div>
           {card.focus ? <p className="focus-line">{opponentSentence(card.focus)}</p> : <p className="small muted">Counts that team's rounds from these league spots. The spots stay the league's.</p>}
-          <p className="small verdict">{verdictSentence(card)}</p>
+          {!card.floorView && <p className="small verdict">{verdictSentence(card)}</p>}
         </section>
       )}
       <section className="ledger" aria-label="Spots">
         <h2 className="section-h">{sc ? "Our spots" : "The log"}</h2>
+        {card.floorView && card.spots.length === 0 && <p className="small muted">No setup reaches n ≥ {card.floorView.floor} rounds. Lower the floor with the slider above.</p>}
         <ol className="ledger-rows">
           {card.spots.map((sp, i) => {
             const near = nearestArea(sp.x, sp.y, base.plant_areas);
@@ -745,6 +754,7 @@ function EvidenceFloor({ floor, onChange, shown, full }: { floor: number; onChan
           step={1}
           value={floor}
           aria-valuetext={`at least ${floor} rounds`}
+          aria-describedby="floor-note"
           onChange={(e) => onChange(Number(e.target.value))}
         />
         <output htmlFor="floor-range" className="floor-out">
@@ -756,7 +766,7 @@ function EvidenceFloor({ floor, onChange, shown, full }: { floor: number; onChan
           </button>
         )}
       </div>
-      <p className="small floor-note" aria-live="polite">
+      <p id="floor-note" className="small floor-note">
         A spot needs at least this many rounds to be shown or counted. {floorSentence(shown, floor, full)}
       </p>
     </section>

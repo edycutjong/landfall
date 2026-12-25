@@ -1,7 +1,7 @@
 import type { Card, Spot } from "./api";
 
-/** The evidence floor the plan was pre-registered at (setups.MIN_SPOT_CASTS): no stored spot has fewer rounds. */
-export const FLOOR_DEFAULT = 5;
+/** The plan's own rule (setups.MIN_SPOT_ROUNDS = 3 rounds per spot): at this floor nothing is ever hidden. */
+export const FLOOR_DEFAULT = 3;
 export const FLOOR_MIN = 3;
 export const FLOOR_MAX = 15;
 
@@ -76,11 +76,14 @@ export function applyFloor(card: Card, floor: number): Card {
 export function floorSentence(shown: Card, floor: number, full: Card): string {
   const v = shown.floorView;
   if (!v) {
-    return floor <= FLOOR_DEFAULT
-      ? `Every spot of the plan was thrown in at least ${FLOOR_DEFAULT} rounds, so a floor of ${floor} hides nothing.`
-      : `Every spot of the plan was thrown in at least ${floor} rounds, so this floor hides nothing.`;
+    const min = Math.min(...full.spots.map((s) => s.n_rounds));
+    return Number.isFinite(min) ? `Every spot of the plan was thrown in at least ${min} rounds, so a floor of ${floor} hides nothing.` : "";
   }
   const left = shown.spots.length;
   if (left === 0) return `No spot of the plan was thrown in ${floor} rounds. Lower the floor to see them.`;
-  return `${v.hidden} of ${v.k_full} spots ${v.hidden === 1 ? "was" : "were"} thrown in fewer than ${floor} rounds and ${v.hidden === 1 ? "is" : "are"} hidden. The ${left} left still have a throw in ${shown.plan.m_rounds} of ${full.plan.n_rounds} rounds.`;
+  const share = shown.plan.n_rounds > 0 ? shown.plan.m_rounds / shown.plan.n_rounds : 0;
+  const target = shown.plan.cover_target;
+  return `${v.hidden} of ${v.k_full} spots ${v.hidden === 1 ? "was" : "were"} thrown in fewer than ${floor} rounds and ${v.hidden === 1 ? "is" : "are"} hidden. The ${left} left still have a throw in ${shown.plan.m_rounds} of ${full.plan.n_rounds} rounds${
+    share < target ? `, under the ${Math.round(target * 100)}% the plan aims for` : ""
+  }.`;
 }
