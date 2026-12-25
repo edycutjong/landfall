@@ -68,7 +68,7 @@ app-full:
 
 # Judge fast path (docs/DEMO.md). The dependency install is timed and printed separately from the <= 10 min budget.
 # The UI is prebuilt in web/dist (committed), so this needs Python + uv only, no Node. Writes only to
-# LANDFALL_DEMO_DIR (default ~/Data/landfall-demo); delete that folder to start clean.
+# LANDFALL_DEMO_DIR (default ~/Data/landfall-derived/demo); delete that folder to start clean.
 demo:
 	@start=$$(python3 -c 'import time; print(time.time())'); \
 	uv sync --frozen --quiet && \

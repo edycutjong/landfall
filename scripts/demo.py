@@ -12,7 +12,7 @@ Stages (each timed, timings in ``$LANDFALL_DEMO_DIR/evidence/bench.json``):
   6. ellipse  nested 68/90% error-ellipse coverage on the subset (``scripts/ellipse.py``)
   7. serve    the API + the prebuilt UI (``web/dist`` is committed: no Node needed), opened on canned view V1
 
-Everything it writes goes to ``LANDFALL_DEMO_DIR`` (default ``~/Data/landfall-demo``), outside the repo, so the
+Everything it writes goes to ``LANDFALL_DEMO_DIR`` (default ``~/Data/landfall-derived/demo``), outside the repo, so the
 judge's clone stays clean and the committed full-scope evidence in ``evidence/`` is never touched. Prints aggregates
 only (counts, seconds); never a team id, player id or coordinate.
 """
@@ -34,7 +34,7 @@ from typing import Any
 
 from ingest.config import REPO_ROOT, ConfigError, Paths, _resolve, load_paths, read_dotenv
 
-DEFAULT_DEMO_DIR = "~/Data/landfall-demo"
+DEFAULT_DEMO_DIR = "~/Data/landfall-derived/demo"
 RESCOPE_MAX_SERIES = 96          # the same cap as the day-0 re-scope (scripts/day0/checks.py)
 DEMO_GATES = ("viper_snake_bite", "sova_shock_bolt")   # day-0 check 2's qualifying candidates (evidence/day0.json)
 BUDGET_S = 600
