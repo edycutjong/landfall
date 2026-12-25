@@ -1,0 +1,44 @@
+{
+ "rows": {
+  "series": 856,
+  "games": 2081,
+  "casts": 1254708,
+  "damage": 961312,
+  "rounds": 42589,
+  "wins": 42547,
+  "plants": 29117,
+  "footprint": 70828
+ },
+ "series_by_rate": {
+  "1hz": 94,
+  "5hz": 762
+ },
+ "series_with_in_scope_casts": 723,
+ "distinct_abilities": 111,
+ "calibrated_abilities": {
+  "sova_shock_bolt": {
+   "ability": "shock-bolt",
+   "casts": 26256,
+   "series": 605,
+   "games": 934,
+   "maps": 10,
+   "post_plant_casts": 4309
+  },
+  "viper_snake_bite": {
+   "ability": "snake-bite",
+   "casts": 13704,
+   "series": 547,
+   "games": 843,
+   "maps": 13,
+   "post_plant_casts": 2565
+  }
+ },
+ "footprint": {
+  "maps": 13,
+  "cells_1m": 70828,
+  "median_casts_per_cell": 8.0
+ },
+ "scope_rule": "day-0 casts_in_scope: 5 Hz, session-valid, quality ok + full numeric state, outside rolled-back rounds",
+ "store_built_at": "2026-12-25 17:47",
+ "ran_at": "2026-12-25 17:52"
+}
