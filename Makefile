@@ -3,7 +3,7 @@
 # (see .env.example) by the Python code itself.
 PORT ?= 3107
 
-.PHONY: setup hooks test lint guard day0 store calibrate setups ellipse demo clean help
+.PHONY: setup hooks test lint guard day0 store calibrate setups ellipse web app demo clean help
 
 help:
 	@echo "make setup  - install Python deps into .venv (uv)"
@@ -15,6 +15,7 @@ help:
 	@echo "make calibrate - throw-model calibration (docs/CALIBRATION.md), aggregates to evidence/"
 	@echo "make setups - held-out setups test (docs/SETUPS.md) + setup tables outside the repo"
 	@echo "make ellipse - nested 68/90% error-ellipse coverage (docs/ELLIPSE.md), aggregates to evidence/"
+	@echo "make app    - build the coach app and serve it on http://127.0.0.1:$(PORT) (needs make store + make setups)"
 	@echo "make demo   - judge fast path (lands in a later milestone)"
 
 setup: hooks
@@ -52,6 +53,13 @@ setups:
 
 ellipse:
 	uv run python -m scripts.ellipse
+
+web:
+	cd web && npm ci --no-audit --no-fund && npm run build
+
+# one process on PORT serves /api/* and the built UI (no second dev port)
+app: web
+	uv run python -m api.app
 
 demo:
 	@echo "make demo is not built yet: it lands with the coach app milestone (see docs/DAY0.md for current status)." && exit 1

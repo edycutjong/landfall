@@ -70,6 +70,7 @@ htmlcov/
 node_modules/
 .next/
 web/.vite/
+web/dist/
 
 # --- IDE state (JetBrains project files are committed only after a scrub of local paths) ---
 .idea/
