@@ -3,7 +3,7 @@
 # (see .env.example) by the Python code itself.
 PORT ?= 3107
 
-.PHONY: setup hooks test lint guard day0 store calibrate setups demo clean help
+.PHONY: setup hooks test lint guard day0 store calibrate setups ellipse demo clean help
 
 help:
 	@echo "make setup  - install Python deps into .venv (uv)"
@@ -14,6 +14,7 @@ help:
 	@echo "make store  - derived DuckDB store outside the repo (needs the day-0 extracts)"
 	@echo "make calibrate - throw-model calibration (docs/CALIBRATION.md), aggregates to evidence/"
 	@echo "make setups - held-out setups test (docs/SETUPS.md) + setup tables outside the repo"
+	@echo "make ellipse - nested 68/90% error-ellipse coverage (docs/ELLIPSE.md), aggregates to evidence/"
 	@echo "make demo   - judge fast path (lands in a later milestone)"
 
 setup: hooks
@@ -48,6 +49,9 @@ calibrate:
 setups:
 	uv run python -m scripts.setups
 	uv run python -m scripts.timing_summary
+
+ellipse:
+	uv run python -m scripts.ellipse
 
 demo:
 	@echo "make demo is not built yet: it lands with the coach app milestone (see docs/DAY0.md for current status)." && exit 1
