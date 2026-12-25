@@ -17,6 +17,7 @@ from typing import Any
 
 import numpy as np
 
+from model import selfscout
 from model import setups as S
 
 from .store import Store, evidence
@@ -53,6 +54,9 @@ class Names:
         self.order = {r["team_id"]: i for i, r in enumerate(rows)}
         self.by_key = {team_key(r["team_id"]): r["team_id"] for r in rows}
         self.real = store.team_names() if self.mode == "real" else {}
+        # Cloud9 GC is the subject of the self-scout tab, so it is always named; every other team stays anonymous
+        self.c9 = store.cloud9_ids()
+        self.c9_key = team_key(sorted(self.c9)[0]) if self.c9 else None
 
     @staticmethod
     def _letters(i: int) -> str:
@@ -64,6 +68,8 @@ class Names:
         return s
 
     def label(self, team_id: str) -> str:
+        if team_id in self.c9:
+            return "Cloud9 GC"
         if self.mode == "real" and team_id in self.real:
             return self.real[team_id]
         return f"Opponent {self._letters(self.order.get(team_id, len(self.order)))}"
@@ -299,3 +305,192 @@ def plant_areas(cells: list[tuple[int, int, int]], *, cell_cm: int, min_n: int =
     for i, g in enumerate(groups):
         g["id"] = i + 1
     return groups
+
+
+# ---------------------------------------------------------------- self-scout (Cloud9 GC): "what we give away"
+
+def _scope_arrays(store: Store, ability: str, phase: str, mp: str, side: str) -> dict[str, Any]:
+    d = store.numpy("scope_casts", {"ability": ability, "post_plant": phase == "post", "map": mp, "side": side})
+    ref = np.asarray(d["plant_t"] if phase == "post" else d["t_start_ms"], dtype=float)
+    return {"xy": np.column_stack((np.asarray(d["ox"], float), np.asarray(d["oy"], float))),
+            "team": np.asarray(d["team_id"], dtype=object), "series": np.asarray(d["series_row"], dtype=int),
+            "game": np.asarray(d["game_id"], dtype=object), "rnd": np.asarray(d["round_seq"], dtype=int),
+            "t_rel": (np.asarray(d["t_ms"], float) - ref) / 1000.0,
+            "bx": np.asarray(d["bear_x"], float), "by": np.asarray(d["bear_y"], float)}
+
+
+def scout_scopes(store: Store, names: Names) -> dict[str, Any]:
+    """Every scope where Cloud9 GC has its own plan AND the league card exists, most of our rounds first."""
+    if not names.c9:
+        return {"team": None, "scopes": [], "default": None}
+    out = []
+    for tid in sorted(names.c9):
+        for r in store.query("team_setups", {"team": tid}):
+            if r["ability"] not in ABILITIES:
+                continue
+            out.append({"ability": r["ability"], "phase": r["phase"], "map": r["map"], "side": r["side"],
+                        "k": int(r["k"]), "m_rounds": int(r["m_rounds"]), "n_rounds": int(r["n_rounds"]),
+                        "n_series": int(r["n_series"]), "cover": _r(r["cover_share"]), "ladder": r["ladder"]})
+    out.sort(key=lambda s: (-s["n_rounds"], -s["n_series"], s["ability"], s["phase"], s["map"], s["side"]))
+    return {"team": {"key": names.c9_key, "label": "Cloud9 GC"}, "scopes": out, "default": out[0] if out else None,
+            "floor": OPPONENT_FLOOR}
+
+
+def scout_card(store: Store, names: Names, ability: str, phase: str, mp: str, side: str) -> dict[str, Any]:
+    """The league card's screen with the team fixed to Cloud9 GC: OUR plan (the greedy cover of our rounds over the
+    scope's team-blind spots, recomputed live and checked against the stored setup table), which of our spots are the
+    league's too, and a leave-one-series-out check of whether our past spots read our next series better than the
+    league's spots do (model/selfscout.py)."""
+    base = scope_card(store, names, ability, phase, mp, side, None)   # validates the scope; league plan + verdict
+    a = _scope_arrays(store, ability, phase, mp, side)
+    keys = list(zip(a["series"].tolist(), a["game"].tolist(), a["rnd"].tolist(), strict=True))
+    centres, lab = S.find_spots(a["xy"], keys)
+    counts = np.bincount(lab[lab >= 0], minlength=len(centres))
+    weight = {i: int(c) for i, c in enumerate(counts)}
+    is_us = np.array([t in names.c9 for t in a["team"].tolist()], dtype=bool)
+    ids_here = sorted({t for t in a["team"][is_us].tolist()})
+    if len(ids_here) != 1:
+        raise LookupError("no Cloud9 GC rounds in this scope")
+    tid = ids_here[0]
+    sel = np.flatnonzero(is_us)
+    rsets = S.round_spot_sets([keys[i] for i in sel], lab[sel])
+    if len(rsets) < 3:
+        raise LookupError("too few Cloud9 GC rounds in this scope")
+    plan = S.greedy_cover(rsets, spot_weight=weight)
+    stored = store.query("team_spots", {"team": tid, "ability": ability, "phase": phase, "map": mp, "side": side})
+    matches = (len(plan) == len(stored) and all(
+        int(sp) == int(st["spot_id"]) and abs(centres[sp][0] - st["cx"]) <= CENTRE_TOL_CM
+        and abs(centres[sp][1] - st["cy"]) <= CENTRE_TOL_CM for sp, st in zip(plan, stored, strict=False)))
+    setup = next((r for r in store.query("team_setups", {"team": tid}) if (r["ability"], r["phase"], r["map"],
+                  r["side"]) == (ability, phase, mp, side)), None)
+    if setup is None:
+        raise LookupError("no stored Cloud9 GC plan for this scope")
+    matches = matches and S.covered(rsets, plan) == int(setup["m_rounds"]) and len(rsets) == int(setup["n_rounds"])
+
+    league_ids = [int(r["spot_id"]) for r in store.query("league_spots", {"ability": ability, "phase": phase,
+                                                                          "map": mp, "side": side})]
+    rank_of = {sp: i for i, sp in enumerate(plan)}
+    spots, seen = [], set()
+    for st in stored:
+        sp = int(st["spot_id"])
+        mem = sel[lab[sel] == sp]
+        heading = _circ_mean_deg(a["bx"][mem], a["by"][mem]) if st["aim_spread_deg"] is not None else None
+        new = {u for u, ss in rsets.items() if sp in ss} - seen
+        seen |= new
+        spots.append({"rank": int(st["rank"]), "x": float(st["cx"]), "y": float(st["cy"]), "n_casts": int(st["n_casts"]),
+                      "n_rounds": int(st["n_rounds"]), "n_series": int(st["n_series"]), "t_q1": _r(st["t_q1"], 1),
+                      "t_q3": _r(st["t_q3"], 1), "spread_m": _r(st["spread_cm"] / 100.0, 1),
+                      "aim_spread_deg": _r(st["aim_spread_deg"], 1), "lineup": bool(st["lineup"]),
+                      "dt_dmg_med": _r(st["dt_dmg_med"], 1), "n_dmg": int(st["n_dmg"]), "heading_deg": _r(heading, 1),
+                      "adds_rounds": len(new), "league_rank": league_ids.index(sp) if sp in league_ids else None})
+    m_league = sum(1 for s in rsets.values() if s & set(league_ids))
+    held = selfscout.leave_one_series_out(a["xy"], a["team"].tolist(), a["series"].tolist(), a["game"].tolist(),
+                                          a["rnd"].tolist(), {tid})
+
+    t_rel = a["t_rel"][sel]
+    plan_rank = np.array([rank_of.get(int(la), -1) for la in lab[sel].tolist()], dtype=int)
+    order = np.argsort(np.where(np.isfinite(t_rel), t_rel, 1e9), kind="stable")
+    xy = a["xy"][sel]
+    casts = {"x": [round(float(v), 0) for v in xy[order, 0]], "y": [round(float(v), 0) for v in xy[order, 1]],
+             "t": [None if not math.isfinite(v) else round(float(v), 1) for v in t_rel[order]],
+             "spot": plan_rank[order].tolist(), "team": [0] * len(order)}
+    team_hit = held["team"]
+    return {
+        **base,
+        "mode": "scout",
+        "plan": {**base["plan"], "k": len(plan), "m_rounds": S.covered(rsets, plan), "n_rounds": len(rsets),
+                 "n_series": len({u[0] for u in rsets}), "ladder": setup["ladder"]},
+        "heldout": {"hit": _r(team_hit["rate"]) if team_hit else None,
+                    "lo": _r(team_hit["lo"]) if team_hit else None, "hi": _r(team_hit["hi"]) if team_hit else None,
+                    "n_rounds": held["n_rounds"], "n_series": held["n_series"]},
+        "plan_matches_store": bool(matches and base["plan_matches_store"]),
+        "spots": spots,
+        "casts": casts,
+        "n_casts": int(len(sel)),
+        "n_in_plan_casts": int((plan_rank >= 0).sum()),
+        "opponents": [],
+        "focus": None,
+        "scout": {"team": "Cloud9 GC", "league_k": len(league_ids), "m_league": m_league, "n_rounds": len(rsets),
+                  "shared_spots": sum(1 for s in spots if s["league_rank"] is not None),
+                  "league_card": {"k": base["plan"]["k"], "m_rounds": base["plan"]["m_rounds"],
+                                  "n_rounds": base["plan"]["n_rounds"], "heldout": base["heldout"]},
+                  "heldout": {k: (v if not isinstance(v, float) else _r(v)) for k, v in held.items()}},
+    }
+
+
+# ---------------------------------------------------------------- canned views (make demo) + calibration page
+
+def demo_views(store: Store, names: Names) -> dict[str, Any]:
+    """Three views picked by rule from the store (seed-data.md): largest n first, never by K or by how good the
+    numbers look. V1: the opponent post-plant scope with the most rounds of one opponent (>= the floor). V2: the
+    calibration page for V1's ability. V3: the Cloud9 GC self-scout scope with the most of our rounds."""
+    rows = [r for r in store.query("team_scope_rounds") if r["ability"] in ABILITIES]
+    v1 = next((r for r in rows if r["phase"] == "post" and r["team_id"] not in names.c9
+               and int(r["n_rounds"]) >= OPPONENT_FLOOR), None)
+    sc = scout_scopes(store, names)
+    v3 = sc["default"]
+    out: dict[str, Any] = {"rule": "V1 = post-plant scope x opponent with the most rounds (>= 5); V2 = calibration of "
+                                   "V1's ability; V3 = Cloud9 GC's scope with the most of its own rounds. Ties: more "
+                                   "series, then name order. Never chosen by K.", "views": []}
+    if v1:
+        team = team_key(v1["team_id"])
+        out["views"].append({"id": "V1", "kind": "scout-opponent", "ability": v1["ability"], "phase": v1["phase"],
+                             "map": v1["map"], "side": v1["side"], "team": team, "label": names.label(v1["team_id"]),
+                             "n_rounds": int(v1["n_rounds"]), "n_series": int(v1["n_series"])})
+        out["views"].append({"id": "V2", "kind": "calibration", "ability": v1["ability"]})
+    if v3:
+        out["views"].append({"id": "V3", "kind": "self-scout", "ability": v3["ability"], "phase": v3["phase"],
+                             "map": v3["map"], "side": v3["side"], "n_rounds": v3["n_rounds"],
+                             "n_series": v3["n_series"]})
+    return out
+
+
+def _ci(d: dict[str, Any] | None) -> list[float | None] | None:
+    if not d or not d.get("median_ci"):
+        return None
+    return [_r(x, 2) for x in d["median_ci"]]
+
+
+def calibration_page() -> dict[str, Any]:
+    """The honesty exhibit: the throw model's held-out error against its baselines, and the coverage of the error
+    ellipses (Gaussian vs conformal), straight from evidence/calibration.json and evidence/ellipse.json."""
+    c = evidence("calibration")
+    try:
+        e = evidence("ellipse")["abilities"]
+    except FileNotFoundError:
+        e = {}
+    out = {"gate": c.get("p1b_gate", {}).get("verdict"), "ran_at": c.get("ran_at"), "abilities": {}}
+    for key, a in c["abilities"].items():
+        hb = a["heldout_B"]
+        rows = [{"id": "model", "label": "Throw model (pre-registered)", **_err(hb["model"]["overall"])}]
+        for cid, label in (("medrange", "Constant range (baseline)"), ("prior", "Prior range (baseline)"),
+                           ("aimray", "Aim ray to the floor")):
+            cmp_ = hb["comparators"].get(cid)
+            if cmp_:
+                rows.append({"id": cid, "label": label, **_err(cmp_), "model_beats": cmp_.get("model_beats_with_ci")})
+        if hb.get("placebo_reference"):
+            rows.append({"id": "placebo", "label": "Placebo (time-shifted)", **_err(hb["placebo_reference"])})
+        ev = a["evidence"]
+        cov = []
+        for est, ed in (e.get(key, {}).get("estimators") or {}).items():
+            for rule in ("gaussian", "conformal"):
+                r = ed["rules"].get(rule)
+                if not r:
+                    continue
+                for lvl in ("68", "90"):
+                    L = r["levels"][lvl]
+                    cov.append({"estimator": est, "rule": rule, "nominal": L["nominal"], "observed": _r(L["observed"]),
+                                "ci": [_r(x) for x in L.get("ci") or []], "n": ed["scored_casts"],
+                                "semi_major_m": L.get("semi_major_m_median"), "semi_minor_m": L.get("semi_minor_m_median")})
+        out["abilities"][a["ability"]] = {
+            "casts": a["casts_in_scope"], "series": a["series_with_casts"],
+            "evidenced": ev["method_B"]["evidenced"], "yield": ev["method_B"]["yield"],
+            "noise_floor_m": ev.get("noise_floor_B", {}).get("noise_floor_m"),
+            "errors": rows, "coverage": cov,
+            "gate": a.get("gate", {}).get("verdict"), "gate_rule": a.get("gate", {}).get("rule")}
+    return out
+
+
+def _err(d: dict[str, Any]) -> dict[str, Any]:
+    return {"n": d.get("n"), "median_m": _r(d.get("median_m"), 2), "p80_m": _r(d.get("p80_m"), 2),
+            "within_6m": _r(d.get("within_6m")), "median_ci": _ci(d)}

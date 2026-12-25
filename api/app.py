@@ -14,7 +14,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from ingest.config import ConfigError
+from ingest.config import ConfigError, scope_name
 
 from . import engine
 from .store import Store, StoreMissing
@@ -51,7 +51,8 @@ def health() -> dict:
         return {"status": "store_missing", "missing": str(exc)}
     h = s.query("health")[0]
     return {"status": "ok", "store": "landfall.duckdb + setups.duckdb", "store_version": h["store_version"],
-            "built_at": h["built_at"], "series_loaded": int(h["series_loaded"]), "names": _names().mode}
+            "built_at": h["built_at"], "series_loaded": int(h["series_loaded"]), "names": _names().mode,
+            "scope": scope_name()}
 
 
 @app.get("/api/scopes")
@@ -91,6 +92,57 @@ def scope(ability: str = Query(...), phase: str = Query(...), map: str = Query(.
     if not card["plan_matches_store"]:
         raise HTTPException(status_code=409, detail="recomputed plan differs from the stored product table; rerun make setups")
     return JSONResponse(card)
+
+
+@lru_cache(maxsize=1)
+def _scout_scopes() -> dict:
+    return engine.scout_scopes(_store(), _names())
+
+
+@app.get("/api/scout/scopes")
+def scout_scopes() -> dict:
+    _ready()
+    return _scout_scopes()
+
+
+@lru_cache(maxsize=64)
+def _scout(ability: str, phase: str, mp: str, side: str) -> dict:
+    return engine.scout_card(_store(), _names(), ability, phase, mp, side)
+
+
+@app.get("/api/scout/scope")
+def scout_scope(ability: str = Query(...), phase: str = Query(...), map: str = Query(...),  # noqa: A002 - API field name
+                side: str = Query(...)) -> JSONResponse:
+    _ready()
+    try:
+        card = _scout(ability, phase, map, side)
+    except KeyError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    if not card["plan_matches_store"]:
+        raise HTTPException(status_code=409, detail="recomputed plan differs from the stored product table; rerun make setups")
+    return JSONResponse(card)
+
+
+@lru_cache(maxsize=1)
+def _views() -> dict:
+    return engine.demo_views(_store(), _names())
+
+
+@app.get("/api/demo/views")
+def demo_views() -> dict:
+    _ready()
+    return {"scope": scope_name(), **_views()}
+
+
+@app.get("/api/calibration")
+def calibration() -> dict:
+    _ready()
+    try:
+        return engine.calibration_page()
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail="no calibration evidence yet: run make calibrate") from exc
 
 
 if DIST.is_dir():
