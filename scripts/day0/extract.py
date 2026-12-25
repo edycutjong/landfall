@@ -7,11 +7,12 @@ Field paths were learned from the day-0 ``events`` probe (key names only):
 - ``player-used-ability``: ``id`` (= supplement ``grid_event_id``), ``actor.id``, ``actor.state.side``,
   ``actor.state.teamId``.
 - ``game-started-round``: ``actor.id`` (game), ``target.id`` (round segment), ``target.state.sequenceNumber``.
-- ``team-won-round``: ``actor.id`` (team), ``actor.state.side``, ``actor.stateDelta.game.id``,
-  ``target.state.sequenceNumber``.
-- ``player-completed-plantBomb``: ``actor.state.game.position``, ``actor.stateDelta.game.id``.
-- ``player-damaged-player``: ``actor``/``target`` ``.id``, ``.state.game.position``, ``.state.side``,
-  ``actor.stateDelta.game.id``.
+- ``team-won-round``: ``actor.id`` (team), ``actor.state.side``, ``target.state.sequenceNumber``.
+- ``player-completed-plantBomb``: ``actor.state.game.position``.
+- ``player-damaged-player``: ``actor``/``target`` ``.id``, ``.state.game.position``, ``.state.side``.
+The ``stateDelta.game.id`` on player and team events is a short per-entity state id, NOT the game id (the first
+full run joined 0% of damage events on it). Feeds carry one game at a time, so wins, plants and damage take the
+game id of the latest ``game-started-round`` in the stream (100% of round starts join ``meta/games.csv``).
 A ``-!`` in an event type reverses an earlier event of the same kind (starter README); reversed round starts
 and round wins are removed.
 """
@@ -28,7 +29,7 @@ from ingest.config import Paths
 from ingest.stream import iter_jsonl_zst
 from scripts.day0.probes import LOW_RATE_SPACING_MS, _full_state, _ms, _num, _spacing_ms, _xy
 
-EXTRACT_VERSION = 1
+EXTRACT_VERSION = 2  # v2: game id from the stream's current round start (v1 joined on a per-player state id)
 
 
 @dataclass
@@ -84,6 +85,7 @@ def extract_series(paths: Paths, row: dict[str, str], *, label: str) -> Extract:
         ex.rate = "1hz" if statistics.median(spacings) > LOW_RATE_SPACING_MS else "5hz"
 
     t0 = time.perf_counter()
+    cur_game = "None"
     for env in iter_jsonl_zst(paths.data_dir / row["file"], label=f"feed {label}"):
         t_env = _ms(env.get("occurredAt"))
         for ev in env.get("events") or []:
@@ -97,7 +99,8 @@ def extract_series(paths: Paths, row: dict[str, str], *, label: str) -> Extract:
                     ex.cast_side[ev["id"]] = (str(side), str(team))
             elif et == "game-started-round" and t is not None:
                 seq = _get(ev, "target", "state", "sequenceNumber")
-                ex.rounds.append((str(_get(ev, "actor", "id")), seq, t, str(_get(ev, "target", "id"))))
+                cur_game = str(_get(ev, "actor", "id"))
+                ex.rounds.append((cur_game, seq, t, str(_get(ev, "target", "id"))))
             elif et == "game-!started-round":
                 seg = str(_get(ev, "target", "id"))
                 for k in range(len(ex.rounds) - 1, -1, -1):
@@ -106,11 +109,10 @@ def extract_series(paths: Paths, row: dict[str, str], *, label: str) -> Extract:
                         ex.reversed_rounds += 1
                         break
             elif et == "team-won-round":
-                ex.wins.append((str(_get(ev, "actor", "stateDelta", "game", "id")),
-                                _get(ev, "target", "state", "sequenceNumber"),
+                ex.wins.append((cur_game, _get(ev, "target", "state", "sequenceNumber"),
                                 str(_get(ev, "actor", "id")), str(_get(ev, "actor", "state", "side"))))
             elif et == "team-!won-round":
-                g = str(_get(ev, "actor", "stateDelta", "game", "id"))
+                g = cur_game
                 seq = _get(ev, "target", "state", "sequenceNumber")
                 for k in range(len(ex.wins) - 1, -1, -1):
                     if ex.wins[k][0] == g and ex.wins[k][1] == seq:
@@ -119,12 +121,11 @@ def extract_series(paths: Paths, row: dict[str, str], *, label: str) -> Extract:
                         break
             elif et == "player-completed-plantBomb" and t is not None:
                 x, y = _pos(ev.get("actor"))
-                ex.plants.append((str(_get(ev, "actor", "stateDelta", "game", "id")), t, x, y))
+                ex.plants.append((cur_game, t, x, y))
             elif et == "player-damaged-player" and t is not None:
                 ax, ay = _pos(ev.get("actor"))
                 tx, ty = _pos(ev.get("target"))
-                ex.damage.append((str(_get(ev, "actor", "stateDelta", "game", "id")), t,
-                                  str(_get(ev, "actor", "id")), str(_get(ev, "target", "id")), ax, ay, tx, ty))
+                ex.damage.append((cur_game, t, str(_get(ev, "actor", "id")), str(_get(ev, "target", "id")), ax, ay, tx, ty))
     ex.feed_seconds = time.perf_counter() - t0
     return ex
 
