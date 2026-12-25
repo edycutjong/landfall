@@ -38,6 +38,7 @@ MIN_TRAIN_ROUNDS = 4
 MIN_TRAIN_SERIES = 2
 CONTEXT_MIN_SCOPES = 30
 PRODUCT_MIN_ROUNDS = 3
+PARTS = ("verdict", "sensitivity", "context", "league", "product")
 SEED = scoring.SEED
 EVIDENCE = Path(__file__).resolve().parents[1] / "evidence" / "setups.json"
 
@@ -224,6 +225,143 @@ def summarise(rows: list[tuple], n_scopes: int, n_boot: int) -> dict[str, Any]:
     }
 
 
+# ---------------------------------------------------------------- league card, held out (SETUPS.md addendum A)
+
+LEAGUE_MIN_TEST_UNITS = 30
+
+
+def _unit_sets(keys: list[tuple], labels: np.ndarray) -> dict[tuple, set[int]]:
+    out: dict[tuple, set[int]] = {}
+    for k, lab in zip(keys, labels.tolist(), strict=True):
+        s = out.setdefault(k, set())
+        if lab >= 0:
+            s.add(int(lab))
+    return out
+
+
+def evaluate_league_scope(d, idx: np.ndarray, folds: np.ndarray, *, r_cm: float = S.SPOT_RADIUS_CM,
+                          target: float = S.COVER_TARGET) -> tuple[list[tuple], list[tuple]]:
+    """Held-out league plan for one scope. Returns (test rows (series, hit), fold rows (k, train cover share))."""
+    xy = np.column_stack((d["ox"][idx], d["oy"][idx]))
+    units = list(zip(d["team_id"][idx].tolist(), d["series_row"][idx].astype(int).tolist(),
+                     d["game_id"][idx].tolist(), d["round_seq"][idx].tolist(), strict=True))
+    rounds = [u[1:] for u in units]
+    f = folds[idx]
+    rows: list[tuple] = []
+    fold_rows: list[tuple] = []
+    for k in range(N_FOLDS):
+        tr, te = np.flatnonzero(f != k), np.flatnonzero(f == k)
+        if len(te) == 0 or len(tr) == 0:
+            continue
+        centres, lab_tr = S.find_spots(xy[tr], [rounds[i] for i in tr], r_cm=r_cm)
+        if len(centres) == 0:
+            lab_tr = np.full(len(tr), -1)
+        weight = {int(a): int(c) for a, c in zip(*np.unique(lab_tr[lab_tr >= 0], return_counts=True), strict=True)}
+        train = _unit_sets([units[i] for i in tr], lab_tr)
+        plan = set(S.greedy_cover(train, target=target, spot_weight=weight)) if weight else set()
+        fold_rows.append((len(plan), S.covered(train, plan) / len(train)))
+        lab_te = S.assign_spots(xy[te], centres, r_cm=r_cm)
+        for u, sp in _unit_sets([units[i] for i in te], lab_te).items():
+            rows.append((u[1], float(bool(sp & plan))))
+    return rows, fold_rows
+
+
+def run_league(d, scopes: dict[tuple, np.ndarray], folds: np.ndarray, abilities: list[str], *,
+               n_boot: int = N_BOOT) -> tuple[dict[str, Any], dict[tuple, dict[str, Any]]]:
+    """Pooled and per-scope held-out league hit rates. Per-scope dicts are also used by the product tables."""
+    out: dict[str, Any] = {}
+    per_scope: dict[tuple, dict[str, Any]] = {}
+    for ab in abilities:
+        for ph in PHASES:
+            pooled: list[tuple] = []
+            scope_out = []
+            for key, idx in sorted(scopes.items()):
+                if key[0] != ab or key[1] != ph:
+                    continue
+                rows, fr = evaluate_league_scope(d, idx, folds)
+                if not rows:
+                    continue
+                pooled.extend(rows)
+                ser = np.array([r[0] for r in rows])
+                hit = np.array([r[1] for r in rows])
+                n_ser = len(set(ser.tolist()))
+                rec: dict[str, Any] = {"map": key[2], "side": key[3], "n_test_units": len(rows), "n_test_series": n_ser,
+                                       "hit": _r(float(hit.mean())),
+                                       "k_median": _r(float(np.median([x[0] for x in fr])), 1),
+                                       "train_cover_mean": _r(float(np.mean([x[1] for x in fr])))}
+                if n_ser >= 5:
+                    bs = series_bootstrap(hit, ser, n_boot=n_boot)
+                    rec["ci"] = [_r(x) for x in bs["ci"][0]]
+                else:
+                    per = defaultdict(list)
+                    for sv, h in rows:
+                        per[sv].append(h)
+                    rates = [float(np.mean(v)) for v in per.values()]
+                    rec["per_series_range"] = [_r(min(rates)), _r(max(rates))]
+                per_scope[key] = rec
+                if len(rows) >= LEAGUE_MIN_TEST_UNITS:
+                    scope_out.append(rec)
+            if not pooled:
+                continue
+            ser = np.array([r[0] for r in pooled])
+            hit = np.array([r[1] for r in pooled])
+            bs = series_bootstrap(hit, ser, n_boot=n_boot)
+            rates = np.array([r["hit"] for r in scope_out]) if scope_out else np.array([])
+            out.setdefault(ab, {})[ph] = {
+                "n_test_units": len(pooled), "n_test_series": len(set(ser.tolist())),
+                "hit": {"rate": _r(bs["point"][0]), "ci": [_r(x) for x in bs["ci"][0]]},
+                "train_cover_mean": _r(float(np.mean([r["train_cover_mean"] for r in scope_out]))) if scope_out else None,
+                "scopes_ge30": len(scope_out),
+                "scope_hit_quartiles": ([_r(float(q)) for q in np.percentile(rates, [25, 50, 75])] if len(rates) else None),
+                "scope_hit_max": _r(float(rates.max())) if len(rates) else None,
+                "scopes": sorted(scope_out, key=lambda r: (-r["n_test_units"], r["map"], r["side"])),
+            }
+    return out, per_scope
+
+
+def build_league_product(d, scopes: dict[tuple, np.ndarray], held: dict[tuple, dict[str, Any]],
+                         dmg_dt: dict[tuple, float]) -> tuple[list, list]:
+    """League plans from all series (what the card shows) with the held-out hit rate beside each."""
+    plans, plan_spots = [], []
+    for key, idx in sorted(scopes.items()):
+        ab, ph, mp, sd = key
+        xy = np.column_stack((d["ox"][idx], d["oy"][idx]))
+        units = list(zip(d["team_id"][idx].tolist(), d["series_row"][idx].astype(int).tolist(),
+                         d["game_id"][idx].tolist(), d["round_seq"][idx].tolist(), strict=True))
+        centres, lab = S.find_spots(xy, [u[1:] for u in units])
+        if len(centres) == 0:
+            continue
+        counts = np.bincount(lab[lab >= 0], minlength=len(centres))
+        usets = _unit_sets(units, lab)
+        plan = S.greedy_cover(usets, spot_weight={i: int(c) for i, c in enumerate(counts)})
+        spreads = []
+        for rank, sp in enumerate(plan):
+            mem = np.flatnonzero(lab == sp)
+            gi = idx[mem]
+            ref = d["plant_t"][gi] if ph == "post" else d["t_start_ms"][gi]
+            tt = (d["t_ms"][gi] - ref) / 1000.0
+            tt = tt[np.isfinite(tt) & (tt >= 0)]
+            spread = S.spread_cm(xy[mem], centres[sp])
+            spreads.append(spread)
+            n_r = len({units[i][1:] for i in mem})
+            aim = S.spot_aim_spread(np.column_stack((d["bear_x"][gi], d["bear_y"][gi])), n_r)
+            dts = [dmg_dt[k] for k in zip(d["series_row"][gi].tolist(), d["game_id"][gi].tolist(),
+                                           d["t_ms"][gi].tolist(), d["player_id"][gi].tolist(), strict=True)
+                   if k in dmg_dt]
+            plan_spots.append((ab, ph, mp, sd, rank, int(sp), float(centres[sp][0]), float(centres[sp][1]), len(mem),
+                               sum(1 for s in usets.values() if sp in s), len({units[i][1] for i in mem}),
+                               _r(float(np.percentile(tt, 25)), 2) if len(tt) else None,
+                               _r(float(np.percentile(tt, 75)), 2) if len(tt) else None,
+                               _r(spread, 1), _r(aim, 2), S.is_lineup(aim),
+                               _r(float(np.median(dts)), 2) if dts else None, len(dts)))
+        h = held.get(key, {})
+        lad = S.ladder(len(plan), centres[plan] if plan else np.empty((0, 2)), spreads)
+        ci = h.get("ci") or [None, None]
+        plans.append((ab, ph, mp, sd, len(plan), S.covered(usets, plan), len(usets), len({u[1] for u in units}),
+                      h.get("hit"), ci[0], ci[1], h.get("n_test_units"), h.get("n_test_series"), lad))
+    return plans, plan_spots
+
+
 # ---------------------------------------------------------------- product tables (all series)
 
 def team_round_sides(con) -> dict[tuple[str, str], dict[int, str]]:
@@ -319,18 +457,18 @@ def build_product(con, d, scopes: dict[tuple, np.ndarray], dmg_dt: dict[tuple, f
                 tt = (d["t_ms"][gi] - ref) / 1000.0
                 tt = tt[np.isfinite(tt) & (tt >= 0)]
                 spread = S.spread_cm(xy[mem], centres[sp])
-                aim = S.aim_spread_deg(np.column_stack((d["bear_x"][gi], d["bear_y"][gi])))
+                n_rounds_sp = sum(1 for s in rsets.values() if sp in s)
+                aim = S.spot_aim_spread(np.column_stack((d["bear_x"][gi], d["bear_y"][gi])), n_rounds_sp)
                 dts = [dmg_dt[k] for k in zip(d["series_row"][gi].tolist(), d["game_id"][gi].tolist(),
                                                d["t_ms"][gi].tolist(), d["player_id"][gi].tolist(), strict=True)
                        if k in dmg_dt]
-                n_rounds_sp = sum(1 for s in rsets.values() if sp in s)
                 spreads.append(spread)
                 aims.append(aim)
                 rows_here.append((ab, ph, mp, sd, t, rank, int(sp), float(centres[sp][0]), float(centres[sp][1]),
                                   len(mem), n_rounds_sp, len({rk[i][0] for i in mem}),
                                   _r(float(np.percentile(tt, 25)), 2) if len(tt) else None,
                                   _r(float(np.percentile(tt, 75)), 2) if len(tt) else None,
-                                  _r(spread, 1), _r(aim, 2), bool(aim <= S.LINEUP_AIM_DEG),
+                                  _r(spread, 1), _r(aim, 2), S.is_lineup(aim),
                                   _r(float(np.median(dts)), 2) if dts else None, len(dts)))
             spot_rows.extend(rows_here)
             lad = S.ladder(len(plan), centres[plan] if plan else np.empty((0, 2)), spreads)
@@ -339,7 +477,7 @@ def build_product(con, d, scopes: dict[tuple, np.ndarray], dmg_dt: dict[tuple, f
     return spots_rows, setup_rows, spot_rows, {"side_agree": agree, "side_disagree": disagree}
 
 
-def write_product(path: Path, spots_rows, setup_rows, spot_rows) -> None:
+def write_product(path: Path, spots_rows, setup_rows, spot_rows, league_plans=(), league_spots=()) -> None:
     tmp = path.with_suffix(".tmp.duckdb")
     tmp.unlink(missing_ok=True)
     con = duckdb.connect(str(tmp))
@@ -355,6 +493,17 @@ def write_product(path: Path, spots_rows, setup_rows, spot_rows) -> None:
     con.executemany("INSERT INTO spots VALUES (?,?,?,?,?,?,?,?)", spots_rows)
     con.executemany("INSERT INTO setups VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", setup_rows)
     con.executemany("INSERT INTO setup_spots VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", spot_rows)
+    con.execute("CREATE TABLE league_plans (ability VARCHAR, phase VARCHAR, map VARCHAR, side VARCHAR, k INTEGER, "
+                "m_units INTEGER, n_units INTEGER, n_series INTEGER, heldout_hit DOUBLE, heldout_lo DOUBLE, "
+                "heldout_hi DOUBLE, heldout_units INTEGER, heldout_series INTEGER, ladder VARCHAR)")
+    con.execute("CREATE TABLE league_plan_spots (ability VARCHAR, phase VARCHAR, map VARCHAR, side VARCHAR, rank INTEGER, "
+                "spot_id INTEGER, cx DOUBLE, cy DOUBLE, n_casts INTEGER, n_units INTEGER, n_series INTEGER, "
+                "t_q1 DOUBLE, t_q3 DOUBLE, spread_cm DOUBLE, aim_spread_deg DOUBLE, lineup BOOLEAN, dt_dmg_med DOUBLE, "
+                "n_dmg INTEGER)")
+    if league_plans:
+        con.executemany("INSERT INTO league_plans VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)", list(league_plans))
+    if league_spots:
+        con.executemany("INSERT INTO league_plan_spots VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", list(league_spots))
     con.close()
     tmp.replace(path)
 
@@ -376,7 +525,9 @@ def product_summary(setup_rows, spot_rows, abilities: tuple[str, ...]) -> dict[s
                 "cover_share_median": _r(float(np.median([r[10] for r in su]))),
                 "plan_spots": len(sp),
                 "lineup_spots": sum(1 for r in sp if r[16]),
-                "aim_spread_deg_median": _r(float(np.median([r[15] for r in sp if r[15] is not None])), 2) if sp else None,
+                "spots_with_aim_spread": sum(1 for r in sp if r[15] is not None),
+                "aim_spread_deg_median": (_r(float(np.median([r[15] for r in sp if r[15] is not None])), 2)
+                                          if any(r[15] is not None for r in sp) else None),
                 "spots_with_damage_timing": sum(1 for r in sp if r[18] > 0),
             }
     return out
@@ -389,6 +540,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--abilities", default=",".join(VERDICT_ABILITIES))
     ap.add_argument("--no-context", action="store_true", help="skip the every-ability context run")
     ap.add_argument("--no-product", action="store_true")
+    ap.add_argument("--parts", default=",".join(PARTS),
+                    help=f"subset of {','.join(PARTS)}; a subset is merged into the existing evidence file (each "
+                         "part's run is recorded under 'runs'). product needs league.")
     ap.add_argument("--n-boot", type=int, default=N_BOOT)
     a = ap.parse_args(argv)
     try:
@@ -406,45 +560,83 @@ def main(argv: list[str] | None = None) -> int:
     fmap = fold_map(d["series_row"])
     folds = np.array([fmap[int(s)] for s in d["series_row"]], dtype=int)
     verdict_ab = [x for x in a.abilities.split(",") if x]
-    all_scopes = scope_index(d, None if not a.no_context else set(verdict_ab))
-    res: dict[str, Any] = {
-        "protocol": "docs/SETUPS.md (pre-registered in commit 1e033ca, before any run)",
+    parts = [x for x in a.parts.split(",") if x]
+    if a.no_context:
+        parts = [x for x in parts if x != "context"]
+    if a.no_product:
+        parts = [x for x in parts if x != "product"]
+    if bad := set(parts) - set(PARTS):
+        print(f"unknown parts: {sorted(bad)}", file=sys.stderr)
+        return 2
+    if "product" in parts and "league" not in parts:
+        print("product needs league in the same run (held-out rates go into the league tables)", file=sys.stderr)
+        return 2
+    full = set(parts) == set(PARTS)
+    all_scopes = scope_index(d, None if "context" in parts or "product" in parts else set(verdict_ab))
+    res: dict[str, Any] = {} if full or not EVIDENCE.exists() else json.loads(EVIDENCE.read_text())
+    res.update({
+        "protocol": "docs/SETUPS.md (pre-registered in commit 1e033ca, before any run; addendum A in 8c64913)",
         "params": {"spot_radius_m": S.SPOT_RADIUS_CM / 100, "min_spot_casts": S.MIN_SPOT_CASTS,
                    "min_spot_rounds": S.MIN_SPOT_ROUNDS, "cover_target": S.COVER_TARGET, "k_max": S.K_MAX,
                    "folds": N_FOLDS, "null_draws": N_NULL, "n_boot": a.n_boot, "seed": SEED,
-                   "min_train_rounds": MIN_TRAIN_ROUNDS, "min_train_series": MIN_TRAIN_SERIES},
+                   "min_train_rounds": MIN_TRAIN_ROUNDS, "min_train_series": MIN_TRAIN_SERIES,
+                   "min_aim_rounds": S.MIN_AIM_ROUNDS, "league_min_test_units": LEAGUE_MIN_TEST_UNITS},
         "population": {"casts": int(len(d["series_row"])), "series": len(fmap),
                        "teams": len(set(d["team_id"].tolist())), "maps": len(set(d["map"].tolist()))},
-    }
-    res["verdict"] = run_test(d, all_scopes, folds, verdict_ab, n_boot=a.n_boot)
-    print(f"verdict run {time.time() - t0:.0f}s", flush=True)
-    sens: dict[str, Any] = {}
-    for label, kw in (("r_1.5m", {"r_cm": 150.0}), ("r_4m", {"r_cm": 400.0}),
-                      ("cover_70", {"target": 0.70}), ("cover_90", {"target": 0.90})):
-        sens[label] = run_test(d, all_scopes, folds, verdict_ab, n_boot=a.n_boot, **kw)
-    res["sensitivity"] = sens
-    print(f"sensitivity {time.time() - t0:.0f}s", flush=True)
-    if not a.no_context:
+    })
+    runs = res.setdefault("runs", {})
+    stamp = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+
+    def done(part: str, t_part: float) -> None:
+        runs[part] = {"at": stamp, "runtime_s": round(time.time() - t_part)}
+        print(f"{part} {time.time() - t0:.0f}s", flush=True)
+
+    if "verdict" in parts:
+        tp = time.time()
+        res["verdict"] = run_test(d, all_scopes, folds, verdict_ab, n_boot=a.n_boot)
+        done("verdict", tp)
+    if "sensitivity" in parts:
+        tp = time.time()
+        sens: dict[str, Any] = {}
+        for label, kw in (("r_1.5m", {"r_cm": 150.0}), ("r_4m", {"r_cm": 400.0}),
+                          ("cover_70", {"target": 0.70}), ("cover_90", {"target": 0.90})):
+            sens[label] = run_test(d, all_scopes, folds, verdict_ab, n_boot=a.n_boot, **kw)
+        res["sensitivity"] = sens
+        done("sensitivity", tp)
+    if "context" in parts:
+        tp = time.time()
         ctx_ab = sorted({k[0] for k in all_scopes} - set(verdict_ab))
         ctx = run_test(d, all_scopes, folds, ctx_ab, n_boot=a.n_boot)
         res["context"] = {ab: v for ab, v in ctx.items()
                           if max(v[ph]["n_team_scopes"] for ph in PHASES) >= CONTEXT_MIN_SCOPES}
-        print(f"context {time.time() - t0:.0f}s", flush=True)
-    if not a.no_product:
+        done("context", tp)
+    held: dict[tuple, dict[str, Any]] = {}
+    if "league" in parts:
+        tp = time.time()
+        res["league"], held = run_league(d, all_scopes, folds, verdict_ab, n_boot=a.n_boot)
+        done("league", tp)
+    if "product" in parts:
+        tp = time.time()
         dmg_dt = first_damage(con, tuple(verdict_ab))
         prod_scopes = scope_index(d, None)
         spots_rows, setup_rows, spot_rows, chk = build_product(con, d, prod_scopes, dmg_dt)
-        write_product(db.parent / "setups.duckdb", spots_rows, setup_rows, spot_rows)
+        league_plans, league_spots = build_league_product(d, prod_scopes, held, dmg_dt)
+        write_product(db.parent / "setups.duckdb", spots_rows, setup_rows, spot_rows, league_plans, league_spots)
         res["product"] = product_summary(setup_rows, spot_rows, tuple(verdict_ab))
         res["product_all"] = {"team_scopes": len(setup_rows), "plan_spots": len(spot_rows),
                               "ladder_counts": {lv: sum(1 for r in setup_rows if r[15] == lv)
-                                                for lv in ("spots", "one_area", "none")}}
+                                                for lv in ("spots", "one_area", "none")},
+                              "league_scopes": len(league_plans), "league_plan_spots": len(league_spots),
+                              "league_lineup_spots": sum(1 for r in league_spots if r[15]),
+                              "league_ladder_counts": {lv: sum(1 for r in league_plans if r[13] == lv)
+                                                       for lv in ("spots", "one_area", "none")}}
         tot = chk["side_agree"] + chk["side_disagree"]
         res["checks"] = {"cast_side_matches_round_winner_side": _r(chk["side_agree"] / tot, 4) if tot else None,
                          "casts_checked": tot}
+        done("product", tp)
     res["runtime_s"] = round(time.time() - t0)
     EVIDENCE.write_text(json.dumps(res, indent=1) + "\n")
-    for ab, v in res["verdict"].items():
+    for ab, v in res.get("verdict", {}).items():
         for ph, s in v.items():
             print(ab, ph, {k: s.get(k) for k in ("n_team_scopes", "n_test_rounds", "n_test_series", "hit_team",
                                                   "hit_league", "hit_null", "team_minus_league", "team_minus_null",

@@ -210,7 +210,6 @@ def test_aim_spread_rotation_invariant(bearings, degrees):
     assert S.aim_spread_deg(b @ rotation.T) == pytest.approx(S.aim_spread_deg(b), abs=3e-6)
 
 
-@pytest.mark.xfail(strict=True, reason="Identical bearings can produce a nonzero spread above 1e-6 degrees")
 @settings(max_examples=150, deadline=None)
 @given(bearing=vector, count=st.integers(1, 30))
 @example(bearing=(320, 916), count=18)

@@ -168,3 +168,63 @@ def test_unmask_nulls_become_nan_not_sentinel():
     assert out[0] == 1.0 and math.isnan(out[1])
     s = np.ma.masked_array(np.array(["a", "b"], dtype=object), mask=[False, True])
     assert run._unmask(s).tolist() == ["a", None]
+
+
+def test_spot_aim_spread_needs_three_rounds():
+    """A one- or two-round spot has no aim spread, so it can never be called a lineup (SETUPS.md addendum A)."""
+    one = np.array([[1.0, 0.0]])
+    assert S.spot_aim_spread(one, 1) is None
+    assert S.spot_aim_spread(np.tile([1.0, 0.0], (2, 1)), 2) is None
+    assert not S.is_lineup(S.spot_aim_spread(one, 1))
+    tight = np.array([[1.0, 0.0], [1.0, 0.01], [1.0, -0.01]])
+    assert S.spot_aim_spread(tight, 3) < 1.0
+    assert S.is_lineup(S.spot_aim_spread(tight, 3))
+    wide = np.array([[1.0, 0.0], [0.0, 1.0], [-1.0, 0.2]])
+    assert not S.is_lineup(S.spot_aim_spread(wide, 3))
+
+
+def test_aim_spread_identical_bearings_exact_zero():
+    """Rounding noise for identical bearings is clamped to exactly 0 (the case Junie J3 found)."""
+    assert S.aim_spread_deg(np.tile([320.0, 916.0], (18, 1))) == 0.0
+
+
+def test_league_scope_tests_each_unit_once_and_finds_a_common_spot():
+    """Held-out league plan: every (team, round) unit is tested exactly once; with no team habit, everyone throwing
+    from the same few spots gives a high league hit rate (addendum A)."""
+    d, folds = _synthetic_scope(habit=False)
+    idx = np.arange(len(d["ox"]))
+    rows, fold_rows = run.evaluate_league_scope(d, idx, folds)
+    n_units = len(set(zip(d["team_id"].tolist(), d["series_row"].tolist(), d["round_seq"].tolist(), strict=True)))
+    assert len(rows) == n_units
+    assert 1 <= len(fold_rows) <= run.N_FOLDS
+    assert all(1 <= k <= S.K_MAX and 0 <= c <= 1 for k, c in fold_rows)
+    # 8 equally likely spots, plan of <= 3: held-out hit rate near 3/8, well above 0
+    hit = float(np.mean([h for _, h in rows]))
+    assert 0.2 < hit < 0.6
+
+
+def test_league_scope_scattered_casts_never_hit():
+    """Casts too scattered to form any spot: no plan, every held-out unit is a miss (no free hits)."""
+    d, folds = _synthetic_scope(habit=False)
+    rng = np.random.default_rng(3)
+    d["ox"] = rng.uniform(-1e6, 1e6, len(d["ox"]))
+    d["oy"] = rng.uniform(-1e6, 1e6, len(d["oy"]))
+    rows, fold_rows = run.evaluate_league_scope(d, np.arange(len(d["ox"])), folds)
+    assert rows and all(h == 0.0 for _, h in rows)
+    assert all(k == 0 for k, _ in fold_rows)
+
+
+def test_run_league_pools_and_reports_scopes():
+    """run_league pools over scopes, gives a per-scope record for each, and lists only scopes with >= 30 units."""
+    d, folds = _synthetic_scope(habit=False)
+    n = len(d["ox"])
+    d["ability"] = np.array(["shock-bolt"] * n, dtype=object)
+    d["post_plant"] = np.zeros(n, dtype=bool)
+    d["map"] = np.array(["m1"] * n, dtype=object)
+    d["side"] = np.array(["attacker"] * n, dtype=object)
+    scopes = run.scope_index(d, {"shock-bolt"})
+    out, per = run.run_league(d, scopes, folds, ["shock-bolt"], n_boot=200)
+    s = out["shock-bolt"]["pre"]
+    assert s["n_test_units"] == per[("shock-bolt", "pre", "m1", "attacker")]["n_test_units"]
+    assert s["scopes_ge30"] == 1 and s["hit"]["ci"][0] <= s["hit"]["rate"] <= s["hit"]["ci"][1]
+    assert "post" not in out["shock-bolt"]

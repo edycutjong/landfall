@@ -19,6 +19,7 @@ MIN_SPOT_ROUNDS = 3
 COVER_TARGET = 0.80
 K_MAX = 3
 LINEUP_AIM_DEG = 5.0        # spec: "lineup" only when a spot's aim spread is <= 5 degrees
+MIN_AIM_ROUNDS = 3          # SETUPS.md addendum A: aim spread only from casts in >= 3 distinct rounds
 SEPARATION_FACTOR = 2.0     # spec: spots separated by more than 2x their own spread
 
 
@@ -142,8 +143,25 @@ def aim_spread_deg(bearings: np.ndarray) -> float:
         return float("nan")
     ang = np.arctan2(b[:, 1], b[:, 0])
     r = math.hypot(float(np.mean(np.cos(ang))), float(np.mean(np.sin(ang))))
-    r = min(max(r, 1e-12), 1.0)
+    if r >= 1.0 - 1e-12:  # identical bearings: rounding can leave r a hair below 1 (Junie J3)
+        return 0.0
+    r = max(r, 1e-12)
     return math.degrees(math.sqrt(-2.0 * math.log(r)))
+
+
+def spot_aim_spread(bearings: np.ndarray, n_rounds: int) -> float | None:
+    """Aim spread of a spot, or None when its casts come from fewer than MIN_AIM_ROUNDS distinct rounds.
+
+    One cast always has spread 0, so a spread from too few rounds would make every rare spot a "lineup".
+    """
+    if n_rounds < MIN_AIM_ROUNDS:
+        return None
+    return aim_spread_deg(bearings)
+
+
+def is_lineup(aim_deg: float | None) -> bool:
+    """Spec: "lineup" only when the aim spread is known and <= LINEUP_AIM_DEG; otherwise "origin spot"."""
+    return aim_deg is not None and aim_deg <= LINEUP_AIM_DEG
 
 
 def spread_cm(xy: np.ndarray, centre: np.ndarray) -> float:
