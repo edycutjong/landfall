@@ -81,11 +81,12 @@ attribution or clustering result existed ([`docs/DAY0.md`](docs/DAY0.md); figure
 
 ## Architecture
 
-<a href="docs/ARCHITECTURE.md"><img src="docs/architecture.png" alt="landfall architecture as built: your GRID clone streams into a derived DuckDB store outside the repo; the clearing plan (red; post-plant Sova shock bolt, one plan per map and side, 5 series folds: 24.4% on the training folds, 18.1% held out) and the throw model (stamped GATE FAIL, so no landing is drawn) read it; a local FastAPI server on 127.0.0.1:3107 serves the coach app, with no hosted copy; the scripts commit only aggregate evidence/*.json, past a guard that checks file names and sizes." width="100%"></a>
+<a href="docs/ARCHITECTURE.md"><img src="docs/architecture.png" alt="landfall architecture as built: it maps where the utility is thrown from, and its own throw model failed its pre-registered test, so no landing is drawn. Your GRID clone streams into a derived DuckDB store outside the repo; the clearing plan (red; post-plant Sova shock bolt, one plan per map and side, 5 series folds: 18.1% of held-out team-rounds, 24.4% on the training folds) and the throw model (stamped GATE FAIL) read it; a local FastAPI server on 127.0.0.1:3107 serves the coach app, with no hosted copy; the scripts write only aggregates to evidence/*.json, and a pre-commit guard checks the names and sizes of the files being committed." width="100%"></a>
 
-Blue is what GRID gives; red is landfall's call, from a method scored on series it never saw. The throw model failed
-its pre-registered gate, so no landing is drawn. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) lists the files behind
-each box and what the drawing leaves out.
+landfall maps where the utility is thrown from. Red is its call, from a method scored on series it never saw: 18.1% of
+held-out post-plant shock-bolt team-rounds came from the plan's spots (24.4% on the training folds). The throw model
+failed its pre-registered gate, so no landing is drawn. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) lists the files
+behind each box, what the plate's numbers mean and what the drawing leaves out.
 
 ## Data licence boundary
 
