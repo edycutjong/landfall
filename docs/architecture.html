@@ -6,7 +6,8 @@
 <title>landfall: architecture, as built</title>
 <!-- Diagram: diagram-design skill (Architecture type, secure paved road pattern), landfall skin. Fonts: Newsreader,
      Hanken Grotesk, DM Mono (SIL Open Font License 1.1) from Google Fonts; offline, the page falls back to system faces.
-     docs/architecture.png is this SVG rendered at 2x and compressed losslessly (oxipng). GitHub view: docs/ARCHITECTURE.md -->
+     docs/architecture.png is this SVG rendered at 2x. The schematic map is assets' shared invented chart, not GRID data.
+     GitHub view: docs/ARCHITECTURE.md -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -28,48 +29,48 @@ ul{padding-left:20px} li{margin:6px 0}
 <body>
 <div class="frame">
 <div class="diagram-container">
-<svg viewBox="0 0 1024 768" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
+<svg viewBox="0 0 1024 904" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
 <title id="architecture-title">landfall architecture, as built</title>
-<desc id="architecture-desc">Architecture of landfall as built: your own GRID clone streams into a derived DuckDB store outside the repo; the clearing plan (red: landfall's call, scored on series it never saw) and the throw model (failed its pre-registered gate, so no landing is drawn) read it; a local server bound to 127.0.0.1 serves the coach app, with no hosted copy; and of the data only aggregate evidence JSON is committed, past a commit hook that refuses data, database and fitted-parameter files.</desc>
+<desc id="architecture-desc">Architecture of landfall as built. Your own GRID clone streams into a derived DuckDB store outside the repo. The clearing plan (red: landfall's call, from a method scored on series held out from learning) and the throw model (failed its pre-registered gate, so no landing is drawn) read it. A local server bound to 127.0.0.1 serves the coach app; there is no hosted copy. The scripts write only aggregates into evidence/, and a pre-commit guard refuses data, database and fitted-parameter file types, the derived folders and files over 5 MB.</desc>
 <defs>
 <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5A6066"/></marker>
 <marker id="arrow-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2B5C7E"/></marker>
 <marker id="arrow-red" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#B2321B"/></marker>
 </defs>
 <rect width="100%" height="100%" fill="#EFE9D8"/>
-<g stroke="#BDB49B" stroke-opacity="0.32" stroke-width="0.5"><line x1="32" y1="14" x2="32" y2="754"/><line x1="64" y1="14" x2="64" y2="754"/><line x1="96" y1="14" x2="96" y2="754"/><line x1="128" y1="14" x2="128" y2="754"/><line x1="160" y1="14" x2="160" y2="754"/><line x1="192" y1="14" x2="192" y2="754"/><line x1="224" y1="14" x2="224" y2="754"/><line x1="256" y1="14" x2="256" y2="754"/><line x1="288" y1="14" x2="288" y2="754"/><line x1="320" y1="14" x2="320" y2="754"/><line x1="352" y1="14" x2="352" y2="754"/><line x1="384" y1="14" x2="384" y2="754"/><line x1="416" y1="14" x2="416" y2="754"/><line x1="448" y1="14" x2="448" y2="754"/><line x1="480" y1="14" x2="480" y2="754"/><line x1="512" y1="14" x2="512" y2="754"/><line x1="544" y1="14" x2="544" y2="754"/><line x1="576" y1="14" x2="576" y2="754"/><line x1="608" y1="14" x2="608" y2="754"/><line x1="640" y1="14" x2="640" y2="754"/><line x1="672" y1="14" x2="672" y2="754"/><line x1="704" y1="14" x2="704" y2="754"/><line x1="736" y1="14" x2="736" y2="754"/><line x1="768" y1="14" x2="768" y2="754"/><line x1="800" y1="14" x2="800" y2="754"/><line x1="832" y1="14" x2="832" y2="754"/><line x1="864" y1="14" x2="864" y2="754"/><line x1="896" y1="14" x2="896" y2="754"/><line x1="928" y1="14" x2="928" y2="754"/><line x1="960" y1="14" x2="960" y2="754"/><line x1="992" y1="14" x2="992" y2="754"/><line x1="14" y1="32" x2="1010" y2="32"/><line x1="14" y1="64" x2="1010" y2="64"/><line x1="14" y1="96" x2="1010" y2="96"/><line x1="14" y1="128" x2="1010" y2="128"/><line x1="14" y1="160" x2="1010" y2="160"/><line x1="14" y1="192" x2="1010" y2="192"/><line x1="14" y1="224" x2="1010" y2="224"/><line x1="14" y1="256" x2="1010" y2="256"/><line x1="14" y1="288" x2="1010" y2="288"/><line x1="14" y1="320" x2="1010" y2="320"/><line x1="14" y1="352" x2="1010" y2="352"/><line x1="14" y1="384" x2="1010" y2="384"/><line x1="14" y1="416" x2="1010" y2="416"/><line x1="14" y1="448" x2="1010" y2="448"/><line x1="14" y1="480" x2="1010" y2="480"/><line x1="14" y1="512" x2="1010" y2="512"/><line x1="14" y1="544" x2="1010" y2="544"/><line x1="14" y1="576" x2="1010" y2="576"/><line x1="14" y1="608" x2="1010" y2="608"/><line x1="14" y1="640" x2="1010" y2="640"/><line x1="14" y1="672" x2="1010" y2="672"/><line x1="14" y1="704" x2="1010" y2="704"/><line x1="14" y1="736" x2="1010" y2="736"/></g>
-<rect x="8" y="8" width="1008" height="752" fill="none" stroke="#1E2A33" stroke-opacity="0.55" stroke-width="0.8"/>
-<rect x="14" y="14" width="996" height="740" fill="none" stroke="#1E2A33" stroke-opacity="0.55" stroke-width="0.6"/>
+<g stroke="#BDB49B" stroke-opacity="0.32" stroke-width="0.5"><line x1="32" y1="14" x2="32" y2="890"/><line x1="64" y1="14" x2="64" y2="890"/><line x1="96" y1="14" x2="96" y2="890"/><line x1="128" y1="14" x2="128" y2="890"/><line x1="160" y1="14" x2="160" y2="890"/><line x1="192" y1="14" x2="192" y2="890"/><line x1="224" y1="14" x2="224" y2="890"/><line x1="256" y1="14" x2="256" y2="890"/><line x1="288" y1="14" x2="288" y2="890"/><line x1="320" y1="14" x2="320" y2="890"/><line x1="352" y1="14" x2="352" y2="890"/><line x1="384" y1="14" x2="384" y2="890"/><line x1="416" y1="14" x2="416" y2="890"/><line x1="448" y1="14" x2="448" y2="890"/><line x1="480" y1="14" x2="480" y2="890"/><line x1="512" y1="14" x2="512" y2="890"/><line x1="544" y1="14" x2="544" y2="890"/><line x1="576" y1="14" x2="576" y2="890"/><line x1="608" y1="14" x2="608" y2="890"/><line x1="640" y1="14" x2="640" y2="890"/><line x1="672" y1="14" x2="672" y2="890"/><line x1="704" y1="14" x2="704" y2="890"/><line x1="736" y1="14" x2="736" y2="890"/><line x1="768" y1="14" x2="768" y2="890"/><line x1="800" y1="14" x2="800" y2="890"/><line x1="832" y1="14" x2="832" y2="890"/><line x1="864" y1="14" x2="864" y2="890"/><line x1="896" y1="14" x2="896" y2="890"/><line x1="928" y1="14" x2="928" y2="890"/><line x1="960" y1="14" x2="960" y2="890"/><line x1="992" y1="14" x2="992" y2="890"/><line x1="14" y1="32" x2="1010" y2="32"/><line x1="14" y1="64" x2="1010" y2="64"/><line x1="14" y1="96" x2="1010" y2="96"/><line x1="14" y1="128" x2="1010" y2="128"/><line x1="14" y1="160" x2="1010" y2="160"/><line x1="14" y1="192" x2="1010" y2="192"/><line x1="14" y1="224" x2="1010" y2="224"/><line x1="14" y1="256" x2="1010" y2="256"/><line x1="14" y1="288" x2="1010" y2="288"/><line x1="14" y1="320" x2="1010" y2="320"/><line x1="14" y1="352" x2="1010" y2="352"/><line x1="14" y1="384" x2="1010" y2="384"/><line x1="14" y1="416" x2="1010" y2="416"/><line x1="14" y1="448" x2="1010" y2="448"/><line x1="14" y1="480" x2="1010" y2="480"/><line x1="14" y1="512" x2="1010" y2="512"/><line x1="14" y1="544" x2="1010" y2="544"/><line x1="14" y1="576" x2="1010" y2="576"/><line x1="14" y1="608" x2="1010" y2="608"/><line x1="14" y1="640" x2="1010" y2="640"/><line x1="14" y1="672" x2="1010" y2="672"/><line x1="14" y1="704" x2="1010" y2="704"/><line x1="14" y1="736" x2="1010" y2="736"/><line x1="14" y1="768" x2="1010" y2="768"/><line x1="14" y1="800" x2="1010" y2="800"/><line x1="14" y1="832" x2="1010" y2="832"/><line x1="14" y1="864" x2="1010" y2="864"/></g>
+<rect x="8" y="8" width="1008" height="888" fill="none" stroke="#1E2A33" stroke-opacity="0.55" stroke-width="0.8"/>
+<rect x="14" y="14" width="996" height="876" fill="none" stroke="#1E2A33" stroke-opacity="0.55" stroke-width="0.6"/>
 <rect x="40" y="8" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
-<rect x="40" y="754" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
+<rect x="40" y="890" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
 <rect x="104" y="8" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
-<rect x="104" y="754" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
+<rect x="104" y="890" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
 <rect x="168" y="8" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
-<rect x="168" y="754" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
+<rect x="168" y="890" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
 <rect x="232" y="8" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
-<rect x="232" y="754" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
+<rect x="232" y="890" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
 <rect x="296" y="8" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
-<rect x="296" y="754" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
+<rect x="296" y="890" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
 <rect x="360" y="8" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
-<rect x="360" y="754" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
+<rect x="360" y="890" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
 <rect x="424" y="8" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
-<rect x="424" y="754" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
+<rect x="424" y="890" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
 <rect x="488" y="8" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
-<rect x="488" y="754" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
+<rect x="488" y="890" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
 <rect x="552" y="8" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
-<rect x="552" y="754" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
+<rect x="552" y="890" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
 <rect x="616" y="8" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
-<rect x="616" y="754" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
+<rect x="616" y="890" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
 <rect x="680" y="8" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
-<rect x="680" y="754" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
+<rect x="680" y="890" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
 <rect x="744" y="8" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
-<rect x="744" y="754" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
+<rect x="744" y="890" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
 <rect x="808" y="8" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
-<rect x="808" y="754" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
+<rect x="808" y="890" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
 <rect x="872" y="8" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
-<rect x="872" y="754" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
+<rect x="872" y="890" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
 <rect x="936" y="8" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
-<rect x="936" y="754" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
+<rect x="936" y="890" width="32" height="6" fill="#1E2A33" fill-opacity="0.28"/>
 <rect x="8" y="40" width="6" height="32" fill="#1E2A33" fill-opacity="0.28"/>
 <rect x="1010" y="40" width="6" height="32" fill="#1E2A33" fill-opacity="0.28"/>
 <rect x="8" y="104" width="6" height="32" fill="#1E2A33" fill-opacity="0.28"/>
@@ -92,294 +93,290 @@ ul{padding-left:20px} li{margin:6px 0}
 <rect x="1010" y="616" width="6" height="32" fill="#1E2A33" fill-opacity="0.28"/>
 <rect x="8" y="680" width="6" height="32" fill="#1E2A33" fill-opacity="0.28"/>
 <rect x="1010" y="680" width="6" height="32" fill="#1E2A33" fill-opacity="0.28"/>
-<text x="44" y="46" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.18em">LANDFALL · ARCHITECTURE, AS BUILT</text>
-<text data-title="1" x="42" y="86" fill="#1E2A33" font-size="28" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif"><tspan fill="#2B5C7E">Blue</tspan> is what GRID gives. <tspan font-style="italic" fill="#B2321B">Red is our call,</tspan> checked on series it never saw.</text>
-<rect x="24" y="112" width="972" height="352" rx="2" fill="rgba(30,42,51,0.025)"/>
-<line x1="24" y1="112" x2="996" y2="112" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2" stroke-dasharray="10,6"/>
-<line x1="56" y1="112" x2="56" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="88" y1="112" x2="88" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="120" y1="112" x2="120" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="152" y1="112" x2="152" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="184" y1="112" x2="184" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="216" y1="112" x2="216" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="248" y1="112" x2="248" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="280" y1="112" x2="280" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="312" y1="112" x2="312" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="344" y1="112" x2="344" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="376" y1="112" x2="376" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="408" y1="112" x2="408" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="440" y1="112" x2="440" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="472" y1="112" x2="472" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="504" y1="112" x2="504" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="536" y1="112" x2="536" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="568" y1="112" x2="568" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="600" y1="112" x2="600" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="632" y1="112" x2="632" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="664" y1="112" x2="664" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="696" y1="112" x2="696" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="728" y1="112" x2="728" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="760" y1="112" x2="760" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="792" y1="112" x2="792" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="824" y1="112" x2="824" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="856" y1="112" x2="856" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="888" y1="112" x2="888" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="920" y1="112" x2="920" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="952" y1="112" x2="952" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="24" y1="464" x2="996" y2="464" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2" stroke-dasharray="10,6"/>
-<line x1="56" y1="464" x2="56" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="88" y1="464" x2="88" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="120" y1="464" x2="120" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="152" y1="464" x2="152" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="184" y1="464" x2="184" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="216" y1="464" x2="216" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="248" y1="464" x2="248" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="280" y1="464" x2="280" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="312" y1="464" x2="312" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="344" y1="464" x2="344" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="376" y1="464" x2="376" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="408" y1="464" x2="408" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="440" y1="464" x2="440" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="472" y1="464" x2="472" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="504" y1="464" x2="504" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="536" y1="464" x2="536" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="568" y1="464" x2="568" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="600" y1="464" x2="600" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="632" y1="464" x2="632" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="664" y1="464" x2="664" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="696" y1="464" x2="696" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="728" y1="464" x2="728" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="760" y1="464" x2="760" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="792" y1="464" x2="792" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="824" y1="464" x2="824" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="856" y1="464" x2="856" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="888" y1="464" x2="888" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="920" y1="464" x2="920" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="952" y1="464" x2="952" y2="458" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="24" y1="112" x2="24" y2="464" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2" stroke-dasharray="10,6"/>
-<line x1="24" y1="144" x2="30" y2="144" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="24" y1="176" x2="30" y2="176" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="24" y1="208" x2="30" y2="208" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="24" y1="240" x2="30" y2="240" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="24" y1="272" x2="30" y2="272" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="24" y1="304" x2="30" y2="304" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="24" y1="336" x2="30" y2="336" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="24" y1="368" x2="30" y2="368" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="24" y1="400" x2="30" y2="400" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="24" y1="432" x2="30" y2="432" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="996" y1="112" x2="996" y2="464" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2" stroke-dasharray="10,6"/>
-<line x1="996" y1="144" x2="990" y2="144" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="996" y1="176" x2="990" y2="176" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="996" y1="208" x2="990" y2="208" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="996" y1="240" x2="990" y2="240" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="996" y1="272" x2="990" y2="272" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="996" y1="304" x2="990" y2="304" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="996" y1="336" x2="990" y2="336" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="996" y1="368" x2="990" y2="368" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="996" y1="400" x2="990" y2="400" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<line x1="996" y1="432" x2="990" y2="432" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<rect x="24" y="504" width="972" height="128" rx="8" fill="rgba(30,42,51,0.03)" stroke="rgba(30,42,51,0.22)" stroke-width="0.8"/>
-<rect x="316" y="456" width="508" height="16" fill="#EFE9D8"/>
-<line x1="316" y1="461" x2="824" y2="461" stroke="#1E2A33" stroke-width="1.2"/>
-<line x1="316" y1="467" x2="824" y2="467" stroke="#1E2A33" stroke-width="1.2"/>
-<line x1="316" y1="456" x2="316" y2="472" stroke="#1E2A33" stroke-width="1.6"/>
-<line x1="824" y1="456" x2="824" y2="472" stroke="#1E2A33" stroke-width="1.6"/>
-<rect data-zone-mask="1" x="40" y="104" width="368" height="16" rx="2" fill="#EFE9D8"/><text data-zone-label="1" x="46" y="116.5" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.14em">YOUR MACHINE · LICENSED DATA STAYS HERE</text>
-<rect data-zone-mask="1" x="40" y="496" width="267" height="16" rx="2" fill="#EFE9D8"/><text data-zone-label="1" x="46" y="508.5" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.14em">PUBLIC REPO · WHAT GIT HOLDS</text>
-<path data-arrow="grid-ingest" d="M 192,212 L 228,212" fill="none" stroke="#2B5C7E" stroke-width="1.4" marker-end="url(#arrow-blue)"/>
-<path data-arrow="ingest-store" d="M 360,212 L 396,212" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
-<path data-arrow="store-plan" d="M 536,212 L 576,212" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
-<path data-arrow="plan-server" d="M 788,212 L 828,212" fill="none" stroke="#B2321B" stroke-width="1.8" marker-end="url(#arrow-red)"/>
-<path data-arrow="store-server" d="M 516,176 L 516,156 Q 516,148 524,148 L 832,148 Q 840,148 840,156 L 840,176" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
-<path data-arrow="store-throw" d="M 410,264 L 410,328" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
-<path data-arrow="throw-evidence" d="M 356,416 L 356,536" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
-<path data-arrow="plan-evidence" d="M 640,416 L 640,536" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
-<path data-arrow="evidence-server" d="M 672,572 L 800,572 Q 808,572 808,564 L 808,252 Q 808,244 816,244 L 828,244" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
-<path data-arrow="server-coach" d="M 902,264 L 902,328" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
-<path data-arrow="blocked-derived" d="M 452,264 L 452,454" fill="none" stroke="#1E2A33" stroke-width="1.3" stroke-dasharray="2,3"/>
-<line x1="441" y1="454" x2="463" y2="454" stroke="#1E2A33" stroke-width="2.6" stroke-linecap="square"/>
-<path data-arrow="blocked-hosted" d="M 948,176 L 948,124" fill="none" stroke="#1E2A33" stroke-width="1.3" stroke-dasharray="2,3"/>
-<line x1="937" y1="124" x2="959" y2="124" stroke="#1E2A33" stroke-width="2.6" stroke-linecap="square"/>
-<rect data-label-mask="store-server" x="636.0" y="124" width="84" height="16" rx="2" fill="#EFE9D8"/>
-<text data-label="store-server" x="678.0" y="136" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">sql/*.sql</text>
-<rect data-label-mask="throw-evidence" x="248" y="432.0" width="100" height="16" rx="2" fill="#EFE9D8"/>
-<text data-label="throw-evidence" x="298.0" y="444.0" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">CALIBRATION</text>
-<rect data-label-mask="plan-evidence" x="648" y="432.0" width="116" height="16" rx="2" fill="#EFE9D8"/>
-<text data-label="plan-evidence" x="706.0" y="444.0" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">HELD-OUT TEST</text>
-<rect data-label-mask="evidence-server" x="706.0" y="548" width="68" height="16" rx="2" fill="#EFE9D8"/>
-<text data-label="evidence-server" x="740.0" y="560" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">RESULTS</text>
-<rect data-label-mask="blocked-derived" x="460" y="292.0" width="108" height="16" rx="2" fill="#EFE9D8"/>
-<text data-label="blocked-derived" x="514.0" y="304.0" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">DERIVED DATA</text>
-<rect data-label-mask="blocked-hosted" x="848" y="142.0" width="92" height="16" rx="2" fill="#EFE9D8"/>
-<text data-label="blocked-hosted" x="894.0" y="154.0" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">NOT HOSTED</text>
-<rect data-gate-mask="1" x="474.5" y="443" width="91" height="14" rx="2" fill="#EFE9D8"/><text data-gate="1" x="520.0" y="454" fill="#1E2A33" font-size="11" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.1em">DATA GUARD</text>
-<rect data-gate-mask="2" x="432.0" y="473" width="176" height="14" rx="2" fill="#EFE9D8"/><text data-gate="2" x="520.0" y="484" fill="#4E555B" font-size="11" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle">scripts/guard_no_data.py</text>
+<rect x="8" y="744" width="6" height="32" fill="#1E2A33" fill-opacity="0.28"/>
+<rect x="1010" y="744" width="6" height="32" fill="#1E2A33" fill-opacity="0.28"/>
+<rect x="8" y="808" width="6" height="32" fill="#1E2A33" fill-opacity="0.28"/>
+<rect x="1010" y="808" width="6" height="32" fill="#1E2A33" fill-opacity="0.28"/>
+<rect x="8" y="872" width="6" height="32" fill="#1E2A33" fill-opacity="0.28"/>
+<rect x="1010" y="872" width="6" height="32" fill="#1E2A33" fill-opacity="0.28"/>
+<text x="44" y="46" fill="#4E555B" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.18em">LANDFALL · ARCHITECTURE, AS BUILT</text>
+<text data-title="1" x="42" y="86" fill="#1E2A33" font-size="26" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif"><tspan fill="#2B5C7E">Blue</tspan> is what GRID gives. <tspan font-style="italic" fill="#B2321B">Red is our call,</tspan> from a method scored on series it never saw.</text>
+<rect x="24" y="108" width="972" height="592" rx="2" fill="rgba(30,42,51,0.025)"/>
+<line x1="24" y1="108" x2="996" y2="108" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2" stroke-dasharray="10,6"/>
+<line x1="56" y1="108" x2="56" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="88" y1="108" x2="88" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="120" y1="108" x2="120" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="152" y1="108" x2="152" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="184" y1="108" x2="184" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="216" y1="108" x2="216" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="248" y1="108" x2="248" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="280" y1="108" x2="280" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="312" y1="108" x2="312" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="344" y1="108" x2="344" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="376" y1="108" x2="376" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="408" y1="108" x2="408" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="440" y1="108" x2="440" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="472" y1="108" x2="472" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="504" y1="108" x2="504" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="536" y1="108" x2="536" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="568" y1="108" x2="568" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="600" y1="108" x2="600" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="632" y1="108" x2="632" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="664" y1="108" x2="664" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="696" y1="108" x2="696" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="728" y1="108" x2="728" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="760" y1="108" x2="760" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="792" y1="108" x2="792" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="824" y1="108" x2="824" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="856" y1="108" x2="856" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="888" y1="108" x2="888" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="920" y1="108" x2="920" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="952" y1="108" x2="952" y2="114" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="24" y1="700" x2="996" y2="700" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2" stroke-dasharray="10,6"/>
+<line x1="56" y1="700" x2="56" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="88" y1="700" x2="88" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="120" y1="700" x2="120" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="152" y1="700" x2="152" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="184" y1="700" x2="184" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="216" y1="700" x2="216" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="248" y1="700" x2="248" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="280" y1="700" x2="280" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="312" y1="700" x2="312" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="344" y1="700" x2="344" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="376" y1="700" x2="376" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="408" y1="700" x2="408" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="440" y1="700" x2="440" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="472" y1="700" x2="472" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="504" y1="700" x2="504" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="536" y1="700" x2="536" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="568" y1="700" x2="568" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="600" y1="700" x2="600" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="632" y1="700" x2="632" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="664" y1="700" x2="664" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="696" y1="700" x2="696" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="728" y1="700" x2="728" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="760" y1="700" x2="760" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="792" y1="700" x2="792" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="824" y1="700" x2="824" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="856" y1="700" x2="856" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="888" y1="700" x2="888" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="920" y1="700" x2="920" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="952" y1="700" x2="952" y2="694" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="24" y1="108" x2="24" y2="700" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2" stroke-dasharray="10,6"/>
+<line x1="24" y1="140" x2="30" y2="140" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="24" y1="172" x2="30" y2="172" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="24" y1="204" x2="30" y2="204" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="24" y1="236" x2="30" y2="236" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="24" y1="268" x2="30" y2="268" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="24" y1="300" x2="30" y2="300" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="24" y1="332" x2="30" y2="332" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="24" y1="364" x2="30" y2="364" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="24" y1="396" x2="30" y2="396" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="24" y1="428" x2="30" y2="428" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="24" y1="460" x2="30" y2="460" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="24" y1="492" x2="30" y2="492" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="24" y1="524" x2="30" y2="524" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="24" y1="556" x2="30" y2="556" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="24" y1="588" x2="30" y2="588" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="24" y1="620" x2="30" y2="620" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="24" y1="652" x2="30" y2="652" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="996" y1="108" x2="996" y2="700" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2" stroke-dasharray="10,6"/>
+<line x1="996" y1="140" x2="990" y2="140" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="996" y1="172" x2="990" y2="172" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="996" y1="204" x2="990" y2="204" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="996" y1="236" x2="990" y2="236" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="996" y1="268" x2="990" y2="268" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="996" y1="300" x2="990" y2="300" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="996" y1="332" x2="990" y2="332" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="996" y1="364" x2="990" y2="364" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="996" y1="396" x2="990" y2="396" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="996" y1="428" x2="990" y2="428" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="996" y1="460" x2="990" y2="460" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="996" y1="492" x2="990" y2="492" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="996" y1="524" x2="990" y2="524" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="996" y1="556" x2="990" y2="556" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="996" y1="588" x2="990" y2="588" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="996" y1="620" x2="990" y2="620" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<line x1="996" y1="652" x2="990" y2="652" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<rect x="24" y="744" width="972" height="96" rx="8" fill="rgba(30,42,51,0.03)" stroke="rgba(30,42,51,0.22)" stroke-width="0.8"/>
+<rect x="36" y="692" width="720" height="16" fill="#EFE9D8"/>
+<line x1="36" y1="697" x2="756" y2="697" stroke="#1E2A33" stroke-width="1.2"/>
+<line x1="36" y1="703" x2="756" y2="703" stroke="#1E2A33" stroke-width="1.2"/>
+<line x1="36" y1="692" x2="36" y2="708" stroke="#1E2A33" stroke-width="1.6"/>
+<line x1="756" y1="692" x2="756" y2="708" stroke="#1E2A33" stroke-width="1.6"/>
+<rect data-zone-mask="1" x="40" y="100" width="397" height="16" rx="2" fill="#EFE9D8"/><text data-zone-label="1" x="46" y="112.5" fill="#4E555B" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.14em">YOUR MACHINE · LICENSED DATA STAYS HERE</text>
+<rect data-zone-mask="1" x="400" y="736" width="289" height="16" rx="2" fill="#EFE9D8"/><text data-zone-label="1" x="406" y="748.5" fill="#4E555B" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.14em">PUBLIC REPO · WHAT GIT HOLDS</text>
+<path data-arrow="grid-ingest" d="M 154,256 L 154,284" fill="none" stroke="#2B5C7E" stroke-width="1.4" marker-end="url(#arrow-blue)"/>
+<path data-arrow="ingest-store" d="M 154,364 L 154,392" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path data-arrow="store-plan" d="M 244,444 L 284,444" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path data-arrow="store-server" d="M 244,408 L 256,408 Q 264,408 264,400 L 264,152 Q 264,144 272,144 L 792,144 Q 800,144 800,152 L 800,176" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path data-arrow="store-throw" d="M 154,472 L 154,500" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path data-arrow="plan-server" d="M 724,216 L 764,216" fill="none" stroke="#B2321B" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+<path data-arrow="server-coach" d="M 870,256 L 870,292" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path data-arrow="throw-evidence" d="M 200,668 L 200,756" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path data-arrow="plan-evidence" d="M 340,668 L 340,756" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path data-arrow="evidence-server" d="M 640,784 L 736,784 Q 744,784 744,776 L 744,248 Q 744,240 752,240 L 764,240" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path data-arrow="blocked-derived" d="M 64,456 L 52,456 Q 44,456 44,464 L 44,684" fill="none" stroke="#1E2A33" stroke-width="1.3" stroke-dasharray="2,3"/>
+<line x1="33" y1="684" x2="55" y2="684" stroke="#1E2A33" stroke-width="2.6" stroke-linecap="square"/>
+<path data-arrow="blocked-hosted" d="M 940,176 L 940,122" fill="none" stroke="#1E2A33" stroke-width="1.3" stroke-dasharray="2,3"/>
+<line x1="929" y1="122" x2="951" y2="122" stroke="#1E2A33" stroke-width="2.6" stroke-linecap="square"/>
+<rect data-label-mask="store-server" x="515.0" y="120" width="90" height="16" rx="2" fill="#EFE9D8"/>
+<text data-label="store-server" x="560.0" y="132" fill="#4E555B" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">sql/*.sql</text>
+<rect data-label-mask="throw-evidence" x="208" y="676.0" width="106" height="16" rx="2" fill="#EFE9D8"/>
+<text data-label="throw-evidence" x="261.0" y="688.0" fill="#4E555B" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">CALIBRATION</text>
+<rect data-label-mask="plan-evidence" x="348" y="676.0" width="124" height="16" rx="2" fill="#EFE9D8"/>
+<text data-label="plan-evidence" x="410.0" y="688.0" fill="#4E555B" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">HELD-OUT TEST</text>
+<rect data-label-mask="evidence-server" x="656.0" y="760" width="72" height="16" rx="2" fill="#EFE9D8"/>
+<text data-label="evidence-server" x="692.0" y="772" fill="#4E555B" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">RESULTS</text>
+<rect data-label-mask="blocked-derived" x="52" y="676.0" width="116" height="16" rx="2" fill="#EFE9D8"/>
+<text data-label="blocked-derived" x="110.0" y="688.0" fill="#1E2A33" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">DERIVED DATA</text>
+<rect data-label-mask="blocked-hosted" x="834" y="142.0" width="98" height="16" rx="2" fill="#EFE9D8"/>
+<text data-label="blocked-hosted" x="883.0" y="154.0" fill="#1E2A33" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">NOT HOSTED</text>
+<rect data-gate-mask="1" x="559.0" y="678" width="98" height="15" rx="2" fill="#EFE9D8"/><text data-gate="1" x="608.0" y="689.5" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.1em">DATA GUARD</text>
+<rect data-gate-mask="2" x="368.5" y="709" width="347" height="15" rx="2" fill="#EFE9D8"/><text data-gate="2" x="542.0" y="720.5" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle">scripts/guard_no_data.py · file names + sizes</text>
 <g data-node="grid">
-<rect x="44" y="176" width="148" height="88" rx="6" fill="#EFE9D8"/>
-<rect data-node-rect="grid" x="44" y="176" width="148" height="88" rx="6" fill="rgba(43,92,126,0.08)" stroke="#2B5C7E" stroke-width="1.4"/>
-<rect x="52" y="184" width="66" height="15" rx="2" fill="none" stroke="#2B5C7E" stroke-opacity="0.5" stroke-width="0.8"/>
-<text data-fit="grid" x="85.0" y="195.5" fill="#2B5C7E" font-size="10" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">LICENSED</text>
-<circle cx="160" cy="189" r="2.1" fill="#2B5C7E"/><circle cx="167" cy="194" r="2.1" fill="#2B5C7E"/><circle cx="172" cy="188" r="2.1" fill="#2B5C7E"/><circle cx="177" cy="193" r="2.1" fill="#2B5C7E"/><circle cx="165" cy="186" r="2.1" fill="#2B5C7E"/>
-<text data-fit="grid" x="118.0" y="222" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Your GRID clone</text>
-<text data-fit="grid" x="118.0" y="240" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">$STL_DATA_DIR</text>
-<text data-fit="grid" x="118.0" y="256" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">read-only</text>
+<rect x="64" y="176" width="180" height="80" rx="6" fill="#EFE9D8"/>
+<rect data-node-rect="grid" x="64" y="176" width="180" height="80" rx="6" fill="rgba(43,92,126,0.08)" stroke="#2B5C7E" stroke-width="1.4"/>
+<rect x="72" y="183" width="72" height="16" rx="2" fill="none" stroke="#2B5C7E" stroke-opacity="0.5" stroke-width="0.8"/>
+<text data-fit="grid" x="108.0" y="195" fill="#2B5C7E" font-size="11" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">LICENSED</text>
+<circle cx="212" cy="189" r="2.1" fill="#2B5C7E"/><circle cx="219" cy="194" r="2.1" fill="#2B5C7E"/><circle cx="224" cy="188" r="2.1" fill="#2B5C7E"/><circle cx="229" cy="193" r="2.1" fill="#2B5C7E"/><circle cx="217" cy="186" r="2.1" fill="#2B5C7E"/>
+<text data-fit="grid" x="154.0" y="216" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Your GRID clone</text>
+<text data-fit="grid" x="154.0" y="232" fill="#1E2A33" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">$STL_DATA_DIR</text>
+<text data-fit="grid" x="154.0" y="248" fill="#1E2A33" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">read-only</text>
 </g>
 <g data-node="ingest">
-<rect x="228" y="176" width="132" height="88" rx="6" fill="#EFE9D8"/>
-<rect data-node-rect="ingest" x="228" y="176" width="132" height="88" rx="6" fill="#F6F1E3" stroke="#1E2A33" stroke-width="1.0"/>
-<rect x="236" y="184" width="52" height="15" rx="2" fill="none" stroke="#1E2A33" stroke-opacity="0.5" stroke-width="0.8"/>
-<text data-fit="ingest" x="262.0" y="195.5" fill="#1E2A33" font-size="10" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">PYTHON</text>
+<rect x="64" y="284" width="180" height="80" rx="6" fill="#EFE9D8"/>
+<rect data-node-rect="ingest" x="64" y="284" width="180" height="80" rx="6" fill="#F6F1E3" stroke="#1E2A33" stroke-width="1.0"/>
+<rect x="72" y="291" width="56" height="16" rx="2" fill="none" stroke="#1E2A33" stroke-opacity="0.5" stroke-width="0.8"/>
+<text data-fit="ingest" x="100.0" y="303" fill="#1E2A33" font-size="11" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">PYTHON</text>
 
-<text data-fit="ingest" x="294.0" y="222" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Ingest</text>
-<text data-fit="ingest" x="294.0" y="240" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">ingest/stream.py</text>
-<text data-fit="ingest" x="294.0" y="256" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">ingest/store.py</text>
+<text data-fit="ingest" x="154.0" y="324" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Ingest</text>
+<text data-fit="ingest" x="154.0" y="340" fill="#1E2A33" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">ingest/stream.py</text>
+<text data-fit="ingest" x="154.0" y="356" fill="#1E2A33" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">ingest/store.py</text>
 </g>
 <g data-node="store">
-<rect x="396" y="176" width="140" height="88" rx="6" fill="#EFE9D8"/>
-<rect data-node-rect="store" x="396" y="176" width="140" height="88" rx="6" fill="rgba(30,42,51,0.05)" stroke="#5A6066" stroke-width="1.0"/>
-<rect x="404" y="184" width="52" height="15" rx="2" fill="none" stroke="#5A6066" stroke-opacity="0.5" stroke-width="0.8"/>
-<text data-fit="store" x="430.0" y="195.5" fill="#5A6066" font-size="10" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">DUCKDB</text>
+<rect x="64" y="392" width="180" height="80" rx="6" fill="#EFE9D8"/>
+<rect data-node-rect="store" x="64" y="392" width="180" height="80" rx="6" fill="rgba(30,42,51,0.05)" stroke="#5A6066" stroke-width="1.0"/>
+<rect x="72" y="399" width="56" height="16" rx="2" fill="none" stroke="#5A6066" stroke-opacity="0.5" stroke-width="0.8"/>
+<text data-fit="store" x="100.0" y="411" fill="#5A6066" font-size="11" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">DUCKDB</text>
 
-<text data-fit="store" x="466.0" y="222" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Derived store</text>
-<text data-fit="store" x="466.0" y="240" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">landfall.duckdb</text>
-<text data-fit="store" x="466.0" y="256" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">outside the repo</text>
-</g>
-<g data-node="plan">
-<rect x="576" y="176" width="212" height="240" rx="6" fill="#EFE9D8"/>
-<rect data-node-rect="plan" x="576" y="176" width="212" height="240" rx="6" fill="rgba(178,50,27,0.07)" stroke="#B2321B" stroke-width="1.8"/>
-<rect x="584" y="184" width="52" height="15" rx="2" fill="none" stroke="#B2321B" stroke-opacity="0.5" stroke-width="0.8"/>
-<text data-fit="plan" x="610.0" y="195.5" fill="#B2321B" font-size="10" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">PYTHON</text>
-
-<text data-fit="plan" x="682.0" y="222" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Clearing plan</text>
-<text data-fit="plan" x="682.0" y="240" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">scripts/setups.py</text>
-<text data-fit="plan" x="682.0" y="256" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">model/setups.py</text>
-<rect x="592" y="264" width="180" height="68" rx="3" fill="#F6F1E3" stroke="rgba(30,42,51,0.18)" stroke-width="0.8"/>
-<g stroke="#BDB49B" stroke-opacity="0.45" stroke-width="0.5"><line x1="604" y1="265" x2="604" y2="331"/><line x1="616" y1="265" x2="616" y2="331"/><line x1="628" y1="265" x2="628" y2="331"/><line x1="640" y1="265" x2="640" y2="331"/><line x1="652" y1="265" x2="652" y2="331"/><line x1="664" y1="265" x2="664" y2="331"/><line x1="676" y1="265" x2="676" y2="331"/><line x1="688" y1="265" x2="688" y2="331"/><line x1="700" y1="265" x2="700" y2="331"/><line x1="712" y1="265" x2="712" y2="331"/><line x1="724" y1="265" x2="724" y2="331"/><line x1="736" y1="265" x2="736" y2="331"/><line x1="748" y1="265" x2="748" y2="331"/><line x1="760" y1="265" x2="760" y2="331"/><line x1="593" y1="276" x2="771" y2="276"/><line x1="593" y1="288" x2="771" y2="288"/><line x1="593" y1="300" x2="771" y2="300"/><line x1="593" y1="312" x2="771" y2="312"/><line x1="593" y1="324" x2="771" y2="324"/></g>
-<circle cx="709.2" cy="313.8" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
-<circle cx="668.8" cy="309.2" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
-<circle cx="711.4" cy="320.5" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
-<circle cx="609.8" cy="317.9" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
-<circle cx="757.8" cy="289.4" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
-<circle cx="620.4" cy="286.4" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
-<circle cx="744.9" cy="288.8" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
-<circle cx="613.5" cy="272.8" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
-<circle cx="709.5" cy="273.9" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
-<circle cx="752.9" cy="323.6" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
-<circle cx="630.8" cy="284.2" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
-<circle cx="662.6" cy="288.3" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
-<circle cx="713.3" cy="279.8" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
-<circle cx="644.5" cy="284.8" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
-<circle cx="650.4" cy="275.9" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
-<circle cx="629.9" cy="301.4" r="1.8" fill="#2B5C7E"/>
-<circle cx="629.5" cy="297.0" r="1.8" fill="#2B5C7E"/>
-<circle cx="632.0" cy="302.7" r="1.8" fill="#2B5C7E"/>
-<circle cx="630.4" cy="296.8" r="1.8" fill="#2B5C7E"/>
-<circle cx="626.6" cy="296.2" r="1.8" fill="#2B5C7E"/>
-<circle cx="630" cy="300" r="10" fill="none" stroke="#B2321B" stroke-width="1.6"/>
-<circle cx="620" cy="289" r="5.5" fill="#B2321B"/><text x="620" y="291.6" fill="#F6F1E3" font-size="7.5" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif" font-style="italic" text-anchor="middle">1</text>
-<circle cx="687.0" cy="288.5" r="1.8" fill="#2B5C7E"/>
-<circle cx="683.7" cy="285.4" r="1.8" fill="#2B5C7E"/>
-<circle cx="681.2" cy="289.9" r="1.8" fill="#2B5C7E"/>
-<circle cx="682.6" cy="288.8" r="1.8" fill="#2B5C7E"/>
-<circle cx="681.5" cy="283.3" r="1.8" fill="#2B5C7E"/>
-<circle cx="684" cy="288" r="10" fill="none" stroke="#B2321B" stroke-width="1.6"/>
-<circle cx="674" cy="277" r="5.5" fill="#B2321B"/><text x="674" y="279.6" fill="#F6F1E3" font-size="7.5" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif" font-style="italic" text-anchor="middle">2</text>
-<circle cx="739.6" cy="305.4" r="1.8" fill="#2B5C7E"/>
-<circle cx="737.3" cy="305.6" r="1.8" fill="#2B5C7E"/>
-<circle cx="737.7" cy="305.9" r="1.8" fill="#2B5C7E"/>
-<circle cx="740.5" cy="303.1" r="1.8" fill="#2B5C7E"/>
-<circle cx="741.1" cy="303.0" r="1.8" fill="#2B5C7E"/>
-<circle cx="738" cy="306" r="10" fill="none" stroke="#B2321B" stroke-width="1.6"/>
-<circle cx="728" cy="295" r="5.5" fill="#B2321B"/><text x="728" y="297.6" fill="#F6F1E3" font-size="7.5" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif" font-style="italic" text-anchor="middle">3</text>
-<text data-fit="plan" x="772" y="345" fill="#5F6366" font-size="10" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="end">schematic · not GRID data</text>
-<text data-fit="plan" x="592" y="372" fill="#1E2A33" font-size="21" font-style="italic" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif">24.4%</text>
-<text data-fit="plan" x="658" y="371" fill="#4E555B" font-size="12" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">learned on</text>
-<text data-fit="plan" x="592" y="398" fill="#B2321B" font-size="21" font-style="italic" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif">18.1%</text>
-<text data-fit="plan" x="658" y="397" fill="#4E555B" font-size="12" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">held out</text>
-<text data-fit="plan" x="772" y="371" fill="#5F6366" font-size="10" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="end">post-plant</text>
-<text data-fit="plan" x="772" y="397" fill="#5F6366" font-size="10" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="end">shock bolt</text>
-</g>
-<g data-node="server">
-<rect x="828" y="176" width="148" height="88" rx="6" fill="#EFE9D8"/>
-<rect data-node-rect="server" x="828" y="176" width="148" height="88" rx="6" fill="#F6F1E3" stroke="#1E2A33" stroke-width="1.0"/>
-<rect x="836" y="184" width="59" height="15" rx="2" fill="none" stroke="#1E2A33" stroke-opacity="0.5" stroke-width="0.8"/>
-<text data-fit="server" x="865.5" y="195.5" fill="#1E2A33" font-size="10" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">FASTAPI</text>
-
-<text data-fit="server" x="902.0" y="222" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Local server</text>
-<text data-fit="server" x="902.0" y="240" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">api/engine.py</text>
-<text data-fit="server" x="902.0" y="256" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">127.0.0.1:3107</text>
+<text data-fit="store" x="154.0" y="432" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Derived store</text>
+<text data-fit="store" x="154.0" y="448" fill="#1E2A33" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">landfall.duckdb</text>
+<text data-fit="store" x="154.0" y="464" fill="#1E2A33" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">outside the repo</text>
 </g>
 <g data-node="throw">
-<rect x="280" y="328" width="156" height="88" rx="6" fill="#EFE9D8"/>
-<rect data-node-rect="throw" x="280" y="328" width="156" height="88" rx="6" fill="rgba(30,42,51,0.02)" stroke="rgba(30,42,51,0.55)" stroke-width="1.0" stroke-dasharray="4,3"/>
-<rect x="288" y="336" width="52" height="15" rx="2" fill="none" stroke="#4E555B" stroke-opacity="0.5" stroke-width="0.8"/>
-<text data-fit="throw" x="314.0" y="347.5" fill="#4E555B" font-size="10" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">PYTHON</text>
+<rect x="64" y="500" width="180" height="168" rx="6" fill="#EFE9D8"/>
+<rect data-node-rect="throw" x="64" y="500" width="180" height="168" rx="6" fill="rgba(30,42,51,0.02)" stroke="rgba(30,42,51,0.55)" stroke-width="1.0" stroke-dasharray="4,3"/>
+<rect x="72" y="507" width="56" height="16" rx="2" fill="none" stroke="#4E555B" stroke-opacity="0.5" stroke-width="0.8"/>
+<text data-fit="throw" x="100.0" y="519" fill="#4E555B" font-size="11" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">PYTHON</text>
 
-<text data-fit="throw" x="358.0" y="374" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Throw model</text>
-<text data-fit="throw" x="358.0" y="392" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">model/throw.py</text>
-<text data-fit="throw" x="358.0" y="408" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">model/calibrate.py</text>
-<g transform="rotate(-5 390 348)"><rect x="358" y="338" width="66" height="19" rx="2" fill="#EFE9D8" stroke="#8A5D0C" stroke-width="1.4"/><text data-stamp="1" x="391" y="352" fill="#8A5D0C" font-size="11" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.1em">GATE FAIL</text></g>
+<text data-fit="throw" x="154.0" y="544" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Throw model</text>
+<text data-fit="throw" x="154.0" y="560" fill="#1E2A33" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">model/throw.py</text>
+<text data-fit="throw" x="154.0" y="576" fill="#1E2A33" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">model/calibrate.py</text>
+<text data-fit="throw" x="154.0" y="599" fill="#1E2A33" font-size="13.5" font-style="italic" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif" text-anchor="middle">Held-out shock bolt: 7.22 m</text>
+<text data-fit="throw" x="154.0" y="614" fill="#1E2A33" font-size="13.5" font-style="italic" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif" text-anchor="middle">median miss to the damage</text>
+<text data-fit="throw" x="154.0" y="629" fill="#1E2A33" font-size="13.5" font-style="italic" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif" text-anchor="middle">proxy, vs 7.07 m for a</text>
+<text data-fit="throw" x="154.0" y="644" fill="#1E2A33" font-size="13.5" font-style="italic" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif" text-anchor="middle">constant-range guess. Gate</text>
+<text data-fit="throw" x="154.0" y="659" fill="#1E2A33" font-size="13.5" font-style="italic" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif" text-anchor="middle">failed: no landing is drawn.</text>
+<g transform="rotate(-5 198 516)"><rect x="166" y="506" width="66" height="19" rx="2" fill="#EFE9D8" stroke="#8A5D0C" stroke-width="1.4"/><text data-stamp="1" x="199" y="520" fill="#8A5D0C" font-size="11" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.1em">GATE FAIL</text></g>
+</g>
+<g data-node="plan">
+<rect x="284" y="176" width="440" height="492" rx="6" fill="#EFE9D8"/>
+<rect data-node-rect="plan" x="284" y="176" width="440" height="492" rx="6" fill="rgba(178,50,27,0.07)" stroke="#B2321B" stroke-width="1.8"/>
+<rect x="292" y="183" width="56" height="16" rx="2" fill="none" stroke="#B2321B" stroke-opacity="0.5" stroke-width="0.8"/>
+<text data-fit="plan" x="320.0" y="195" fill="#B2321B" font-size="11" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">PYTHON</text>
+
+<text data-fit="plan" x="504.0" y="216" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Clearing plan</text>
+<text data-fit="plan" x="504.0" y="232" fill="#1E2A33" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">scripts/setups.py · model/setups.py</text>
+<rect data-node-rect="panel" x="300" y="248" width="408" height="412" rx="4" fill="#F6F1E3" stroke="rgba(30,42,51,0.16)" stroke-width="0.8"/>
+<text data-fit="panel" x="316" y="278" fill="#1E2A33" font-size="26" font-style="italic" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif">Clear these 3 spots</text>
+<text data-fit="panel" x="692" y="276" fill="#5F6366" font-size="12" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="end">schematic · not GRID data</text>
+<clipPath id="architecture-chartclip"><rect x="316" y="288" width="376" height="200" rx="3"/></clipPath>
+<g clip-path="url(#architecture-chartclip)"><g transform="translate(304.00 260.00) scale(0.4000)"><g stroke="#BDB49B" stroke-width="1" opacity="0.55"><line x1="50" y1="0" x2="50" y2="600" stroke-opacity="0.4"/><line x1="100" y1="0" x2="100" y2="600" stroke-opacity="0.4"/><line x1="150" y1="0" x2="150" y2="600" stroke-opacity="0.4"/><line x1="200" y1="0" x2="200" y2="600" stroke-opacity="0.9"/><line x1="250" y1="0" x2="250" y2="600" stroke-opacity="0.4"/><line x1="300" y1="0" x2="300" y2="600" stroke-opacity="0.4"/><line x1="350" y1="0" x2="350" y2="600" stroke-opacity="0.4"/><line x1="400" y1="0" x2="400" y2="600" stroke-opacity="0.9"/><line x1="450" y1="0" x2="450" y2="600" stroke-opacity="0.4"/><line x1="500" y1="0" x2="500" y2="600" stroke-opacity="0.4"/><line x1="550" y1="0" x2="550" y2="600" stroke-opacity="0.4"/><line x1="600" y1="0" x2="600" y2="600" stroke-opacity="0.9"/><line x1="650" y1="0" x2="650" y2="600" stroke-opacity="0.4"/><line x1="700" y1="0" x2="700" y2="600" stroke-opacity="0.4"/><line x1="750" y1="0" x2="750" y2="600" stroke-opacity="0.4"/><line x1="800" y1="0" x2="800" y2="600" stroke-opacity="0.9"/><line x1="850" y1="0" x2="850" y2="600" stroke-opacity="0.4"/><line x1="900" y1="0" x2="900" y2="600" stroke-opacity="0.4"/><line x1="950" y1="0" x2="950" y2="600" stroke-opacity="0.4"/><line x1="0" y1="50" x2="1000" y2="50" stroke-opacity="0.4"/><line x1="0" y1="100" x2="1000" y2="100" stroke-opacity="0.4"/><line x1="0" y1="150" x2="1000" y2="150" stroke-opacity="0.4"/><line x1="0" y1="200" x2="1000" y2="200" stroke-opacity="0.9"/><line x1="0" y1="250" x2="1000" y2="250" stroke-opacity="0.4"/><line x1="0" y1="300" x2="1000" y2="300" stroke-opacity="0.4"/><line x1="0" y1="350" x2="1000" y2="350" stroke-opacity="0.4"/><line x1="0" y1="400" x2="1000" y2="400" stroke-opacity="0.9"/><line x1="0" y1="450" x2="1000" y2="450" stroke-opacity="0.4"/><line x1="0" y1="500" x2="1000" y2="500" stroke-opacity="0.4"/><line x1="0" y1="550" x2="1000" y2="550" stroke-opacity="0.4"/></g><g fill="#D9DCC8" stroke="#1E2A33" stroke-opacity="0.14" stroke-width="1.2"><rect x="70" y="330" width="230" height="190" rx="5"/><rect x="640" y="300" width="260" height="180" rx="5"/><rect x="380" y="210" width="220" height="170" rx="5"/><rect x="150" y="86" width="700" height="66" rx="5"/><rect x="150" y="86" width="62" height="260" rx="5"/><rect x="784" y="86" width="62" height="230" rx="5"/><rect x="290" y="300" width="100" height="52" rx="5"/><rect x="590" y="318" width="62" height="52" rx="5"/><rect x="260" y="498" width="440" height="62" rx="5"/><rect x="452" y="370" width="68" height="140" rx="5"/><rect x="40" y="410" width="50" height="70" rx="5"/><rect x="880" y="360" width="70" height="60" rx="5"/></g><g fill="#D9DCC8"><rect x="71.5" y="331.5" width="227" height="187" rx="4"/><rect x="641.5" y="301.5" width="257" height="177" rx="4"/><rect x="381.5" y="211.5" width="217" height="167" rx="4"/><rect x="151.5" y="87.5" width="697" height="63" rx="4"/><rect x="151.5" y="87.5" width="59" height="257" rx="4"/><rect x="785.5" y="87.5" width="59" height="227" rx="4"/><rect x="291.5" y="301.5" width="97" height="49" rx="4"/><rect x="591.5" y="319.5" width="59" height="49" rx="4"/><rect x="261.5" y="499.5" width="437" height="59" rx="4"/><rect x="453.5" y="371.5" width="65" height="137" rx="4"/><rect x="41.5" y="411.5" width="47" height="67" rx="4"/><rect x="881.5" y="361.5" width="67" height="57" rx="4"/></g><defs><pattern id="architecture-cells" width="10" height="10" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="8" height="8" fill="#1E2A33" fill-opacity="0.045"/></pattern></defs><g fill="url(#architecture-cells)"><rect x="71.5" y="331.5" width="227" height="187" rx="4"/><rect x="641.5" y="301.5" width="257" height="177" rx="4"/><rect x="381.5" y="211.5" width="217" height="167" rx="4"/><rect x="151.5" y="87.5" width="697" height="63" rx="4"/><rect x="151.5" y="87.5" width="59" height="257" rx="4"/><rect x="785.5" y="87.5" width="59" height="227" rx="4"/><rect x="291.5" y="301.5" width="97" height="49" rx="4"/><rect x="591.5" y="319.5" width="59" height="49" rx="4"/><rect x="261.5" y="499.5" width="437" height="59" rx="4"/><rect x="453.5" y="371.5" width="65" height="137" rx="4"/><rect x="41.5" y="411.5" width="47" height="67" rx="4"/><rect x="881.5" y="361.5" width="67" height="57" rx="4"/></g><g><circle cx="242.7" cy="351.5" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="252" cy="366.2" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="257.4" cy="383.4" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="228.8" cy="360.4" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="226.4" cy="349" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="242.3" cy="361.7" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="250.4" cy="343.1" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="238.2" cy="368.4" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="262.6" cy="351.1" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="232.4" cy="353.7" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="239.3" cy="340.5" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="250.6" cy="379.5" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="286.8" cy="386.4" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="198.9" cy="330.6" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="706.3" cy="335.7" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="696.9" cy="340.2" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="686.7" cy="328.3" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="696.4" cy="329.9" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="685.1" cy="351.7" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="709.7" cy="326.9" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="697.1" cy="320.6" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="676.9" cy="317.5" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="635.5" cy="334.1" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="737.3" cy="314.3" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="490.2" cy="254.8" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="479.8" cy="234.8" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="452.5" cy="247.2" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="480.7" cy="251.4" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="499.4" cy="247.5" r="7" fill="#2B5C7E" fill-opacity="0.9"/><circle cx="529.1" cy="234.2" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="433.2" cy="223.1" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="657" cy="455.9" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="198.4" cy="458.6" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="836.3" cy="418.3" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="162.5" cy="380.6" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="165.4" cy="207.5" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="568.8" cy="253.6" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="828.9" cy="371.1" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="688.7" cy="102.5" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="747.1" cy="451.4" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="163.7" cy="177.4" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="842.6" cy="458.1" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="226.4" cy="493.2" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="772.4" cy="376.3" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="649.9" cy="386.7" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="825.5" cy="349" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="175.3" cy="223.7" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="388.2" cy="278.3" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="837" cy="143.7" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="490.7" cy="495.1" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="810.9" cy="363.6" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="680.7" cy="528" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="479.9" cy="460.8" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="729.7" cy="440.6" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="549.3" cy="286.2" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="769.8" cy="430.5" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="196" cy="290.3" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="873.4" cy="471.3" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="832.5" cy="252" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="484.5" cy="544.8" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="423.3" cy="238.1" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="540.6" cy="271.4" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="86" cy="445" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="255.3" cy="119.6" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="151.4" cy="482.1" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="806.2" cy="345.7" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="165.2" cy="155.3" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="899.4" cy="370.3" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="463" cy="432.1" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="795.4" cy="433.8" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="650.6" cy="121.6" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="338.1" cy="545.3" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="403.1" cy="271.2" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="252.6" cy="510.9" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="864.5" cy="338.1" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="515.2" cy="102" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="78.2" cy="357.4" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="290.7" cy="458" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="567.5" cy="326.5" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="90.5" cy="506.2" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="493.3" cy="524.4" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="135.9" cy="375.1" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="170.4" cy="435" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="710.8" cy="396.5" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="873.3" cy="309.1" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="565" cy="226" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="632" cy="359.4" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="558" cy="369.5" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="650.7" cy="424.8" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="832.9" cy="238.8" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="361" cy="102.4" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="512.6" cy="508.9" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="496.7" cy="346.4" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="560.2" cy="525.2" r="7" fill="#8FA3B0" fill-opacity="0.62"/><circle cx="457.4" cy="525.2" r="7" fill="#8FA3B0" fill-opacity="0.62"/></g><circle cx="238" cy="360" r="38" fill="#B2321B" fill-opacity="0.07" stroke="#B2321B" stroke-width="4.6"/><path d="M231 360H245M238 353V367" stroke="#B2321B" stroke-width="2"/><circle cx="690" cy="334" r="38" fill="#B2321B" fill-opacity="0.07" stroke="#B2321B" stroke-width="4.6"/><path d="M683 334H697M690 327V341" stroke="#B2321B" stroke-width="2"/><circle cx="474" cy="252" r="38" fill="#B2321B" fill-opacity="0.07" stroke="#B2321B" stroke-width="4.6"/><path d="M467 252H481M474 245V259" stroke="#B2321B" stroke-width="2"/></g></g>
+<rect x="316" y="288" width="376" height="200" rx="3" fill="none" stroke="rgba(30,42,51,0.14)" stroke-width="0.8"/>
+<line x1="384.2" y1="380.8" x2="392.2" y2="390.8" stroke="#B2321B" stroke-width="1.3"/><circle cx="384.2" cy="373.8" r="8" fill="#B2321B"/><text x="384.2" y="377.8" fill="#F6F1E3" font-size="12" font-weight="600" font-style="italic" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif" text-anchor="middle">1</text>
+<line x1="565.0" y1="370.4" x2="573.0" y2="380.4" stroke="#B2321B" stroke-width="1.3"/><circle cx="565.0" cy="363.4" r="8" fill="#B2321B"/><text x="565.0" y="367.4" fill="#F6F1E3" font-size="12" font-weight="600" font-style="italic" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif" text-anchor="middle">2</text>
+<line x1="478.6" y1="337.6" x2="486.6" y2="347.6" stroke="#B2321B" stroke-width="1.3"/><circle cx="478.6" cy="330.6" r="8" fill="#B2321B"/><text x="478.6" y="334.6" fill="#F6F1E3" font-size="12" font-weight="600" font-style="italic" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif" text-anchor="middle">3</text>
+<circle cx="321" cy="506" r="3.4" fill="#2B5C7E"/>
+<text data-fit="panel" x="331" y="510" fill="#1E2A33" font-size="13" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">where the caster stood</text>
+<circle cx="514" cy="506" r="6.5" fill="rgba(178,50,27,0.07)" stroke="#B2321B" stroke-width="1.6"/>
+<text data-fit="panel" x="527" y="510" fill="#1E2A33" font-size="13" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">spot to clear, 2.5 m</text>
+<circle cx="321" cy="525" r="3.4" fill="#8FA3B0" fill-opacity="0.75"/>
+<text data-fit="panel" x="331" y="529" fill="#1E2A33" font-size="13" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">faded: casts outside the 3 spots</text>
+<line x1="316" y1="544" x2="692" y2="544" stroke="rgba(30,42,51,0.16)" stroke-width="0.8"/>
+<text data-fit="panel" x="316" y="564" fill="#4E555B" font-size="11.5" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.12em">REAL RESULT, ALL MAPS · NOT THIS DRAWING</text>
+<text data-fit="panel" x="316" y="598" fill="#1E2A33" font-size="30" font-style="italic" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif">24.4%</text>
+<text data-fit="panel" x="408" y="596" fill="#4E555B" font-size="13" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">learned on</text>
+<text x="486" y="596" fill="#4E555B" font-size="15" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">→</text>
+<text data-fit="panel" x="512" y="598" fill="#B2321B" font-size="30" font-style="italic" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif">18.1%</text>
+<text data-fit="panel" x="602" y="596" fill="#4E555B" font-size="13" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">held out</text>
+<text data-fit="panel" x="316" y="620" fill="#4E555B" font-size="12" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">Share of post-plant team-rounds whose Sova shock bolt</text>
+<text data-fit="panel" x="316" y="636" fill="#4E555B" font-size="12" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">came from the plan’s ≤ 3 spots, one plan per map and side.</text>
+<text data-fit="panel" x="316" y="652" fill="#4E555B" font-size="12" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">5 folds by series: 3,297 held-out team-rounds, 569 series.</text>
+</g>
+<g data-node="server">
+<rect x="764" y="176" width="212" height="80" rx="6" fill="#EFE9D8"/>
+<rect data-node-rect="server" x="764" y="176" width="212" height="80" rx="6" fill="#F6F1E3" stroke="#1E2A33" stroke-width="1.0"/>
+<rect x="772" y="183" width="64" height="16" rx="2" fill="none" stroke="#1E2A33" stroke-opacity="0.5" stroke-width="0.8"/>
+<text data-fit="server" x="804.0" y="195" fill="#1E2A33" font-size="11" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">FASTAPI</text>
+
+<text data-fit="server" x="870.0" y="216" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Local server</text>
+<text data-fit="server" x="870.0" y="232" fill="#1E2A33" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">api/engine.py</text>
+<text data-fit="server" x="870.0" y="248" fill="#1E2A33" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">127.0.0.1:3107</text>
 </g>
 <g data-node="coach">
-<rect x="828" y="328" width="148" height="104" rx="6" fill="#EFE9D8"/>
-<rect data-node-rect="coach" x="828" y="328" width="148" height="104" rx="6" fill="#F6F1E3" stroke="#1E2A33" stroke-width="1.0"/>
-<rect x="836" y="336" width="45" height="15" rx="2" fill="none" stroke="#1E2A33" stroke-opacity="0.5" stroke-width="0.8"/>
-<text data-fit="coach" x="858.5" y="347.5" fill="#1E2A33" font-size="10" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">REACT</text>
+<rect x="764" y="292" width="212" height="96" rx="6" fill="#EFE9D8"/>
+<rect data-node-rect="coach" x="764" y="292" width="212" height="96" rx="6" fill="#F6F1E3" stroke="#1E2A33" stroke-width="1.0"/>
+<rect x="772" y="299" width="48" height="16" rx="2" fill="none" stroke="#1E2A33" stroke-opacity="0.5" stroke-width="0.8"/>
+<text data-fit="coach" x="796.0" y="311" fill="#1E2A33" font-size="11" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">REACT</text>
 
-<text data-fit="coach" x="902.0" y="374" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Coach app</text>
-<text data-fit="coach" x="902.0" y="392" fill="#4E555B" font-size="12" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Scout an opponent</text>
-<text data-fit="coach" x="902.0" y="408" fill="#4E555B" font-size="12" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Self-scout Cloud9 GC</text>
-<text data-fit="coach" x="902.0" y="424" fill="#4E555B" font-size="12" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Calibration</text>
+<text data-fit="coach" x="870.0" y="332" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Coach app</text>
+<text data-fit="coach" x="870.0" y="348" fill="#4E555B" font-size="13" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Scout an opponent</text>
+<text data-fit="coach" x="870.0" y="364" fill="#4E555B" font-size="13" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Self-scout Cloud9 GC</text>
+<text data-fit="coach" x="870.0" y="380" fill="#4E555B" font-size="13" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Calibration</text>
 </g>
 <g data-node="evidence">
-<rect x="200" y="536" width="472" height="72" rx="6" fill="#EFE9D8"/>
-<rect data-node-rect="evidence" x="200" y="536" width="472" height="72" rx="6" fill="rgba(30,42,51,0.05)" stroke="#5A6066" stroke-width="1.0"/>
-<rect x="208" y="544" width="38" height="15" rx="2" fill="none" stroke="#5A6066" stroke-opacity="0.5" stroke-width="0.8"/>
-<text data-fit="evidence" x="227.0" y="555.5" fill="#5A6066" font-size="10" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">JSON</text>
+<rect x="120" y="756" width="520" height="68" rx="6" fill="#EFE9D8"/>
+<rect data-node-rect="evidence" x="120" y="756" width="520" height="68" rx="6" fill="rgba(30,42,51,0.05)" stroke="#5A6066" stroke-width="1.0"/>
+<rect x="128" y="763" width="41" height="16" rx="2" fill="none" stroke="#5A6066" stroke-opacity="0.5" stroke-width="0.8"/>
+<text data-fit="evidence" x="148.5" y="775" fill="#5A6066" font-size="11" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">JSON</text>
 
-<text data-fit="evidence" x="436.0" y="576" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Aggregate evidence</text>
-<text data-fit="evidence" x="436.0" y="594" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">evidence/*.json · counts, rates, distances · no rows</text>
+<text data-fit="evidence" x="380.0" y="796" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Aggregate evidence</text>
+<text data-fit="evidence" x="380.0" y="812" fill="#1E2A33" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">evidence/*.json · counts, rates, distances · no rows</text>
 </g>
-<text data-callout="1" x="44" y="338" fill="#1E2A33" font-size="14" font-style="italic" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif">
-<tspan x="44" dy="0">Shock bolt: 7.22 m median miss</tspan>
-<tspan x="44" dy="18">to the damage proxy on held-out</tspan>
-<tspan x="44" dy="18">series, against 7.07 m for a</tspan>
-<tspan x="44" dy="18">constant-range guess. Gate failed,</tspan>
-<tspan x="44" dy="18">so no landing is drawn.</tspan>
-</text>
-<path data-leader="1" d="M 262,372 L 280,372" fill="none" stroke="rgba(30,42,51,0.45)" stroke-width="1" stroke-dasharray="4,3"/><circle cx="280" cy="372" r="2.2" fill="#1E2A33"/>
-<rect data-node-rect="note" x="820" y="544" width="156" height="64" rx="2" fill="#F6F1E3" stroke="rgba(30,42,51,0.4)" stroke-width="0.8"/><rect x="823" y="547" width="150" height="58" rx="1" fill="none" stroke="rgba(30,42,51,0.18)" stroke-width="0.6"/><text data-fit="note" x="832" y="564" fill="#4E555B" font-size="10" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.14em">JUDGE PATH</text><text data-fit="note" x="832" y="582" fill="#1E2A33" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500">make demo</text><text data-fit="note" x="832" y="598" fill="#4E555B" font-size="11" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">143.2 s after install</text>
-<line x1="32" y1="666" x2="992" y2="666" stroke="#1E2A33" stroke-opacity="0.18" stroke-width="0.8"/>
-<text x="44" y="688" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.14em">KEY</text>
-<circle cx="94" cy="682" r="2.1" fill="#2B5C7E"/><circle cx="101" cy="687" r="2.1" fill="#2B5C7E"/><circle cx="106" cy="681" r="2.1" fill="#2B5C7E"/><circle cx="111" cy="686" r="2.1" fill="#2B5C7E"/><circle cx="99" cy="679" r="2.1" fill="#2B5C7E"/>
-<text data-legend="1" x="124" y="688" fill="#1E2A33" font-size="11" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">given by GRID</text>
-<circle cx="230" cy="684" r="7" fill="none" stroke="#B2321B" stroke-width="1.6"/>
-<text data-legend="1" x="252" y="688" fill="#1E2A33" font-size="11" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">landfall’s call</text>
-<line x1="360" y1="684" x2="384" y2="684" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
-<text data-legend="1" x="392" y="688" fill="#1E2A33" font-size="11" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">data flow</text>
-<line x1="465" y1="684" x2="483" y2="684" stroke="#1E2A33" stroke-width="1.3" stroke-dasharray="2,3"/><line x1="485" y1="676" x2="485" y2="692" stroke="#1E2A33" stroke-width="2.6"/>
-<text data-legend="1" x="497" y="688" fill="#1E2A33" font-size="11" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">blocked route</text>
-<line x1="593" y1="684" x2="619" y2="684" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2" stroke-dasharray="10,6"/><line x1="601" y1="684" x2="601" y2="690" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<text data-legend="1" x="625" y="688" fill="#1E2A33" font-size="11" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">licence boundary</text>
-<rect x="739" y="677" width="24" height="14" rx="3" fill="none" stroke="rgba(30,42,51,0.55)" stroke-dasharray="4,3"/>
-<text data-legend="1" x="771" y="688" fill="#1E2A33" font-size="11" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">measured, never on the map</text>
+<path d="M 870,388 L 870,420" stroke="rgba(30,42,51,0.45)" stroke-width="1"/><circle cx="870" cy="388" r="2.2" fill="#1E2A33"/><rect data-node-rect="note" x="764" y="420" width="212" height="88" rx="2" fill="#F6F1E3" stroke="rgba(30,42,51,0.4)" stroke-width="0.8"/><rect x="767" y="423" width="206" height="82" rx="1" fill="none" stroke="rgba(30,42,51,0.18)" stroke-width="0.6"/><text data-fit="note" x="778" y="442" fill="#4E555B" font-size="11.5" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.14em">JUDGE PATH</text><text data-fit="note" x="778" y="463" fill="#1E2A33" font-size="15" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500">make demo</text><text data-fit="note" x="778" y="482" fill="#4E555B" font-size="13" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">serves this app 143.2 s</text><text data-fit="note" x="778" y="498" fill="#4E555B" font-size="13" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">after install</text>
+<line x1="32" y1="854" x2="992" y2="854" stroke="#1E2A33" stroke-opacity="0.18" stroke-width="0.8"/>
+<text x="44" y="876" fill="#4E555B" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.14em">KEY</text>
+<circle cx="94" cy="870" r="2.1" fill="#2B5C7E"/><circle cx="101" cy="875" r="2.1" fill="#2B5C7E"/><circle cx="106" cy="869" r="2.1" fill="#2B5C7E"/><circle cx="111" cy="874" r="2.1" fill="#2B5C7E"/><circle cx="99" cy="867" r="2.1" fill="#2B5C7E"/>
+<text data-legend="1" x="124" y="876" fill="#1E2A33" font-size="12.5" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">given by GRID</text>
+<circle cx="236" cy="872" r="7" fill="none" stroke="#B2321B" stroke-width="1.6"/>
+<text data-legend="1" x="258" y="876" fill="#1E2A33" font-size="12.5" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">landfall’s call</text>
+<line x1="374" y1="872" x2="398" y2="872" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text data-legend="1" x="406" y="876" fill="#1E2A33" font-size="12.5" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">data flow</text>
+<line x1="482" y1="872" x2="500" y2="872" stroke="#1E2A33" stroke-width="1.3" stroke-dasharray="2,3"/><line x1="502" y1="864" x2="502" y2="880" stroke="#1E2A33" stroke-width="2.6"/>
+<text data-legend="1" x="514" y="876" fill="#1E2A33" font-size="12.5" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">blocked route</text>
+<line x1="616" y1="872" x2="642" y2="872" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2" stroke-dasharray="10,6"/><line x1="624" y1="872" x2="624" y2="878" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<text data-legend="1" x="648" y="876" fill="#1E2A33" font-size="12.5" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">licence boundary</text>
+<rect x="770" y="865" width="24" height="14" rx="3" fill="none" stroke="rgba(30,42,51,0.55)" stroke-dasharray="4,3"/>
+<text data-legend="1" x="802" y="876" fill="#1E2A33" font-size="12.5" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">measured, never on the map</text>
 </svg>
 </div>
-<p class="note">Blue is what GRID gives (where each ability was cast from); red is landfall’s call (the usual spots to clear), scored on series it never saw. The dashed line is the licence boundary. Arrows cross it only at the data guard, and what crosses is aggregate JSON: the guard refuses data, database and fitted-parameter file types, the derived folders, and any file over 5 MB.</p>
+<p class="note">Blue is what GRID gives (where each ability was cast from); red is landfall’s call (the usual spots to clear). The plan the app draws is learned from all series; the method behind it was scored on series held out from learning, five folds in turn. The dashed line is the licence boundary, and arrows cross it only at the data guard. The scripts write only aggregates to <code>evidence/</code>; the guard, a pre-commit hook, also refuses data, database and fitted-parameter file types, the derived folders and any file over 5 MB. It checks names and sizes, not contents.</p>
 <h2>Where each box lives</h2>
 <table>
 <tr><th>Your GRID clone</th><td><code>$STL_DATA_DIR</code> (<code>val/</code>, <code>val-ability-supplements/</code>, <code>meta/</code> of the official starter), read only; <code>ingest/config.py</code> refuses a data or derived path inside this repo</td></tr>
 <tr><th>Ingest</th><td><code>ingest/stream.py</code> (zstd JSON-Lines, line by line, errors scrubbed), <code>ingest/store.py</code>, <code>scripts/day0/</code> (per-series extract cache, outside the repo)</td></tr>
 <tr><th>Derived store</th><td><code>$LANDFALL_DERIVED_DIR/landfall.duckdb</code> (default <code>~/Data/landfall-derived</code>), outside the repo</td></tr>
-<tr><th>Clearing plan</th><td><code>model/setups.py</code> (origin spots, greedy cover, held-out test), <code>scripts/setups.py</code> → <code>setups.duckdb</code> (outside the repo) + <code>evidence/setups.json</code>; protocol in <code>docs/SETUPS.md</code>. The plate's 24.4% → 18.1% is the league plan for post-plant Sova shock bolt, all maps and sides pooled: the share of team-rounds thrown from its ≤ 3 usual spots, on the series folds it learned from, then on the held-out fold (3,297 held-out team-rounds, 569 series). The map in the plate is a schematic, not GRID data</td></tr>
+<tr><th>Clearing plan</th><td><code>model/setups.py</code> (origin spots, greedy cover), <code>scripts/setups.py</code> (held-out test, league and team plans) → <code>setups.duckdb</code> (outside the repo) + <code>evidence/setups.json</code>; protocol in <code>docs/SETUPS.md</code>. The plate's 24.4% → 18.1% covers post-plant Sova shock bolt, all maps and sides pooled. Each plan (one per map, side and fold, at most 3 spots) learns on 4 of 5 series folds and is tested on the 5th, in turn. The figures are the share of team-rounds with that throw that had a cast from the plan's spots: 24.4% on the training folds, 18.1% held out (3,297 team-rounds, 569 series). The plan the app draws is then learned from all series. On held-out series a team's own habit did not beat the league plan (post-plant shock bolt: −1.1 points, 95% CI −3.0 to +0.9; <code>verdict</code> in <code>evidence/setups.json</code>). The map in the plate is the same invented schematic as the images in <code>docs/assets/</code>, not GRID data</td></tr>
 <tr><th>Throw model</th><td><code>model/throw.py</code>, <code>model/calibrate.py</code>, <code>model/evidence.py</code>, <code>scripts/calibrate.py</code> → <code>evidence/calibration.json</code>; pre-registered protocol and result in <code>docs/CALIBRATION.md</code>. It failed its gate, so its results appear on the Calibration tab and never on the map</td></tr>
-<tr><th>Local server</th><td><code>api/app.py</code> (one process for <code>/api/*</code> and the built UI, binds 127.0.0.1, port 3107), <code>api/engine.py</code> (recomputes the plan and refuses to draw if it differs from the stored table), <code>api/store.py</code> + the named queries in <code>sql/</code>, <code>model/selfscout.py</code>; reads team names from <code>meta/teams.csv</code> in your clone at run time</td></tr>
+<tr><th>Local server</th><td><code>api/app.py</code> (one process for <code>/api/*</code> and the built UI, binds 127.0.0.1, port 3107), <code>api/engine.py</code> (recomputes the plan and refuses to draw if it differs from the stored table), <code>api/store.py</code> + the named queries in <code>sql/</code>, <code>model/selfscout.py</code>; reads team names from <code>meta/teams.csv</code> in your clone at run time (opponents stay anonymous unless <code>LANDFALL_NAMES=real</code>)</td></tr>
 <tr><th>Coach app</th><td><code>web/src/App.tsx</code> (the three tabs), <code>web/src/Chart.tsx</code>, <code>web/src/Calibration.tsx</code>; prebuilt in <code>web/dist</code></td></tr>
-<tr><th>Aggregate evidence</th><td><code>evidence/*.json</code>: counts, rates, distances, run times; the throw model's fitted parameter values stay in the derived store</td></tr>
+<tr><th>Aggregate evidence</th><td><code>evidence/*.json</code>: counts, rates, distances, times; the throw model's fitted parameter values stay in the derived store</td></tr>
 <tr><th>Data guard</th><td><code>scripts/guard_no_data.py</code> (pre-commit hook, installed by <code>make setup</code>; also <code>.pre-commit-config.yaml</code>) and <code>.gitignore</code>. It checks file names and sizes, not contents</td></tr>
+<tr><th>Judge path</th><td><code>make demo</code> (<code>scripts/demo.py</code>) runs store, setups (verdict, league and product parts), timing, calibration and ellipses on a rule-selected subset of your clone, then serves the app; 143.2 s after install in <code>evidence/bench.json</code>. It writes its data outputs, its evidence included, to <code>$LANDFALL_DEMO_DIR</code>, outside the repo</td></tr>
 </table>
 <h2>Left out of the drawing</h2>
 <ul>
-<li><code>make demo</code> (<code>scripts/demo.py</code>) runs the same stages on a rule-selected subset and writes its data outputs, its evidence included, to <code>$LANDFALL_DEMO_DIR</code>, outside the repo.</li>
 <li>The nested error ellipses (<code>model/ellipse.py</code> → <code>evidence/ellipse.json</code>, shown on the Calibration tab) and the post-hoc range curve (<code>model/rangecurve.py</code> → <code>evidence/calibration_v2_posthoc.json</code>) take the throw model’s path: aggregates into <code>evidence/</code>, nothing drawn on the map.</li>
 <li>The server's run-time read of <code>meta/teams.csv</code> from your clone (team names; how the self-scout finds Cloud9 GC).</li>
 <li>Day-0 checks (<code>scripts/day0/checks.py</code>), the timing summary and the tests (synthetic fixtures in <code>tests/fixtures/synth.py</code>).</li>
