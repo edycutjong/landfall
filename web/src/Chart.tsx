@@ -141,7 +141,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
   const top = 74;
   const Rn = Math.max(34, Math.min(62, (size.w - 40) / Math.max(1, K) / 2 - 14));
   const rowAim = (size.w - 40) / Math.max(1, K) >= 150;
-  const bandH = !wideL && K > 0 ? 2 * Rn + 24 + 6 + 26 + 22 + (rowAim ? 22 : 0) + 12 : 0;
+  const bandH = !wideL && K > 0 ? 2 * Rn + 24 + 6 + 26 + 22 + (rowAim ? 22 : 0) + 22 : 0; // +10 px keeps the times clear of the frame
 
   const fit = useMemo(() => {
     const [x0, y0, x1, y1] = base.bounds_cm;

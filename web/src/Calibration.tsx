@@ -63,8 +63,15 @@ export function CalibrationPage(props: {
         <p className="cal-verdict">
           {failed ? (
             <>
-              <strong>Gate: FAIL.</strong> The pre-registered throw model{model && medrange ? ` (median miss ${model.median_m.toFixed(1)} m)` : ""} did not beat a constant-range guess
-              {medrange ? ` (${medrange.median_m.toFixed(1)} m)` : ""}. So every card shows only where throws come from, and the landing layer stays off.
+              <strong>Gate: FAIL.</strong> The pre-registered throw model{model && medrange ? ` (median miss ${model.median_m.toFixed(1)} m)` : ""} {model && medrange && model.median_m < medrange.median_m ? (
+                <> beat a constant-range guess ({medrange.median_m.toFixed(1)} m) but missed another condition of the rule below</>
+              ) : (
+                <>
+                  {" "}
+                  did not beat a constant-range guess{medrange ? ` (${medrange.median_m.toFixed(1)} m)` : ""}
+                </>
+              )}
+              . So every card shows only where throws come from, and the landing layer stays off.
             </>
           ) : (
             <>

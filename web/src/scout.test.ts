@@ -41,7 +41,7 @@ describe("self-scout wording", () => {
   it("headline is the held-out verdict, never the in-sample plan", () => {
     expect(scoutHeadline(card(3, 2)).lead).toBe("No tell we can prove");
     expect(scoutHeadline(card(3, 2, "spots", [], held({ point: 0.2, lo: 0.05, hi: 0.3 }))).lead).toBe("Our habit gives us away");
-    expect(scoutHeadline(card(3, 2, "spots", [], held({ point: 0, lo: 0, hi: 0 }, 7, [0, 0]))).lead).toBe("Nothing here is ours alone");
+    expect(scoutHeadline(card(3, 2, "spots", [], held({ point: 0, lo: 0, hi: 0 }, 7, [0, 0]))).lead).toBe("No tell we can prove");
     expect(scoutHeadline(card(3, 2)).k).toBeNull();
   });
   it("overlap separates league spots from ours", () => {
@@ -54,6 +54,11 @@ describe("self-scout wording", () => {
     expect(s).toContain("On the 7 series used to pick them, we threw from these 3 spots in 19 of our 35 rounds with a snake bite before the plant (54%).");
     expect(s).toContain("The league's 3 spots catch 15 of the same 35.");
     expect(s).not.toContain("would clear");
+    expect(s).toContain("the held-out check above says whether it carries");
+    // too few series: the sentence must not point at a check that could not run
+    const few = scoutSentence(card(3, 2, "spots", [], held({ point: 0.3, lo: null, hi: null }, 3)));
+    expect(few).toContain("too few of our series to check");
+    expect(few).not.toContain("check above says");
   });
   it("reading follows the interval and the discordant rounds, never the point alone", () => {
     expect(scoutReading(held({ point: 0.2, lo: 0.05, hi: 0.3 })).tone).toBe("tell");
@@ -63,6 +68,9 @@ describe("self-scout wording", () => {
     expect(even.text).toContain("anywhere from \u22123 to +17 points");
     expect(scoutReading(held({ point: 0.3, lo: null, hi: null }, 3)).text).toContain("under the 5 needed");
     expect(scoutReading(held({ point: 0, lo: 0, hi: 0 }, 7, [0, 0])).text).toContain("exactly the same 15 rounds");
+    expect(scoutReading(held({ point: 0, lo: 0, hi: 0 }, 7, [0, 0])).text).toContain("not proof there is none");
+    // the interval guard comes first: 3 series with no discordant rounds is still "too few to call", never certainty
+    expect(scoutReading(held({ point: 0, lo: null, hi: null }, 3, [0, 0])).headline).toBe("Too few series to call");
     // equal totals with swapped rounds are NOT "the same rounds"
     expect(scoutReading(held({ point: 0, lo: -0.1, hi: 0.1 }, 7, [3, 3])).headline).toBe("No tell we can prove");
   });

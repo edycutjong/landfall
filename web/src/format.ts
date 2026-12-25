@@ -210,19 +210,20 @@ export function scoutSentence(card: Card): string {
   return `On the ${plural(p.n_series, "series", "series")} used to pick them, we threw ${from} in ${nf.format(p.m_rounds)} of our ${nf.format(p.n_rounds)} ${rounds} (${pct(
     p.n_rounds ? p.m_rounds / p.n_rounds : 0,
     0,
-  )}).${league} That is the picture, not the proof: the held-out check above says whether it carries to a series the spots never saw.`;
+  )}).${league} ${scoutCaveat(sc?.heldout)}`;
+}
+
+/** How the in-sample sentence ends depends on whether the held-out check could actually run and call the gap. */
+function scoutCaveat(h: Scout["heldout"] | undefined): string {
+  if (!h || !h.diff || h.n_rounds === 0 || h.diff.lo == null)
+    return "That is the picture only: too few of our series to check whether it carries to a new one.";
+  return "That is the picture, not the proof: the held-out check above says whether it carries to a series the spots never saw.";
 }
 
 /** Plain reading of the leave-one-series-out check; the interval decides, never the point estimate alone. */
 export function scoutReading(h: Scout["heldout"]): { tone: "tell" | "even" | "league"; headline: string; text: string } {
   const d = h.diff;
   if (!d || h.n_rounds === 0) return { tone: "even", headline: "Too few series to check", text: "Not enough held-out rounds to compare." };
-  if (h.only_team === 0 && h.only_league === 0)
-    return {
-      tone: "even",
-      headline: "Nothing here is ours alone",
-      text: `In every held-out series our own spots and the other teams' spots caught exactly the same ${plural(h.m_team, "round")}: an opponent learns nothing from us that the league doesn't already show.`,
-    };
   if (d.lo != null && d.lo > 0)
     return { tone: "tell", headline: "Our habit gives us away", text: "Our own past reads us better than the league's spots on series it never saw: a real tell. Vary these spots." };
   if (d.hi != null && d.hi < 0)
@@ -232,6 +233,16 @@ export function scoutReading(h: Scout["heldout"]): { tone: "tell" | "even" | "le
       tone: "even",
       headline: "Too few series to call",
       text: `${plural(h.n_series, "series", "series")} is under the 5 needed for an interval, so the gap can't be called. Read the spots, not the gap.`,
+    };
+  if (h.only_team === 0 && h.only_league === 0)
+    return {
+      tone: "even",
+      headline: "No tell we can prove",
+      text: `In every held-out series our own spots and the league's caught exactly the same ${plural(h.m_team, "round")}: in these ${plural(
+        h.n_series,
+        "series",
+        "series",
+      )} our past added nothing over the league's spots, which is not proof there is none.`,
     };
   if (Math.round(d.lo * 100) === Math.round(d.hi * 100))
     return {
