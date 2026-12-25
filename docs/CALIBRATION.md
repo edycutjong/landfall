@@ -162,3 +162,17 @@ the prior's range, as expected); g0 at 2x scores 6.79 m and 6.92 m, at 0.5x 8.19
   (6.79 vs 5.51 m; 8.35 vs 7.77 m).
 
 These observations come after the result and do not change the verdict.
+
+## Post-gate attempt v2 (written 25 Dec 2026 AFTER the gate failed, BEFORE running it; post hoc)
+
+This attempt is labelled post hoc everywhere. It cannot turn the P1b verdict into a pass; it only tells the human
+whether a model that respects the levelling-off is worth keeping. Every series was already used in the scoring above,
+so no untouched hold-out exists; the attempt is scored by the same series-held-out folds.
+
+- **Model v2 (range curve):** range = isotonic (non-decreasing) regression of the proxy distance on the aim pitch,
+  fitted on the training folds' method-B evidence (scikit-learn `IsotonicRegression(increasing=True,
+  out_of_bounds="clip")`); landing = origin + range along the aim bearing. No other variant is run, nothing is tuned.
+- **Scored** on the same held-out casts against the same baselines with the same intervals; the bar (<= 6 m and
+  below both baselines, point estimates) is reported as "would pass (post hoc)" or "would not pass (post hoc)".
+- Written to `evidence/calibration_v2_posthoc.json`.
+
