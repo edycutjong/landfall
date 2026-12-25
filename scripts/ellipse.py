@@ -151,8 +151,8 @@ def score_estimator(ev: Evidence, folds: np.ndarray, groups: np.ndarray, fitter,
             ar = np.array([area(m, r) for m, r in zip(mats, rr, strict=True)])
             lv[str(int(round(p * 100)))] = {
                 "nominal": p,
-                "observed": _r(ins.mean()),
-                "ci": _ci((lo, hi)),
+                "observed": _r(ins.mean(), 4),
+                "ci": _ci((lo, hi), 4),
                 "nominal_inside_ci": ok_lvl,
                 "radius_sq_median": _r(np.median(rr), 2),
                 "half_extent_along_m_median": _r(np.median(along), 1),
