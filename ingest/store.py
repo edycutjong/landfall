@@ -178,13 +178,15 @@ def build(paths: Paths, *, workers: int = 8, limit: int | None = None, offset: i
     con.execute(FOOTPRINT_SQL)
     counts = {t: con.execute(f"SELECT count(*) FROM {t}").fetchone()[0]  # noqa: S608
               for t in ("series", "games", "casts", "damage", "rounds", "wins", "plants", "footprint")}
+    total = round(time.perf_counter() - t0, 1)
+    con.execute("INSERT INTO meta VALUES ('build_seconds', ?)", [str(total)])
     con.close()
     part.replace(dest)
     tmp.rmdir()
     return {"rows": counts, "series_read": len(rows), "casts_scoped_day0_rule": n_scoped,
             "casts_with_velocity_share": round(counts["casts"] / n_scoped, 4) if n_scoped else None,
             "read_seconds": round(t_read, 1),
-            "total_seconds": round(time.perf_counter() - t0, 1)}
+            "total_seconds": total}
 
 
 def main(argv: list[str] | None = None) -> int:

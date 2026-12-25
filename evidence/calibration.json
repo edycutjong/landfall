@@ -45,57 +45,57 @@
     "model": {
      "overall": {
       "n": 3786,
-      "median_m": 8.046,
-      "p80_m": 15.182,
-      "within_3m": 0.114,
-      "within_6m": 0.354,
+      "median_m": 7.218,
+      "p80_m": 14.216,
+      "within_3m": 0.14,
+      "within_6m": 0.409,
       "median_ci": [
-       7.72,
-       8.33
+       6.97,
+       7.49
       ]
      },
      "<10": {
-      "n": 514,
-      "median_m": 6.576,
-      "p80_m": 13.873,
-      "within_3m": 0.183,
-      "within_6m": 0.463,
+      "n": 317,
+      "median_m": 4.754,
+      "p80_m": 11.602,
+      "within_3m": 0.293,
+      "within_6m": 0.596,
       "median_ci": [
-       5.87,
-       7.27
+       4.38,
+       5.34
       ]
      },
      "10-20": {
-      "n": 2494,
-      "median_m": 8.066,
-      "p80_m": 15.083,
-      "within_3m": 0.11,
-      "within_6m": 0.355,
+      "n": 2517,
+      "median_m": 7.121,
+      "p80_m": 14.016,
+      "within_3m": 0.139,
+      "within_6m": 0.415,
       "median_ci": [
-       7.68,
-       8.44
+       6.82,
+       7.46
       ]
      },
      "20-30": {
-      "n": 485,
-      "median_m": 7.365,
-      "p80_m": 11.194,
-      "within_3m": 0.107,
-      "within_6m": 0.369,
+      "n": 615,
+      "median_m": 6.941,
+      "p80_m": 10.808,
+      "within_3m": 0.106,
+      "within_6m": 0.397,
       "median_ci": [
-       6.99,
-       7.7
+       6.52,
+       7.29
       ]
      },
      ">=30": {
-      "n": 293,
-      "median_m": 15.368,
-      "p80_m": 27.555,
-      "within_3m": 0.041,
-      "within_6m": 0.137,
+      "n": 337,
+      "median_m": 14.154,
+      "p80_m": 28.807,
+      "within_3m": 0.062,
+      "within_6m": 0.214,
       "median_ci": [
-       13.01,
-       16.89
+       12.17,
+       16.55
       ]
      }
     },
@@ -110,27 +110,27 @@
        17.76,
        18.66
       ],
-      "model_minus_this_m": -10.15,
+      "model_minus_this_m": -10.97,
       "diff_ci": [
-       -10.7,
-       -9.64
+       -11.51,
+       -10.49
       ],
       "model_beats_with_ci": true
      },
      "medrange": {
       "n": 3786,
-      "median_m": 7.095,
-      "p80_m": 11.416,
-      "within_3m": 0.127,
+      "median_m": 7.067,
+      "p80_m": 11.386,
+      "within_3m": 0.128,
       "within_6m": 0.4,
       "median_ci": [
        6.89,
-       7.26
+       7.25
       ],
-      "model_minus_this_m": 0.95,
+      "model_minus_this_m": 0.15,
       "diff_ci": [
-       0.61,
-       1.29
+       -0.11,
+       0.44
       ],
       "model_beats_with_ci": false
      },
@@ -144,42 +144,49 @@
        6.66,
        7.0
       ],
-      "model_minus_this_m": 1.25,
+      "model_minus_this_m": 0.42,
       "diff_ci": [
-       0.89,
-       1.53
+       0.14,
+       0.66
       ],
       "model_beats_with_ci": false
      }
     },
     "placebo_reference": {
      "n": 837,
-     "median_m": 9.378,
-     "p80_m": 17.445,
-     "within_3m": 0.102,
-     "within_6m": 0.313,
+     "median_m": 8.862,
+     "p80_m": 16.786,
+     "within_3m": 0.106,
+     "within_6m": 0.335,
      "median_ci": [
-      8.63,
-      10.05
-     ]
+      8.16,
+      9.66
+     ],
+     "model_real_minus_placebo": {
+      "point": -1.64,
+      "ci": [
+       -2.46,
+       -0.92
+      ]
+     }
     },
     "coverage_provisional": {
      "68": {
       "nominal": 0.68,
-      "observed": 0.599,
+      "observed": 0.637,
       "n": 3786,
       "ci": [
-       0.58,
-       0.618
+       0.619,
+       0.656
       ]
      },
      "90": {
       "nominal": 0.9,
-      "observed": 0.789,
+      "observed": 0.807,
       "n": 3786,
       "ci": [
-       0.774,
-       0.805
+       0.792,
+       0.823
       ]
      }
     }
@@ -187,6 +194,7 @@
    "folds": {
     "n_folds": 5,
     "scored_casts": 3786,
+    "fold_assignment": "one seeded-hash series map over every series with an in-scope cast",
     "params_at_bound_per_fold": [
      [],
      [],
@@ -199,13 +207,13 @@
     "note": "method-A evidence lies within r of the nominal-range prior by construction",
     "model": {
      "n": 1098,
-     "median_m": 6.731,
-     "p80_m": 10.357,
-     "within_3m": 0.111,
-     "within_6m": 0.427,
+     "median_m": 5.669,
+     "p80_m": 9.01,
+     "within_3m": 0.15,
+     "within_6m": 0.544,
      "median_ci": [
-      6.38,
-      7.01
+      5.48,
+      5.92
      ]
     },
     "prior": {
@@ -223,57 +231,137 @@
    "sensitivity": {
     "model_fitA": {
      "n": 3786,
-     "median_m": 6.832,
-     "p80_m": 13.65,
-     "within_3m": 0.148,
-     "within_6m": 0.43
+     "median_m": 7.254,
+     "p80_m": 13.999,
+     "within_3m": 0.142,
+     "within_6m": 0.399,
+     "median_ci": [
+      7.01,
+      7.46
+     ]
     },
     "aimray_eye100": {
      "n": 3786,
      "median_m": 16.889,
      "p80_m": 25.367,
      "within_3m": 0.065,
-     "within_6m": 0.186
+     "within_6m": 0.186,
+     "median_ci": [
+      16.28,
+      17.44
+     ]
     },
     "aimray_eye200": {
      "n": 3786,
      "median_m": 18.713,
      "p80_m": 26.392,
      "within_3m": 0.043,
-     "within_6m": 0.125
+     "within_6m": 0.125,
+     "median_ci": [
+      18.25,
+      19.16
+     ]
     },
     "model_g0.5": {
      "n": 3786,
-     "median_m": 8.193,
-     "p80_m": 15.398,
-     "within_3m": 0.114,
-     "within_6m": 0.345
+     "median_m": 7.625,
+     "p80_m": 14.832,
+     "within_3m": 0.122,
+     "within_6m": 0.373,
+     "median_ci": [
+      7.38,
+      7.94
+     ]
     },
     "model_g2.0": {
      "n": 3786,
-     "median_m": 6.787,
-     "p80_m": 13.568,
-     "within_3m": 0.153,
-     "within_6m": 0.436
+     "median_m": 7.533,
+     "p80_m": 14.589,
+     "within_3m": 0.133,
+     "within_6m": 0.377,
+     "median_ci": [
+      7.28,
+      7.8
+     ]
     },
     "method_A_radius": {
      "1r": {
       "radius_m": 4.5,
       "evidenced": 1098,
-      "model_median_m": 6.73,
-      "prior_median_m": 3.04
+      "model": {
+       "n": 1098,
+       "median_m": 5.669,
+       "p80_m": 9.01,
+       "within_3m": 0.15,
+       "within_6m": 0.544,
+       "median_ci": [
+        5.48,
+        5.92
+       ]
+      },
+      "prior": {
+       "n": 1098,
+       "median_m": 3.044,
+       "p80_m": 3.921,
+       "within_3m": 0.482,
+       "within_6m": 1.0,
+       "median_ci": [
+        2.94,
+        3.14
+       ]
+      }
      },
      "1.5r": {
       "radius_m": 6.75,
       "evidenced": 1951,
-      "model_median_m": 6.75,
-      "prior_median_m": 4.22
+      "model": {
+       "n": 1951,
+       "median_m": 5.845,
+       "p80_m": 9.437,
+       "within_3m": 0.144,
+       "within_6m": 0.518,
+       "median_ci": [
+        5.67,
+        6.04
+       ]
+      },
+      "prior": {
+       "n": 1951,
+       "median_m": 4.222,
+       "p80_m": 5.745,
+       "within_3m": 0.254,
+       "within_6m": 0.858,
+       "median_ci": [
+        4.12,
+        4.35
+       ]
+      }
      },
      "2r": {
       "radius_m": 9.0,
       "evidenced": 2640,
-      "model_median_m": 6.99,
-      "prior_median_m": 5.26
+      "model": {
+       "n": 2640,
+       "median_m": 6.16,
+       "p80_m": 10.048,
+       "within_3m": 0.148,
+       "within_6m": 0.486,
+       "median_ci": [
+        5.92,
+        6.39
+       ]
+      },
+      "prior": {
+       "n": 2640,
+       "median_m": 5.26,
+       "p80_m": 7.29,
+       "within_3m": 0.184,
+       "within_6m": 0.619,
+       "median_ci": [
+        5.1,
+        5.41
+       ]
+      }
      }
     }
    },
@@ -323,57 +411,57 @@
     "model": {
      "overall": {
       "n": 3274,
-      "median_m": 7.535,
-      "p80_m": 11.454,
-      "within_3m": 0.101,
-      "within_6m": 0.353,
+      "median_m": 7.697,
+      "p80_m": 11.874,
+      "within_3m": 0.096,
+      "within_6m": 0.342,
       "median_ci": [
-       7.35,
-       7.69
+       7.51,
+       7.91
       ]
      },
      "<10": {
-      "n": 778,
-      "median_m": 5.76,
-      "p80_m": 9.465,
-      "within_3m": 0.188,
-      "within_6m": 0.526,
+      "n": 823,
+      "median_m": 6.136,
+      "p80_m": 10.538,
+      "within_3m": 0.181,
+      "within_6m": 0.488,
       "median_ci": [
-       5.4,
-       6.12
+       5.79,
+       6.49
       ]
      },
      "10-20": {
-      "n": 1735,
-      "median_m": 7.906,
-      "p80_m": 11.631,
-      "within_3m": 0.077,
-      "within_6m": 0.314,
+      "n": 1726,
+      "median_m": 8.113,
+      "p80_m": 12.072,
+      "within_3m": 0.066,
+      "within_6m": 0.3,
       "median_ci": [
-       7.63,
-       8.19
+       7.83,
+       8.37
       ]
      },
      "20-30": {
-      "n": 570,
-      "median_m": 7.517,
-      "p80_m": 10.553,
-      "within_3m": 0.082,
-      "within_6m": 0.323,
+      "n": 540,
+      "median_m": 7.572,
+      "p80_m": 10.397,
+      "within_3m": 0.083,
+      "within_6m": 0.331,
       "median_ci": [
-       7.07,
-       7.88
+       7.12,
+       7.91
       ]
      },
      ">=30": {
-      "n": 191,
-      "median_m": 14.064,
-      "p80_m": 24.607,
-      "within_3m": 0.026,
-      "within_6m": 0.094,
+      "n": 185,
+      "median_m": 13.988,
+      "p80_m": 23.667,
+      "within_3m": 0.027,
+      "within_6m": 0.124,
       "median_ci": [
-       12.67,
-       15.52
+       12.39,
+       15.16
       ]
      }
     },
@@ -388,27 +476,27 @@
        6.3,
        6.71
       ],
-      "model_minus_this_m": 1.01,
+      "model_minus_this_m": 1.17,
       "diff_ci": [
-       0.76,
-       1.25
+       0.92,
+       1.45
       ],
       "model_beats_with_ci": false
      },
      "medrange": {
       "n": 3274,
-      "median_m": 6.691,
-      "p80_m": 10.28,
+      "median_m": 6.698,
+      "p80_m": 10.305,
       "within_3m": 0.141,
-      "within_6m": 0.432,
+      "within_6m": 0.436,
       "median_ci": [
-       6.51,
-       6.84
+       6.52,
+       6.86
       ],
-      "model_minus_this_m": 0.84,
+      "model_minus_this_m": 1.0,
       "diff_ci": [
-       0.61,
-       1.08
+       0.75,
+       1.28
       ],
       "model_beats_with_ci": false
      },
@@ -422,42 +510,49 @@
        6.68,
        7.22
       ],
-      "model_minus_this_m": 0.6,
+      "model_minus_this_m": 0.76,
       "diff_ci": [
-       0.33,
-       0.85
+       0.49,
+       1.02
       ],
       "model_beats_with_ci": false
      }
     },
     "placebo_reference": {
      "n": 868,
-     "median_m": 8.368,
-     "p80_m": 13.182,
-     "within_3m": 0.099,
-     "within_6m": 0.309,
+     "median_m": 8.331,
+     "p80_m": 13.286,
+     "within_3m": 0.104,
+     "within_6m": 0.289,
      "median_ci": [
-      7.86,
-      8.73
-     ]
+      7.91,
+      8.71
+     ],
+     "model_real_minus_placebo": {
+      "point": -0.63,
+      "ci": [
+       -1.03,
+       -0.19
+      ]
+     }
     },
     "coverage_provisional": {
      "68": {
       "nominal": 0.68,
-      "observed": 0.472,
+      "observed": 0.469,
       "n": 3274,
       "ci": [
-       0.453,
+       0.449,
        0.489
       ]
      },
      "90": {
       "nominal": 0.9,
-      "observed": 0.771,
+      "observed": 0.756,
       "n": 3274,
       "ci": [
-       0.755,
-       0.786
+       0.739,
+       0.774
       ]
      }
     }
@@ -465,8 +560,11 @@
    "folds": {
     "n_folds": 5,
     "scored_casts": 3274,
+    "fold_assignment": "one seeded-hash series map over every series with an in-scope cast",
     "params_at_bound_per_fold": [
-     [],
+     [
+      "h_launch"
+     ],
      [],
      [],
      [],
@@ -477,13 +575,13 @@
     "note": "method-A evidence lies within r of the nominal-range prior by construction",
     "model": {
      "n": 787,
-     "median_m": 5.177,
-     "p80_m": 7.131,
-     "within_3m": 0.182,
-     "within_6m": 0.632,
+     "median_m": 5.417,
+     "p80_m": 7.456,
+     "within_3m": 0.156,
+     "within_6m": 0.597,
      "median_ci": [
-      4.92,
-      5.42
+      5.11,
+      5.65
      ]
     },
     "prior": {
@@ -501,57 +599,137 @@
    "sensitivity": {
     "model_fitA": {
      "n": 3274,
-     "median_m": 6.721,
-     "p80_m": 10.717,
-     "within_3m": 0.131,
-     "within_6m": 0.421
+     "median_m": 6.541,
+     "p80_m": 10.48,
+     "within_3m": 0.138,
+     "within_6m": 0.44,
+     "median_ci": [
+      6.33,
+      6.73
+     ]
     },
     "aimray_eye100": {
      "n": 3274,
      "median_m": 9.265,
      "p80_m": 14.929,
      "within_3m": 0.063,
-     "within_6m": 0.247
+     "within_6m": 0.247,
+     "median_ci": [
+      9.03,
+      9.47
+     ]
     },
     "aimray_eye200": {
      "n": 3274,
      "median_m": 5.795,
      "p80_m": 12.625,
      "within_3m": 0.196,
-     "within_6m": 0.516
+     "within_6m": 0.516,
+     "median_ci": [
+      5.59,
+      6.03
+     ]
     },
     "model_g0.5": {
      "n": 3274,
-     "median_m": 8.403,
-     "p80_m": 12.793,
-     "within_3m": 0.073,
-     "within_6m": 0.282
+     "median_m": 8.17,
+     "p80_m": 12.475,
+     "within_3m": 0.08,
+     "within_6m": 0.304,
+     "median_ci": [
+      7.92,
+      8.39
+     ]
     },
     "model_g2.0": {
      "n": 3274,
-     "median_m": 6.915,
-     "p80_m": 11.496,
-     "within_3m": 0.122,
-     "within_6m": 0.408
+     "median_m": 7.096,
+     "p80_m": 11.179,
+     "within_3m": 0.116,
+     "within_6m": 0.393,
+     "median_ci": [
+      6.85,
+      7.28
+     ]
     },
     "method_A_radius": {
      "1r": {
       "radius_m": 3.5,
       "evidenced": 787,
-      "model_median_m": 5.18,
-      "prior_median_m": 2.23
+      "model": {
+       "n": 787,
+       "median_m": 5.417,
+       "p80_m": 7.456,
+       "within_3m": 0.156,
+       "within_6m": 0.597,
+       "median_ci": [
+        5.11,
+        5.65
+       ]
+      },
+      "prior": {
+       "n": 787,
+       "median_m": 2.23,
+       "p80_m": 2.962,
+       "within_3m": 0.821,
+       "within_6m": 1.0,
+       "median_ci": [
+        2.14,
+        2.32
+       ]
+      }
      },
      "1.5r": {
       "radius_m": 5.25,
       "evidenced": 1327,
-      "model_median_m": 5.46,
-      "prior_median_m": 3.29
+      "model": {
+       "n": 1327,
+       "median_m": 5.641,
+       "p80_m": 7.901,
+       "within_3m": 0.139,
+       "within_6m": 0.55,
+       "median_ci": [
+        5.43,
+        5.87
+       ]
+      },
+      "prior": {
+       "n": 1327,
+       "median_m": 3.295,
+       "p80_m": 4.417,
+       "within_3m": 0.431,
+       "within_6m": 1.0,
+       "median_ci": [
+        3.19,
+        3.39
+       ]
+      }
      },
      "2r": {
       "radius_m": 7.0,
       "evidenced": 1826,
-      "model_median_m": 5.86,
-      "prior_median_m": 4.28
+      "model": {
+       "n": 1826,
+       "median_m": 5.99,
+       "p80_m": 8.559,
+       "within_3m": 0.122,
+       "within_6m": 0.502,
+       "median_ci": [
+        5.82,
+        6.19
+       ]
+      },
+      "prior": {
+       "n": 1826,
+       "median_m": 4.276,
+       "p80_m": 5.745,
+       "within_3m": 0.26,
+       "within_6m": 0.846,
+       "median_ci": [
+        4.17,
+        4.39
+       ]
+      }
      }
     }
    },
@@ -566,7 +744,7 @@
   "verdict": "FAIL"
  },
  "fitted_parameters": "kept in the derived store only (licence 3(d)); not published",
- "seconds": 31.5,
- "ran_at": "2026-12-25 17:58",
+ "seconds": 21.7,
+ "ran_at": "2026-12-25 18:09",
  "mode": "full"
 }

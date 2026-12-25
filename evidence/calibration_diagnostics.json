@@ -4,23 +4,51 @@
   "sova_shock_bolt": {
    "pitch_vs_distance_real_B": {
     "spearman_rho_pitch_vs_distance": 0.418,
-    "n": 3786
+    "n": 3786,
+    "median_distance_lowest_pitch_decile_m": 14.4,
+    "median_distance_top_half_pitch_deciles_m": [
+     23.0,
+     25.5
+    ]
    },
    "pitch_vs_distance_placebo_B": {
     "spearman_rho_pitch_vs_distance": 0.155,
-    "n": 837
+    "n": 837,
+    "median_distance_lowest_pitch_decile_m": 17.4,
+    "median_distance_top_half_pitch_deciles_m": [
+     21.4,
+     24.8
+    ]
    },
    "error_components_heldout": {
     "model": {
-     "median_abs_along_m": 7.1,
+     "median_abs_along_m": 6.17,
      "median_abs_cross_m": 2.44
     },
     "median_range": {
-     "median_abs_along_m": 5.74,
+     "median_abs_along_m": 5.75,
      "median_abs_cross_m": 2.35
     }
    },
-   "spearman_rho_model_range_vs_proxy_distance": 0.364,
+   "signed_along_residual_by_model_range_bin": {
+    "<10": {
+     "n": 317,
+     "median_signed_along_m": -4.02
+    },
+    "10-20": {
+     "n": 2517,
+     "median_signed_along_m": -5.78
+    },
+    "20-30": {
+     "n": 615,
+     "median_signed_along_m": -2.2
+    },
+    ">=30": {
+     "n": 337,
+     "median_signed_along_m": 13.84
+    }
+   },
+   "spearman_rho_model_range_vs_proxy_distance": 0.389,
    "proxy_distance_quantiles_m": [
     12.3,
     16.2,
@@ -31,35 +59,63 @@
    "early_first_hit": {
     "cut_s": 1.5,
     "n": 1893,
-    "model_median_m": 5.95,
-    "median_range_median_m": 6.05
+    "model_median_m": 5.36,
+    "median_range_median_m": 6.04
    },
    "late_first_hit": {
     "n": 1893,
-    "model_median_m": 10.48,
-    "median_range_median_m": 8.07
+    "model_median_m": 9.56,
+    "median_range_median_m": 8.08
    }
   },
   "viper_snake_bite": {
    "pitch_vs_distance_real_B": {
     "spearman_rho_pitch_vs_distance": 0.492,
-    "n": 3274
+    "n": 3274,
+    "median_distance_lowest_pitch_decile_m": 13.7,
+    "median_distance_top_half_pitch_deciles_m": [
+     21.3,
+     26.6
+    ]
    },
    "pitch_vs_distance_placebo_B": {
     "spearman_rho_pitch_vs_distance": 0.343,
-    "n": 868
+    "n": 868,
+    "median_distance_lowest_pitch_decile_m": 14.5,
+    "median_distance_top_half_pitch_deciles_m": [
+     20.9,
+     26.3
+    ]
    },
    "error_components_heldout": {
     "model": {
-     "median_abs_along_m": 6.42,
-     "median_abs_cross_m": 2.36
+     "median_abs_along_m": 6.67,
+     "median_abs_cross_m": 2.34
     },
     "median_range": {
-     "median_abs_along_m": 5.5,
+     "median_abs_along_m": 5.48,
      "median_abs_cross_m": 2.26
     }
    },
-   "spearman_rho_model_range_vs_proxy_distance": 0.646,
+   "signed_along_residual_by_model_range_bin": {
+    "<10": {
+     "n": 823,
+     "median_signed_along_m": -5.7
+    },
+    "10-20": {
+     "n": 1726,
+     "median_signed_along_m": -7.29
+    },
+    "20-30": {
+     "n": 540,
+     "median_signed_along_m": -2.81
+    },
+    ">=30": {
+     "n": 185,
+     "median_signed_along_m": 11.81
+    }
+   },
+   "spearman_rho_model_range_vs_proxy_distance": 0.631,
    "proxy_distance_quantiles_m": [
     11.1,
     15.3,
@@ -70,15 +126,15 @@
    "early_first_hit": {
     "cut_s": 1.3,
     "n": 1639,
-    "model_median_m": 6.79,
-    "median_range_median_m": 5.51
+    "model_median_m": 6.95,
+    "median_range_median_m": 5.52
    },
    "late_first_hit": {
     "n": 1635,
-    "model_median_m": 8.35,
-    "median_range_median_m": 7.77
+    "model_median_m": 8.6,
+    "median_range_median_m": 7.78
    }
   }
  },
- "ran_at": "2026-12-25 18:00"
+ "ran_at": "2026-12-25 18:09"
 }

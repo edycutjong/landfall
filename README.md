@@ -10,12 +10,14 @@ day-0 data check and the first throw-model calibration have run; setups and the 
 ## Status
 
 **First calibration (25 Dec 2026): the pre-registered throw model FAILS its bar.** On series it never saw, the
-3-parameter ballistic model misses the damage-evidenced landing proxy by a median of 8.05 m (Sova shock bolt) and
-7.54 m (Viper snake bite), worse than a constant "median distance along the aim" (7.10 m, 6.69 m); the bar was
-<= 6 m and better than both baselines. Real throws level off near 25 m (walls; no map geometry in the data) while an
-arc keeps going. One post-hoc range curve that levels off scores 5.67 m for snake bite (would pass, post hoc) and
-6.41 m for shock bolt. Protocol (committed before the fit), results and caveats:
-[`docs/CALIBRATION.md`](docs/CALIBRATION.md); figures in [`evidence/calibration.json`](evidence/calibration.json).
+3-parameter ballistic model misses the damage-evidenced landing proxy by a median of 7.22 m (Sova shock bolt) and
+7.70 m (Viper snake bite), scored on corridor-gate evidence (3,786 and 3,274 casts). That is not better than a
+constant "median distance along the aim" (7.07 m, 6.70 m); the bar was <= 6 m and better than both baselines. The
+fitted arc lands short at low pitch and long at high pitch, while the distance to the damaged enemy levels off near
+25 m (placebo evidence levels off too, so the cause is not established). One post-hoc range curve that levels off
+scores 5.66 m for snake bite (would pass, post hoc) and 6.44 m for shock bolt. Protocol (committed before the fit),
+results, a corrected fold bug and caveats: [`docs/CALIBRATION.md`](docs/CALIBRATION.md); figures in
+[`evidence/calibration.json`](evidence/calibration.json).
 
 **Day 0's three kill checks passed on the full GRID data (25 Dec 2026).** The pass rules were committed before any
 attribution or clustering result existed ([`docs/DAY0.md`](docs/DAY0.md); figures in
@@ -25,13 +27,15 @@ attribution or clustering result existed ([`docs/DAY0.md`](docs/DAY0.md); figure
   field. So a cast counts as damage-evidenced only through a time + radius gate, and three placebo gates check that.
 - 2 of the 5 candidate abilities pass every gate: Sova shock bolt (1,098 evidenced casts) and Viper snake bite (787).
 - Caveats: origin clusters do not clearly beat a shuffled-position null on most (ability, map) pairs (under 1.5x on
-  27 of 43), so no setup is named until a spot is shown to recur across series. And the gate's own evidence cannot
-  score the throw model's error, so that error will be measured on evidence the gate did not select. Both are the next
-  milestone.
+  27 of 43), so no setup is named until a spot is shown to recur across series (the next milestone). The gate's own
+  evidence cannot score the throw model's error, so that error was measured on corridor evidence the gate did not
+  select (above).
 
 ## Data licence boundary
 
-This repo contains **code only**. The GRID data is licensed to each participant and is never committed here:
+This repo contains code, documentation and aggregate results (`evidence/`: counts, rates, distances; no rows,
+coordinates or identifiers, and no fitted model parameters). The GRID data is licensed to each participant and is
+never committed here:
 
 - Point `STL_DATA_DIR` at your own clone of the official data starter (kept outside this repo).
 - Derived data goes to `LANDFALL_DERIVED_DIR` (default `~/Data/landfall-derived`), also outside the repo; the code refuses a
@@ -49,7 +53,7 @@ make store                # derived DuckDB store outside the repo (~1 min once t
 make calibrate            # pre-registered calibration + diagnostics + the post-hoc range curve (~1 min)
 ```
 
-Tests: 140, all on synthetic fixtures (`make test`).
+Tests: 141, all on synthetic fixtures (`make test`).
 
 ## Licence
 

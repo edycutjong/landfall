@@ -53,6 +53,8 @@ def main() -> int:
     con = duckdb.connect(str(store_path(paths)), read_only=True)
     res = summary(con)
     built = con.execute("SELECT value FROM meta WHERE key = 'built_at'").fetchone()[0]
+    secs = con.execute("SELECT value FROM meta WHERE key = 'build_seconds'").fetchone()
+    res["store_build_seconds_8_processes"] = float(secs[0]) if secs else None
     con.close()
     res["store_built_at"] = built
     res["ran_at"] = time.strftime("%Y-%m-%d %H:%M")

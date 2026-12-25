@@ -94,3 +94,20 @@ def test_no_signal_fails_the_gate(tmp_path):
     res, _ = calibrate.run(con, abilities=("sova_shock_bolt",), n_boot=50, sensitivities=False)
     v = res["abilities"]["sova_shock_bolt"]
     assert v.get("gate", {}).get("verdict", "INCONCLUSIVE") != "PASS"
+
+
+def test_one_fold_map_for_every_evidence_set(tmp_path):
+    """Round-1 QA regression: a series must sit in the same fold in B, A and placebo sets."""
+    from model.calibrate import fold_map, folds_of
+
+    con = _store(tmp_path, n_series=25, casts_per_series=12)
+    ac = load_casts(con, "sova_shock_bolt")
+    dmg = load_damage(con, set(ac.by_series))
+    fmap = fold_map(ac)
+    assert set(fmap) == set(ac.by_series) and set(fmap.values()) <= set(range(5))
+    sets = [attribute(ac, dmg, method="B"), attribute(ac, dmg, method="A"),
+            attribute(ac, dmg, method="B", placebo="jitter")]
+    seen: dict[int, int] = {}
+    for ev in sets:
+        for s, f in zip(ev.series, folds_of(ev, fmap), strict=True):
+            assert seen.setdefault(int(s), int(f)) == f

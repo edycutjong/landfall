@@ -1,9 +1,10 @@
 # Calibration: how wrong is the throw model?
 
-GRID records where an ability was cast from and which way the caster was looking, but not where it landed. landfall
-infers the landing with a small physical throw model and checks it against the only ground truth the data has: the
-positions of enemies the caster damaged right after the cast. This page fixes, **before the first fit**, how that
-check is scored, then reports what it measured.
+GRID records where an ability was cast from and which way the caster was looking, but not where it landed (the
+supplement README: "Landing locations are not provided"). landfall infers the landing with a small physical throw
+model and checks it against the only landing evidence the data has, a proxy: the positions of enemies the caster
+damaged right after the cast. This page fixes, **before the first fit**, how that check is scored, then reports what
+it measured.
 
 Everything on this page is an aggregate (counts, rates, distances in metres). No rows, coordinates or identifiers.
 
@@ -11,10 +12,11 @@ Everything on this page is an aggregate (counts, rates, distances in metres). No
 
 The protocol below was committed (`3730add`) before any model was fitted or scored on GRID data. The first real
 numbers: on series the model never saw, the ballistic model misses the damage-evidenced proxy by a median of
-**8.05 m** for Sova shock bolt and **7.54 m** for Viper snake bite. That is worse than the plain baseline "the
-training median distance along the aim" (7.10 m and 6.69 m), so **neither ability passes** (bar: <= 6 m and better
-than both baselines). As pre-registered, the project does not switch on its own: the keep-degraded / fallback call
-goes to the human. All figures: [`evidence/calibration.json`](../evidence/calibration.json).
+**7.22 m** for Sova shock bolt and **7.70 m** for Viper snake bite. Neither is within 6 m, and neither is below
+the plain baseline "the training median distance along the aim" (7.07 m and 6.70 m), so **neither ability passes**.
+The first run (`0f6f806`) gave 8.05 m and 7.54 m with the same verdict; a fold-assignment bug was fixed since (see
+"Deviations and corrections"). As pre-registered, the project does not switch on its own: the team decides between
+the timing-only card and the fallback. All figures: [`evidence/calibration.json`](../evidence/calibration.json).
 
 ## Protocol (pre-registered 2026-12-25, before any fit)
 
@@ -110,10 +112,11 @@ switch on its own.
 
 g0 at 0.5x and 2x; the method-A fit; the aim-ray eye height at 1.0 and 2.0 m; method-A scoring at r, 1.5r, 2r.
 
-## Results (pre-registered run, 25 Dec 2026)
+## Results (corrected run, 25 Dec 2026)
 
-Errors are horizontal distances to the damage-evidenced proxy, in metres, on method-B evidence of held-out series
-(every evidenced cast scored once, by a model fitted without its series). Brackets: 95% series-bootstrap interval.
+Errors are horizontal distances to the damage-evidenced proxy, in metres, on method-B (corridor) evidence of held-out
+series: every evidenced cast is scored once, by a model fitted without its series. Brackets: 95% series-bootstrap
+interval (2,000 resamples).
 
 | | Sova shock bolt | Viper snake bite |
 |---|---|---|
@@ -121,45 +124,55 @@ Errors are horizontal distances to the damage-evidenced proxy, in metres, on met
 | Method-B evidenced casts (yield) / series | 3,786 (14.4%) / 578 | 3,274 (23.9%) / 535 |
 | Contamination c (time-shift placebo) | 0.221, partly contaminated | 0.265, partly contaminated |
 | Random-bearing placebo ratio | 0.173 | 0.183 |
-| Proxy noise floor on B (split half) | 2.2 m | 0.26 m |
-| **Model, median [95%]** | **8.05 m [7.72, 8.33]** | **7.54 m [7.35, 7.69]** |
-| Model p80 / within 6 m | 15.18 m / 35.4% | 11.45 m / 35.3% |
+| Proxy noise floor on B (split half) | 2.2 m | 0.26 m (repeated ticks on one spot; not a precision measure) |
+| **Model, median [95%]** | **7.22 m [6.97, 7.49]** | **7.70 m [7.51, 7.91]** |
+| Model p80 / within 6 m | 14.22 m / 40.9% | 11.87 m / 34.2% |
 | Baseline (a) aim-ray, median | 18.19 m | 6.53 m |
-| Baseline (b) median range, median | 7.10 m | 6.69 m |
+| Baseline (b) median range, median | 7.07 m | 6.70 m |
 | Prior (nominal range), median | 6.80 m | 6.93 m |
-| Model minus aim-ray [95%] | -10.15 m [-10.70, -9.64] | +1.01 m [0.76, 1.25] |
-| Model minus median range [95%] | +0.95 m [0.61, 1.29] | +0.84 m [0.61, 1.08] |
-| Placebo reference (model vs time-shifted proxies) | 9.38 m | 8.37 m |
-| 68% ellipse coverage (provisional) | 0.599 [0.580, 0.618] | 0.472 [0.453, 0.489] |
-| 90% ellipse coverage (provisional) | 0.789 [0.774, 0.805] | 0.771 [0.755, 0.786] |
-| **Gate** | **FAIL** (not below median range) | **FAIL** (not below either baseline) |
+| Model minus aim-ray [95%] | -10.97 m [-11.51, -10.49] | +1.17 m [0.92, 1.45] |
+| Model minus median range [95%] | +0.15 m [-0.11, 0.44] (not distinguishable) | +1.00 m [0.75, 1.28] |
+| Model minus prior [95%] | +0.42 m [0.14, 0.66] | +0.76 m [0.49, 1.02] |
+| Placebo reference (model vs time-shifted proxies) | 8.86 m [8.16, 9.66] | 8.33 m [7.91, 8.71] |
+| Model real minus placebo [95%] | -1.64 m [-2.46, -0.92] | -0.63 m [-1.03, -0.19] |
+| 68% ellipse coverage (provisional) | 0.637 [0.619, 0.656] | 0.469 [0.449, 0.489] |
+| 90% ellipse coverage (provisional) | 0.807 [0.792, 0.823] | 0.756 [0.739, 0.774] |
+| **Gate** | **FAIL** (above 6 m; not below median range) | **FAIL** (above 6 m; not below either baseline) |
 
-By predicted range (model median): shock bolt 6.58 m under 10 m (n 514), 8.07 m at 10-20 m (2,494), 7.37 m at
-20-30 m (485), 15.37 m at 30 m or more (293); snake bite 5.76 m (778), 7.91 m (1,735), 7.52 m (570), 14.06 m (191).
-The ellipses under-cover at both levels: the residuals are heavier-tailed than a Gaussian.
+By predicted range (model median, n): shock bolt 4.75 m under 10 m (317), 7.12 m at 10-20 m (2,517), 6.94 m at
+20-30 m (615), 14.15 m at 30 m or more (337); snake bite 6.14 m (823), 8.11 m (1,726), 7.57 m (540), 13.99 m (185).
+The model beats the placebo reference for both abilities (intervals exclude 0), so it carries some signal, but not
+enough to beat a constant range. The ellipses under-cover at both levels; the cause was not tested (their covariance
+is taken about the residuals' mean while they are centred on the prediction, so systematic bias is left out).
 
-Method A (truncated, within r of the prior by construction): the prior scores 3.04 m (shock bolt) and 2.23 m
-(snake bite) there, the model 6.73 m and 5.18 m, which is what truncation predicts. Widening the disc to 1.5r and 2r
-moves the prior to 4.22 / 5.26 m and 3.29 / 4.28 m while the model stays near 6.7-7.0 m and 5.5-5.9 m.
+Method A (truncated: within r of the prior by construction): the prior scores 3.04 m (shock bolt) and 2.23 m (snake
+bite) there, as truncation predicts; the model scores 5.67 m [5.48, 5.92] and 5.42 m [5.11, 5.65]. At 1.5r and 2r
+the prior moves to 4.22 / 5.26 m and 3.30 / 4.28 m, the model to 5.85 / 6.16 m and 5.64 / 5.99 m.
 
-Sensitivities (never gate): a fit on method-A evidence scores 6.83 m and 6.72 m on the B held-out casts (closer to
-the prior's range, as expected); g0 at 2x scores 6.79 m and 6.92 m, at 0.5x 8.19 m and 8.40 m; aim-ray eye height
-1.0 / 2.0 m scores 16.89 / 18.71 m (shock bolt) and 9.27 / 5.80 m (snake bite). No fold's fit hit a parameter bound.
+Sensitivities (never gate; medians [95%]): a fit on method-A evidence scores 7.25 m [7.01, 7.46] and 6.54 m [6.33,
+6.73] on the B held-out casts; g0 at 2x 7.53 m [7.28, 7.80] and 7.10 m [6.85, 7.28], at 0.5x 7.63 m [7.38, 7.94] and
+8.17 m [7.92, 8.39]; aim-ray eye height 1.0 / 2.0 m 16.89 / 18.71 m (shock bolt) and 9.27 / 5.80 m (snake bite).
+One of the ten primary fold fits (snake bite) ended with `h_launch` at a bound; the others did not.
 
-### What the failure means (exploratory, after the gate; [`evidence/calibration_diagnostics.json`](../evidence/calibration_diagnostics.json))
+### What the failure suggests (exploratory, after the gate; [`evidence/calibration_diagnostics.json`](../evidence/calibration_diagnostics.json))
 
-- **Aim pitch does carry range information.** Spearman correlation of pitch with proxy distance: 0.418 for shock bolt
-  (0.155 on time-shifted placebo evidence) and 0.492 for snake bite (0.343 placebo). The median proxy distance rises
-  with pitch from about 14 m (lowest pitch decile) to about 25-27 m and then **levels off**: above a few degrees of
-  pitch, throws stop at about 25 m whatever the angle.
-- **The arc does not level off.** A ballistic arc keeps going further as pitch rises, so the model overshoots exactly
-  where real throws are cut short (walls and ceilings stop them; the data has no map geometry beyond positions, and
-  the corridor ends at 45 m / 35 m). Its error at a predicted 30 m or more is 14-15 m.
-- **The error is along the throw, not sideways.** Median absolute along-range error 7.10 m (shock bolt) and 6.42 m
-  (snake bite) vs cross-range 2.44 m and 2.36 m; the baseline has the same cross-range error (2.35 m, 2.26 m).
-- **Contamination matters for shock bolt.** On the half of casts whose first hit comes within 1.5 s, the model scores
-  5.95 m vs the baseline's 6.05 m; on the later half 10.48 m vs 8.07 m. For snake bite the model loses in both halves
-  (6.79 vs 5.51 m; 8.35 vs 7.77 m).
+- **Aim pitch correlates with the distance to the damaged enemy**: Spearman 0.418 for shock bolt and 0.492 for snake
+  bite, against 0.155 and 0.343 on time-shifted placebo evidence. The median distance rises from about 14 m (lowest
+  pitch decile) to 23-25.5 m (shock bolt) and 21-26.6 m (snake bite) in the upper half of pitches, then stays there.
+  **Placebo evidence plateaus at about the same distance** (21.4-24.8 m and 20.9-26.3 m), so the plateau may partly
+  be where enemies stand relative to the aim, not where throws stop. Walls and ceilings are one possible cause, not
+  tested: the data has no map geometry beyond positions.
+- **The arc has the wrong shape.** Signed along-range residuals (model minus proxy) are negative under 30 m (the
+  model lands 2-7 m short: medians -4.02, -5.78, -2.20 m for shock bolt; -5.70, -7.29, -2.81 m for snake bite) and
+  strongly positive at a predicted 30 m or more (+13.84 m and +11.81 m): the fitted arc is too short at low pitch and
+  too long at high pitch.
+- **Within the corridor, which caps sideways error by construction, most of the error is along the throw**: median
+  absolute along-range error 6.17 m (shock bolt) and 6.67 m (snake bite) vs cross-range 2.44 m and 2.34 m; the
+  baseline's cross-range error is the same (2.35 m, 2.26 m).
+- **Shock bolt does better on early first hits**: on the half of casts whose first hit comes within 1.5 s the model
+  scores 5.36 m vs the baseline's 6.04 m; on the later half 9.56 m vs 8.08 m. Rifle-hit contamination is one possible
+  reason, not tested; a later hit also means a longer flight, so the split is confounded with range. For snake bite
+  the model loses in both halves (6.95 vs 5.52 m; 8.60 vs 7.78 m).
 
 These observations come after the result and do not change the verdict.
 
@@ -176,20 +189,41 @@ so no untouched hold-out exists; the attempt is scored by the same series-held-o
   below both baselines, point estimates) is reported as "would pass (post hoc)" or "would not pass (post hoc)".
 - Written to `evidence/calibration_v2_posthoc.json`.
 
-### Post-hoc v2 result (25 Dec 2026; [`evidence/calibration_v2_posthoc.json`](../evidence/calibration_v2_posthoc.json))
+### Post-hoc v2 result (corrected run, 25 Dec 2026; [`evidence/calibration_v2_posthoc.json`](../evidence/calibration_v2_posthoc.json))
 
 | Post hoc, method-B held-out | Sova shock bolt | Viper snake bite |
 |---|---|---|
-| v2 range curve, median [95%] | 6.41 m [6.23, 6.55] | **5.67 m [5.51, 5.86]** |
-| v2 p80 / within 6 m | 10.69 m / 46.3% | 9.04 m / 53.5% |
-| v2 minus median range [95%] | -0.68 m [-0.83, -0.50] | -1.02 m [-1.17, -0.85] |
-| Aim-ray / median range (same casts) | 18.19 m / 7.10 m | 6.53 m / 6.69 m |
-| v2 against time-shifted placebo proxies | 8.10 m [7.55, 8.54] | 6.89 m [6.62, 7.15] |
+| v2 range curve, median [95%] | 6.44 m [6.24, 6.59] | **5.66 m [5.47, 5.83]** |
+| v2 p80 / within 6 m | 10.74 m / 46.1% | 9.04 m / 53.5% |
+| v2 minus median range [95%] | -0.63 m [-0.80, -0.48] | -1.03 m [-1.20, -0.89] |
+| v2 minus aim-ray [95%] | -11.76 m [-12.27, -11.32] | -0.86 m [-1.14, -0.60] |
+| v2 against time-shifted placebo proxies | 8.13 m [7.51, 8.52] | 6.95 m [6.66, 7.25] |
+| v2 real minus placebo [95%] | -1.69 m [-2.11, -1.12] | -1.28 m [-1.63, -0.98] |
 | Bar (<= 6 m, below both baselines) | would not pass (post hoc) | would pass (post hoc) |
 
-The curve respects the levelling-off and beats the constant range for both abilities, with intervals that exclude 0.
-It also beats its own placebo reference, so it is not only learning where enemies stand relative to the aim. For snake
-bite it would clear the bar, but **post hoc**: it was chosen after the pre-registered model failed, on series the
-first scoring had already used. Contamination (c = 0.265) and the proxy (centroid of victims, not a landing) still
-apply, and it has no ellipse yet. The P1b verdict stays FAIL; this is input to the human's call.
+The curve beats both baselines for both abilities, and it scores better on real evidence than on time-shifted placebo
+evidence, all with intervals that exclude 0. The placebo pitch-distance curve is similar to the real one, though, so
+the range curve may partly learn where enemies stand relative to the aim. For snake bite it would clear the bar, by
+0.34 m, but **post hoc**: it was chosen after the pre-registered model failed, and every series had already been used
+in the first scoring, so no untouched hold-out exists. Contamination (c = 0.265) and the proxy (centroid of damaged
+enemies, not a landing) still apply, and it has no ellipse yet. The P1b verdict stays FAIL.
 
+## Deviations and corrections (after the first run)
+
+- **Fold assignment (fixed, re-run).** The first run (`0f6f806`) assigned folds separately for each evidence set
+  (method B, method A, placebos, radius sensitivity), so a series could sit in different folds in different sets: the
+  placebo reference, the method-A scores and the method-A fit were not series-held-out. The corrected code uses one
+  seeded-hash series-to-fold map over every series with an in-scope cast, for every set. The primary B scoring was
+  held out in both runs, but its folds changed with the map, which moved its medians from 8.05 / 7.54 m to 7.22 /
+  7.70 m. That a re-partition alone moves the fit by up to 0.8 m is itself a sign that the ballistic fit is fragile on
+  this evidence. The verdict is FAIL in both runs.
+- **Intervals added.** Sensitivity, radius and placebo medians now carry series-bootstrap intervals, as the protocol
+  asks; v2 now has paired intervals against the aim-ray and against its placebo reference.
+- **Wording in the protocol, corrected here instead of edited there:** "a 6 m bar would be met by anything" means the
+  prior would meet it by construction; the gate's 6 m and two-baseline bar come from the project plan, and the
+  contamination condition (c <= 0.50) was added by this protocol, not by the plan.
+- **Robust loss detail:** `soft_l1` with `f_scale` 2 m is applied to the x and y residual components separately, not to
+  the 2D error length; kept as run.
+- **Published aggregates:** throw-model parameters, the median-range baseline's fitted ranges and the pitch-to-distance
+  table stay in the derived store (licence 3(d): no model trained on the data leaves the project); `evidence/` holds
+  error metrics and a coarse pitch summary only.

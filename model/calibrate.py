@@ -50,6 +50,42 @@ def _summ(err: np.ndarray, groups: np.ndarray, n_boot: int) -> dict[str, Any]:
     return out
 
 
+def fold_map(ac: AbilityCasts) -> dict[int, int]:
+    """ONE series -> fold map from every series with an in-scope cast, shared by every evidence set (B, A, placebos,
+    radius sensitivity), so a held-out series is held out for all of them. (Round-1 QA: assigning folds per evidence
+    set gave a series different folds in different sets.)"""
+    series = sorted(ac.by_series)
+    return dict(zip(series, scoring.fold_of([str(s) for s in series], k=N_FOLDS).tolist(), strict=True))
+
+
+def folds_of(ev: Evidence, fmap: dict[int, int]) -> np.ndarray:
+    return np.array([fmap[int(s)] for s in ev.series], dtype=int)
+
+
+def unpaired_diff_bootstrap(err_a: np.ndarray, g_a: np.ndarray, err_b: np.ndarray, g_b: np.ndarray,
+                            n_boot: int, seed: int = scoring.SEED) -> dict[str, Any]:
+    """median(a) - median(b) for two cast sets sharing series: resample series (the union), take both sets' casts."""
+    if not len(err_a) or not len(err_b):
+        return {"point": None, "ci": None}
+    ua = {}
+    for k, g in enumerate(g_a):
+        ua.setdefault(g, ([], []))[0].append(k)
+    for k, g in enumerate(g_b):
+        ua.setdefault(g, ([], []))[1].append(k)
+    keys = sorted(ua)
+    rows = [(np.array(ua[k][0], dtype=int), np.array(ua[k][1], dtype=int)) for k in keys]
+    rng = np.random.default_rng(seed)
+    out = []
+    for _ in range(n_boot):
+        pick = rng.choice(len(rows), len(rows), replace=True)
+        ia = np.concatenate([rows[j][0] for j in pick])
+        ib = np.concatenate([rows[j][1] for j in pick])
+        if len(ia) and len(ib):
+            out.append(np.median(err_a[ia]) - np.median(err_b[ib]))
+    lo, hi = np.percentile(out, [2.5, 97.5])
+    return {"point": _r(np.median(err_a) - np.median(err_b), 2), "ci": _ci((lo, hi))}
+
+
 def _plane(fp: Footprint, ev: Evidence, mask: np.ndarray):
     return fp.plane_for(fp.map_codes([m for m, k in zip(ev.maps, mask, strict=True) if k]))
 
@@ -123,7 +159,8 @@ def calibrate_ability(con, fp: Footprint, ac: AbilityCasts, dmg: dict, *, n_boot
         return {"casts": ac.n_casts, "evidenced_B": len(ev), "verdict": "INCONCLUSIVE (too little evidence)"}, {}
 
     groups = np.array([str(s) for s in ev.series], dtype=object)
-    folds = scoring.fold_of(groups, k=N_FOLDS)
+    fmap = fold_map(ac)
+    folds = folds_of(ev, fmap)
     n = len(ev)
     pred = {k: np.full((n, 2), np.nan) for k in ("model", "aimray", "medrange", "prior", "model_fitA",
                                                   "aimray_eye100", "aimray_eye200", "model_g0.5", "model_g2.0")}
@@ -132,10 +169,10 @@ def calibrate_ability(con, fp: Footprint, ac: AbilityCasts, dmg: dict, *, n_boot
     at_bound: list[list[str]] = []
     medrange_m: list[float] = []
     j_groups = np.array([str(s) for s in ev_j.series], dtype=object)
-    j_folds = scoring.fold_of(j_groups, k=N_FOLDS) if len(ev_j) else np.array([], dtype=int)
+    j_folds = folds_of(ev_j, fmap)
     pred_j = np.full((len(ev_j), 2), np.nan)
     a_groups = np.array([str(s) for s in ev_a.series], dtype=object)
-    a_folds = scoring.fold_of(a_groups, k=N_FOLDS) if len(ev_a) else np.array([], dtype=int)
+    a_folds = folds_of(ev_a, fmap)
     pred_a = np.full((len(ev_a), 2), np.nan)
     params_by_fold: dict[int, ThrowParams] = {}
 
@@ -202,8 +239,8 @@ def calibrate_ability(con, fp: Footprint, ac: AbilityCasts, dmg: dict, *, n_boot
         },
         "heldout_B": {"model": scoring_by_range(err["model"], model_rng, g_s, n_boot)},
         "folds": {"n_folds": N_FOLDS, "scored_casts": int(scored.sum()),
-                  "params_at_bound_per_fold": at_bound,
-                  "median_range_baseline_m_per_fold": [_r(m, 2) for m in medrange_m]},
+                  "fold_assignment": "one seeded-hash series map over every series with an in-scope cast",
+                  "params_at_bound_per_fold": at_bound},
     }
     comps = {}
     for name in ("aimray", "medrange", "prior"):
@@ -214,7 +251,9 @@ def calibrate_ability(con, fp: Footprint, ac: AbilityCasts, dmg: dict, *, n_boot
     if len(ev_j):
         ok = ~np.isnan(pred_j[:, 0])
         e_j = _err_m(pred_j[ok], ev_j.proxy[ok])
-        out["heldout_B"]["placebo_reference"] = _summ(e_j, j_groups[ok], n_boot)
+        out["heldout_B"]["placebo_reference"] = {
+            **_summ(e_j, j_groups[ok], n_boot),
+            "model_real_minus_placebo": unpaired_diff_bootstrap(err["model"], g_s, e_j, j_groups[ok], n_boot)}
     try:
         out["heldout_B"]["coverage_provisional"] = coverage(res_te, model_rng, g_s, cov_per_cast[scored], n_boot)
     except np.linalg.LinAlgError:  # singular covariance in a sparse bin: reported, not hidden
@@ -229,9 +268,8 @@ def calibrate_ability(con, fp: Footprint, ac: AbilityCasts, dmg: dict, *, n_boot
                            a_groups[ok], n_boot),
         }
     if sensitivities:
-        sens = {k: scoring.summarize(err[k]) for k in ("model_fitA", "aimray_eye100", "aimray_eye200",
-                                                               "model_g0.5", "model_g2.0") if k in err}
-        out["sensitivity"] = dict(sens)
+        out["sensitivity"] = {k: _summ(err[k], g_s, n_boot) for k in ("model_fitA", "aimray_eye100", "aimray_eye200",
+                                                                       "model_g0.5", "model_g2.0") if k in err}
         out["sensitivity"]["method_A_radius"] = _radius_sensitivity(ac, dmg, fp, params_by_fold, n_boot)
 
     m = out["heldout_B"]["model"]["overall"]["median_m"]
@@ -241,7 +279,7 @@ def calibrate_ability(con, fp: Footprint, ac: AbilityCasts, dmg: dict, *, n_boot
     }
     full = _fit(ev, np.ones(n, dtype=bool), fp, start)
     private = {"ability": gate.ability, "params": full.params.as_dict(), "n_fit": full.n, "at_bound": full.at_bound,
-               "fold_params": fold_params}
+               "fold_params": fold_params, "median_range_baseline_m_per_fold": [round(m, 2) for m in medrange_m]}
     return out, private
 
 
@@ -264,7 +302,7 @@ def _radius_sensitivity(ac: AbilityCasts, dmg: dict, fp: Footprint, params_by_fo
         if not len(ev):
             continue
         groups = np.array([str(s) for s in ev.series], dtype=object)
-        folds = scoring.fold_of(groups, k=N_FOLDS)
+        folds = folds_of(ev, fold_map(ac))
         pred = np.full((len(ev), 2), np.nan)
         for k, p in params_by_fold.items():
             te = folds == k
@@ -275,7 +313,7 @@ def _radius_sensitivity(ac: AbilityCasts, dmg: dict, fp: Footprint, params_by_fo
         prior = _err_m(baselines.along_bearing_landing(ev.origin[ok, :2], ev.bearing[ok], nominal_range_cm(ac.gate)),
                        ev.proxy[ok])
         out[f"{mult:g}r"] = {"radius_m": round(g.radius_m, 2), "evidenced": len(ev),
-                             "model_median_m": _r(np.median(e), 2), "prior_median_m": _r(np.median(prior), 2)}
+                             "model": _summ(e, groups[ok], n_boot), "prior": _summ(prior, groups[ok], n_boot)}
     return out
 
 

@@ -23,7 +23,7 @@ from scipy.stats import spearmanr
 from ingest.config import ConfigError, load_paths
 from ingest.store import store_path
 from model import baselines, scoring
-from model.calibrate import N_FOLDS, _fit, _predict, throw_frame
+from model.calibrate import _fit, _predict, fold_map, folds_of, throw_frame
 from model.evidence import CALIBRATED, Evidence, attribute, load_casts, load_damage
 from model.footprint import Footprint
 from model.throw import start_params
@@ -43,24 +43,27 @@ def _dist_m(ev: Evidence) -> np.ndarray:
 def _pitch_profile(ev: Evidence) -> dict:
     p, d = _pitch_deg(ev), _dist_m(ev)
     edges = np.quantile(p, np.linspace(0, 1, 11))
-    out = []
+    med = []
     for lo, hi in zip(edges[:-1], edges[1:], strict=True):
         m = (p >= lo) & (p <= hi)
-        out.append({"pitch_deg": [round(float(lo), 1), round(float(hi), 1)], "n": int(m.sum()),
-                    "median_proxy_distance_m": round(float(np.median(d[m])), 2)})
+        med.append(float(np.median(d[m])))
     rho = spearmanr(p, d)
-    return {"spearman_rho_pitch_vs_distance": round(float(rho.statistic), 3), "n": len(p), "deciles": out}
+    # a coarse summary only (no full pitch -> distance table: that table would itself be a fitted range curve)
+    return {"spearman_rho_pitch_vs_distance": round(float(rho.statistic), 3), "n": len(p),
+            "median_distance_lowest_pitch_decile_m": round(med[0], 1),
+            "median_distance_top_half_pitch_deciles_m": [round(min(med[5:]), 1), round(max(med[5:]), 1)]}
 
 
 def diagnose(con, name: str, fp: Footprint, dmg: dict) -> dict:
     ac = load_casts(con, name)
     ev = attribute(ac, dmg, method="B")
     ev_j = attribute(ac, dmg, method="B", placebo="jitter")
-    groups = np.array([str(s) for s in ev.series], dtype=object)
-    folds = scoring.fold_of(groups, k=N_FOLDS)
+    fmap = fold_map(ac)
+    folds = folds_of(ev, fmap)
+    n_folds = max(fmap.values()) + 1
     pred_m, pred_r = np.full((len(ev), 2), np.nan), np.full((len(ev), 2), np.nan)
     start = start_params(ac.gate.range_m)
-    for k in range(N_FOLDS):
+    for k in range(n_folds):
         tr, te = folds != k, folds == k
         r = _fit(ev, tr, fp, start)
         pred_m[te] = _predict(ev, te, fp, r.params)
@@ -81,11 +84,17 @@ def diagnose(con, name: str, fp: Footprint, dmg: dict) -> dict:
              "late_first_hit": {"n": int((~early_m).sum()),
                                 "model_median_m": round(float(np.median(e_model[~early_m])), 2),
                                 "median_range_median_m": round(float(np.median(e_range[~early_m])), 2)}}
+    signed = throw_frame((pred_m - ev.proxy) / 100.0, ev.bearing)[:, 0]   # + = model lands beyond the proxy
+    lab = scoring.range_bin_labels(np.hypot(*((pred_m - ev.origin[:, :2]) / 100.0).T))
+    signed_by_bin = {b: {"n": int((lab == b).sum()),
+                         "median_signed_along_m": round(float(np.median(signed[lab == b])), 2) if (lab == b).any() else None}
+                     for b in ("<10", "10-20", "20-30", ">=30")}
     model_rng = np.hypot(*((pred_m - ev.origin[:, :2]) / 100.0).T)
     return {
         "pitch_vs_distance_real_B": _pitch_profile(ev),
         "pitch_vs_distance_placebo_B": _pitch_profile(ev_j) if len(ev_j) > 20 else None,
         "error_components_heldout": comp,
+        "signed_along_residual_by_model_range_bin": signed_by_bin,
         "spearman_rho_model_range_vs_proxy_distance": round(float(spearmanr(model_rng, _dist_m(ev)).statistic), 3),
         "proxy_distance_quantiles_m": [round(float(q), 1) for q in np.quantile(_dist_m(ev), [0.1, 0.25, 0.5, 0.75, 0.9])],
         **early,

@@ -39,6 +39,7 @@
   "median_casts_per_cell": 8.0
  },
  "scope_rule": "day-0 casts_in_scope: 5 Hz, session-valid, quality ok + full numeric state, outside rolled-back rounds",
- "store_built_at": "2026-12-25 17:47",
- "ran_at": "2026-12-25 17:52"
+ "store_build_seconds_8_processes": 14.9,
+ "store_built_at": "2026-12-25 18:08",
+ "ran_at": "2026-12-25 18:09"
 }
