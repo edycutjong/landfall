@@ -7,7 +7,84 @@ must pass before landfall calls anything a team's setup. Then it reports the res
 
 Everything on this page is an aggregate (counts, rates). No rows, coordinates, team names or identifiers.
 
-## Status: PROTOCOL ONLY (written 2026-12-25, before the first run)
+## Status: RUN (protocol written 2026-12-25 before the first run; results below)
+
+**Result: team-specific setups are NOT supported** for Sova shock bolt or Viper snake bite, in either phase. A team's
+own past spots predict its next series better than another team's spots do, but **no better than the league's usual
+spots on that map and side**: the team throws where everyone throws. By the rule fixed below, the card for these two
+abilities shows the league plan with its own held-out hit rate and names no team.
+
+## Results (25 Dec 2026)
+
+Commits: protocol 1e033ca -> code 4ee24cb -> first run 3eacaa7 (context step skipped) -> addendum A 8c64913 -> its code
+ae8e3d4 -> second run (verdict re-run identical to the first; context, league card, product tables). Figures:
+[`../evidence/setups.json`](../evidence/setups.json) and [`../evidence/timing.json`](../evidence/timing.json).
+Population: 1,160,087 casts with a known side, 723 series, 157 teams, 13 maps. Intervals: 95%, 2,000 whole-series
+bootstrap draws.
+
+### The verdict (pre-registered)
+
+Hit = a held-out round in which the team threw the ability from a spot of the plan.
+
+| Ability, phase | Held-out rounds (series) | Team plan | League plan | Other-team null | Team minus league | Team minus null | Supported |
+|---|---|---|---|---|---|---|---|
+| Shock bolt, post-plant | 1,472 (374) | 15.4% | 16.5% | 11.7% | -1.1 pp [-3.0, +0.9] | +4.2 pp [+2.5, +5.8] | no |
+| Shock bolt, pre-plant | 10,114 (512) | 32.8% | 33.3% | 21.9% | -0.5 pp [-1.4, +0.5] | +11.0 pp [+10.0, +11.9] | no |
+| Snake bite, post-plant | 979 (309) | 7.7% | 7.5% | 5.9% | +0.2 pp [-1.8, +2.1] | +2.8 pp [+1.0, +4.6] | no |
+| Snake bite, pre-plant | 7,266 (446) | 23.4% | 23.1% | 15.1% | +0.2 pp [-0.8, +1.3] | +8.5 pp [+7.5, +9.5] | no |
+
+Evaluable team scopes: 175 / 394 / 155 / 343. The null row uses the rounds that have one (1,432 / 10,095 / 868 / 7,208).
+
+**Sensitivity** (never changes the verdict): with r = 4 m and with cover targets 70% / 90%, no row is supported. With
+r = 1.5 m, pre-plant passes for both abilities by about 1 pp (shock bolt +1.1 pp [+0.3, +1.9], snake bite +1.2 pp
+[+0.2, +2.2]); post-plant still fails (shock bolt -2.6 pp [-4.2, -1.1], the league plan is better).
+
+### League card, held out (addendum A)
+
+What the card can honestly say for these abilities: how often the league's usual spots (at most 3) were the origin in
+rounds the plan never saw. Unit = one team's round.
+
+| Ability, phase | Held-out units (series) | League plan hit | Cover on its own training rounds | Scopes >= 30 units | Scope quartiles | Scope max |
+|---|---|---|---|---|---|---|
+| Shock bolt, post-plant | 3,297 (569) | 18.1% [16.8, 19.4] | 24.9% | 15 | 13.5 / 15.6 / 23.2% | 28.9% |
+| Shock bolt, pre-plant | 14,771 (603) | 30.9% [29.7, 32.1] | 29.2% | 18 | 18.1 / 21.3 / 25.0% | 48.5% |
+| Snake bite, post-plant | 2,555 (515) | 12.3% [11.0, 13.5] | 17.7% | 14 | 9.2 / 11.6 / 15.6% | 18.1% |
+| Snake bite, pre-plant | 10,861 (546) | 22.1% [21.0, 23.2] | 24.3% | 16 | 16.3 / 19.9 / 24.8% | 30.6% |
+
+The 80% cover target is never reached: even on the rounds they were learned from, 3 spots cover about a quarter of
+post-plant shock bolts and a sixth of post-plant snake bites. **These post-plant throws come from many places.** A
+"clear these spots" sentence for them would cover a minority of rounds, and the card must show that share, not hide it.
+The maximum scope (shock bolt pre-plant, 48.5% [44.5, 52.1], 1,497 units, 150 series) is named here only as the
+largest of 18; it was picked after the fact. Per-scope rows (map, side, n, interval) are in the evidence file.
+
+### Context: every other ability (pre-registered as context, no verdict)
+
+Same test, every ability with >= 30 evaluable team scopes in a phase: 79 abilities with an entry (158 ability-phase
+rows, some with very few rounds). Of these, **38 rows are supported, 36 of them pre-plant**; post-plant, team plans
+are often significantly *worse* than the league plan (e.g. dark cover -2.0 pp [-2.8, -1.2], recon bolt -2.5 pp
+[-3.5, -1.5]). The largest pre-plant gaps are on setup utility, for example Viper poison cloud 68.8% vs 52.6%
+(+16.2 pp [+14.5, +17.8], 14,071 rounds, 448 series), sonic sensor +14.7 pp [+11.2, +18.2], trapwire +11.7 pp
+[+10.3, +13.1], turret +11.6 pp [+9.6, +13.4], Viper toxic screen 84.6% vs 76.8% (+7.8 pp [+6.4, +9.3]).
+Read with care: 158 comparisons were made, so a few small gaps are expected by chance (the large ones above are far
+outside that); these abilities were not the pre-registered verdict abilities; and for placed utility the cast origin
+is where the player stood, not where the device was placed.
+
+### Timing (measured from the feed, not modelled)
+
+| Ability | Thrown after the plant (post-plant) | Thrown after round start (pre-plant) | First attributed damage after the cast |
+|---|---|---|---|
+| Shock bolt | q1 5.6 s, median 12.6 s, q3 20.7 s (4,309 casts, 570 series) | 32.2 / 50.5 / 87.4 s (21,947, 604) | median 1.5 s (3,786 casts) |
+| Snake bite | 8.4 / 14.8 / 21.1 s (2,565, 515) | 39.0 / 60.7 / 92.6 s (11,139, 547) | median 1.3 s (3,274 casts) |
+
+"Round start" is the round's start as the feed records it. First damage is gate-conditional (method-B attribution,
+the calibration's evidence): it describes casts whose damage could be attributed, not every cast.
+
+### Product tables and the lineup fix
+
+Built from all series into the derived store (outside the repo): 54,698 team scopes (123,202 plan spots) and 2,080
+league scopes (5,334 plan spots) over every ability. After addendum A's fix, 34 of 985 post-plant shock-bolt team-plan
+spots are "lineups" (aim spread <= 5 degrees, only 62 have >= 3 rounds); before it, 851 were, almost all from one or
+two casts. Of the 1,123,425 casts whose side could be checked against the round's winner events, 100.00% agree (rounded to 4 decimals).
 
 ## What this page does not depend on
 

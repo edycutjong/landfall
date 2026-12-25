@@ -5,9 +5,20 @@
 GRID's ability supplement says **where an ability was cast from** and where the caster was aiming, but never **where it landed**.
 landfall is being built to infer the landing with a per-ability throw model calibrated on damage events, draw the error
 ellipse, and turn recurring setups into a short "clear these spots" plan, each claim shown with its sample size. The
-day-0 data check and the first throw-model calibration have run; setups and the coach app do not exist yet.
+day-0 data check, the first throw-model calibration and the held-out setups test have run; the coach app does not exist yet.
 
 ## Status
+
+**Setups test (25 Dec 2026): team-specific setups are NOT supported for the two calibrated abilities.** On series
+held out from learning, a team's own past post-plant shock-bolt spots were the origin in 15.4% of its next rounds,
+the league's usual spots on that map and side in 16.5% (difference -1.1 pp [-3.0, +0.9], 1,472 rounds, 374 series);
+snake bite and both pre-plant rows tie the league too. So for these abilities the card shows where the ability is
+usually thrown from, with its held-out hit rate (post-plant: 18.1% shock bolt, 12.3% snake bite), and names no team.
+Post-plant throws come from many places: three spots cover about a quarter of them even on the rounds they were
+learned from. A context run over every other ability finds team habits mostly in pre-plant setup utility (Viper
+poison cloud: team 68.8% vs league 52.6%, 14,071 rounds). Protocol (committed before the run), results and caveats:
+[`docs/SETUPS.md`](docs/SETUPS.md); figures in [`evidence/setups.json`](evidence/setups.json) and
+[`evidence/timing.json`](evidence/timing.json).
 
 **First calibration (25 Dec 2026): the pre-registered throw model FAILS its bar.** On series it never saw, the
 3-parameter ballistic model misses the damage-evidenced landing proxy by a median of 7.22 m (Sova shock bolt) and
@@ -51,9 +62,10 @@ make test                 # unit tests, synthetic fixtures
 make day0                 # day-0 checks on your clone (~20 min on first run); aggregates only, id-like strings are blocked
 make store                # derived DuckDB store outside the repo (~1 min once the day-0 extracts exist)
 make calibrate            # pre-registered calibration + diagnostics + the post-hoc range curve (~1 min)
+make setups               # held-out setups test, league card, timing, setup tables outside the repo (~25 min; measured as two partial runs of 19 and 10.5 min)
 ```
 
-Tests: 142, all on synthetic fixtures (`make test`).
+Tests: 174, all on synthetic fixtures (`make test`).
 
 ## Licence
 

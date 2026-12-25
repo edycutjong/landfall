@@ -1,5 +1,5 @@
 {
- "protocol": "docs/SETUPS.md (pre-registered in commit 1e033ca, before any run)",
+ "protocol": "docs/SETUPS.md (pre-registered in commit 1e033ca, before any run; addendum A in 8c64913)",
  "params": {
   "spot_radius_m": 2.5,
   "min_spot_casts": 5,
@@ -11,7 +11,9 @@
   "n_boot": 2000,
   "seed": 20261225,
   "min_train_rounds": 4,
-  "min_train_series": 2
+  "min_train_series": 2,
+  "min_aim_rounds": 3,
+  "league_min_test_units": 30
  },
  "population": {
   "casts": 1160087,
@@ -829,8 +831,9 @@
     },
     "cover_share_median": 0.5,
     "plan_spots": 985,
-    "lineup_spots": 851,
-    "aim_spread_deg_median": 0.0,
+    "lineup_spots": 34,
+    "spots_with_aim_spread": 62,
+    "aim_spread_deg_median": 4.33,
     "spots_with_damage_timing": 316
    },
    "pre": {
@@ -849,8 +852,9 @@
     },
     "cover_share_median": 0.571,
     "plan_spots": 2513,
-    "lineup_spots": 1961,
-    "aim_spread_deg_median": 0.42,
+    "lineup_spots": 541,
+    "spots_with_aim_spread": 871,
+    "aim_spread_deg_median": 2.62,
     "spots_with_damage_timing": 647
    }
   },
@@ -871,8 +875,9 @@
     },
     "cover_share_median": 0.333,
     "plan_spots": 598,
-    "lineup_spots": 553,
-    "aim_spread_deg_median": 0.0,
+    "lineup_spots": 10,
+    "spots_with_aim_spread": 21,
+    "aim_spread_deg_median": 5.45,
     "spots_with_damage_timing": 214
    },
    "pre": {
@@ -891,8 +896,9 @@
     },
     "cover_share_median": 0.461,
     "plan_spots": 2065,
-    "lineup_spots": 1736,
-    "aim_spread_deg_median": 0.01,
+    "lineup_spots": 324,
+    "spots_with_aim_spread": 514,
+    "aim_spread_deg_median": 3.09,
     "spots_with_damage_timing": 752
    }
   }
@@ -904,11 +910,6915 @@
    "spots": 45905,
    "one_area": 2102,
    "none": 6691
+  },
+  "league_scopes": 2080,
+  "league_plan_spots": 5334,
+  "league_lineup_spots": 576,
+  "league_ladder_counts": {
+   "spots": 2045,
+   "one_area": 35,
+   "none": 0
   }
  },
  "checks": {
   "cast_side_matches_round_winner_side": 1.0,
   "casts_checked": 1123425
  },
- "runtime_s": 1143
+ "runtime_s": 629,
+ "runs": {
+  "verdict": {
+   "at": "2026-12-25T19:23:36+0700",
+   "runtime_s": 10
+  },
+  "context": {
+   "at": "2026-12-25T19:23:36+0700",
+   "runtime_s": 234
+  },
+  "league": {
+   "at": "2026-12-25T19:23:36+0700",
+   "runtime_s": 5
+  },
+  "product": {
+   "at": "2026-12-25T19:23:36+0700",
+   "runtime_s": 377
+  }
+ },
+ "context": {
+  "aftershock": {
+   "post": {
+    "n_team_scopes": 149,
+    "n_test_rounds": 1198,
+    "n_test_series": 264,
+    "n_test_rounds_with_null": 1120,
+    "hit_team": {
+     "rate": 0.154,
+     "ci": [
+      0.129,
+      0.18
+     ]
+    },
+    "hit_league": {
+     "rate": 0.166,
+     "ci": [
+      0.144,
+      0.189
+     ]
+    },
+    "hit_null": {
+     "rate": 0.112,
+     "ci": [
+      0.099,
+      0.126
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.013,
+     "lo": -0.034,
+     "hi": 0.009
+    },
+    "team_minus_null": {
+     "point": 0.052,
+     "lo": 0.032,
+     "hi": 0.074
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 243,
+    "n_test_rounds": 5387,
+    "n_test_series": 338,
+    "n_test_rounds_with_null": 5374,
+    "hit_team": {
+     "rate": 0.112,
+     "ci": [
+      0.102,
+      0.12
+     ]
+    },
+    "hit_league": {
+     "rate": 0.118,
+     "ci": [
+      0.108,
+      0.128
+     ]
+    },
+    "hit_null": {
+     "rate": 0.083,
+     "ci": [
+      0.078,
+      0.088
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.006,
+     "lo": -0.016,
+     "hi": 0.004
+    },
+    "team_minus_null": {
+     "point": 0.029,
+     "lo": 0.02,
+     "hi": 0.037
+    },
+    "supported": false
+   }
+  },
+  "alarmbot": {
+   "post": {
+    "n_team_scopes": 20,
+    "n_test_rounds": 90,
+    "n_test_series": 63,
+    "n_test_rounds_with_null": 50,
+    "hit_team": {
+     "rate": 0.056,
+     "ci": [
+      0.011,
+      0.106
+     ]
+    },
+    "hit_league": {
+     "rate": 0.044,
+     "ci": [
+      0.01,
+      0.09
+     ]
+    },
+    "hit_null": {
+     "rate": 0.028,
+     "ci": [
+      0.006,
+      0.057
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.011,
+     "lo": -0.024,
+     "hi": 0.049
+    },
+    "team_minus_null": {
+     "point": 0.072,
+     "lo": 0.007,
+     "hi": 0.148
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 166,
+    "n_test_rounds": 6170,
+    "n_test_series": 259,
+    "n_test_rounds_with_null": 6170,
+    "hit_team": {
+     "rate": 0.457,
+     "ci": [
+      0.435,
+      0.48
+     ]
+    },
+    "hit_league": {
+     "rate": 0.367,
+     "ci": [
+      0.343,
+      0.391
+     ]
+    },
+    "hit_null": {
+     "rate": 0.291,
+     "ci": [
+      0.274,
+      0.308
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.091,
+     "lo": 0.073,
+     "hi": 0.11
+    },
+    "team_minus_null": {
+     "point": 0.166,
+     "lo": 0.15,
+     "hi": 0.183
+    },
+    "supported": true
+   }
+  },
+  "arc-rose": {
+   "post": {
+    "n_team_scopes": 130,
+    "n_test_rounds": 1276,
+    "n_test_series": 268,
+    "n_test_rounds_with_null": 1076,
+    "hit_team": {
+     "rate": 0.068,
+     "ci": [
+      0.054,
+      0.082
+     ]
+    },
+    "hit_league": {
+     "rate": 0.08,
+     "ci": [
+      0.064,
+      0.095
+     ]
+    },
+    "hit_null": {
+     "rate": 0.053,
+     "ci": [
+      0.045,
+      0.061
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.012,
+     "lo": -0.026,
+     "hi": 0.002
+    },
+    "team_minus_null": {
+     "point": 0.028,
+     "lo": 0.015,
+     "hi": 0.041
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 206,
+    "n_test_rounds": 5989,
+    "n_test_series": 315,
+    "n_test_rounds_with_null": 5962,
+    "hit_team": {
+     "rate": 0.219,
+     "ci": [
+      0.203,
+      0.235
+     ]
+    },
+    "hit_league": {
+     "rate": 0.21,
+     "ci": [
+      0.194,
+      0.226
+     ]
+    },
+    "hit_null": {
+     "rate": 0.153,
+     "ci": [
+      0.144,
+      0.163
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.009,
+     "lo": -0.002,
+     "hi": 0.02
+    },
+    "team_minus_null": {
+     "point": 0.067,
+     "lo": 0.056,
+     "hi": 0.077
+    },
+    "supported": false
+   }
+  },
+  "armageddon": {
+   "post": {
+    "n_team_scopes": 4,
+    "n_test_rounds": 10,
+    "n_test_series": 7,
+    "n_test_rounds_with_null": 1,
+    "hit_team": {
+     "rate": 0.1,
+     "ci": [
+      0.0,
+      0.273
+     ]
+    },
+    "hit_league": {
+     "rate": 0.1,
+     "ci": [
+      0.0,
+      0.273
+     ]
+    },
+    "hit_null": {
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "team_minus_null": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 31,
+    "n_test_rounds": 143,
+    "n_test_series": 75,
+    "n_test_rounds_with_null": 58,
+    "hit_team": {
+     "rate": 0.042,
+     "ci": [
+      0.014,
+      0.074
+     ]
+    },
+    "hit_league": {
+     "rate": 0.049,
+     "ci": [
+      0.018,
+      0.085
+     ]
+    },
+    "hit_null": {
+     "rate": 0.017,
+     "ci": [
+      0.0,
+      0.056
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.007,
+     "lo": -0.023,
+     "hi": 0.0
+    },
+    "team_minus_null": {
+     "point": 0.052,
+     "lo": 0.0,
+     "hi": 0.113
+    },
+    "supported": false
+   }
+  },
+  "barrier-mesh": {
+   "post": {
+    "n_team_scopes": 5,
+    "n_test_rounds": 17,
+    "n_test_series": 13,
+    "n_test_rounds_with_null": 0,
+    "hit_team": {
+     "rate": 0.059,
+     "ci": [
+      0.0,
+      0.176
+     ]
+    },
+    "hit_league": {
+     "rate": 0.059,
+     "ci": [
+      0.0,
+      0.176
+     ]
+    },
+    "hit_null": null,
+    "team_minus_league": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "team_minus_null": null,
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 55,
+    "n_test_rounds": 1375,
+    "n_test_series": 98,
+    "n_test_rounds_with_null": 1318,
+    "hit_team": {
+     "rate": 0.314,
+     "ci": [
+      0.28,
+      0.35
+     ]
+    },
+    "hit_league": {
+     "rate": 0.227,
+     "ci": [
+      0.192,
+      0.262
+     ]
+    },
+    "hit_null": {
+     "rate": 0.182,
+     "ci": [
+      0.162,
+      0.201
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.087,
+     "lo": 0.064,
+     "hi": 0.112
+    },
+    "team_minus_null": {
+     "point": 0.145,
+     "lo": 0.12,
+     "hi": 0.171
+    },
+    "supported": true
+   }
+  },
+  "barrier-orb": {
+   "post": {
+    "n_team_scopes": 3,
+    "n_test_rounds": 12,
+    "n_test_series": 7,
+    "n_test_rounds_with_null": 9,
+    "hit_team": {
+     "rate": 0.25,
+     "ci": [
+      0.0,
+      0.467
+     ]
+    },
+    "hit_league": {
+     "rate": 0.333,
+     "ci": [
+      0.091,
+      0.533
+     ]
+    },
+    "hit_null": {
+     "rate": 0.183,
+     "ci": [
+      0.067,
+      0.263
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.083,
+     "lo": -0.273,
+     "hi": 0.0
+    },
+    "team_minus_null": {
+     "point": 0.15,
+     "lo": -0.131,
+     "hi": 0.382
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 32,
+    "n_test_rounds": 751,
+    "n_test_series": 57,
+    "n_test_rounds_with_null": 586,
+    "hit_team": {
+     "rate": 0.296,
+     "ci": [
+      0.252,
+      0.345
+     ]
+    },
+    "hit_league": {
+     "rate": 0.198,
+     "ci": [
+      0.165,
+      0.232
+     ]
+    },
+    "hit_null": {
+     "rate": 0.208,
+     "ci": [
+      0.182,
+      0.235
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.097,
+     "lo": 0.043,
+     "hi": 0.156
+    },
+    "team_minus_null": {
+     "point": 0.073,
+     "lo": 0.046,
+     "hi": 0.104
+    },
+    "supported": true
+   }
+  },
+  "blast-pack": {
+   "post": {
+    "n_team_scopes": 82,
+    "n_test_rounds": 569,
+    "n_test_series": 224,
+    "n_test_rounds_with_null": 493,
+    "hit_team": {
+     "rate": 0.054,
+     "ci": [
+      0.036,
+      0.075
+     ]
+    },
+    "hit_league": {
+     "rate": 0.109,
+     "ci": [
+      0.082,
+      0.135
+     ]
+    },
+    "hit_null": {
+     "rate": 0.074,
+     "ci": [
+      0.062,
+      0.087
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.054,
+     "lo": -0.08,
+     "hi": -0.028
+    },
+    "team_minus_null": {
+     "point": -0.011,
+     "lo": -0.033,
+     "hi": 0.012
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 234,
+    "n_test_rounds": 5989,
+    "n_test_series": 358,
+    "n_test_rounds_with_null": 5963,
+    "hit_team": {
+     "rate": 0.192,
+     "ci": [
+      0.18,
+      0.205
+     ]
+    },
+    "hit_league": {
+     "rate": 0.21,
+     "ci": [
+      0.199,
+      0.222
+     ]
+    },
+    "hit_null": {
+     "rate": 0.161,
+     "ci": [
+      0.153,
+      0.169
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.018,
+     "lo": -0.028,
+     "hi": -0.008
+    },
+    "team_minus_null": {
+     "point": 0.032,
+     "lo": 0.023,
+     "hi": 0.041
+    },
+    "supported": false
+   }
+  },
+  "blaze": {
+   "post": {
+    "n_team_scopes": 18,
+    "n_test_rounds": 65,
+    "n_test_series": 39,
+    "n_test_rounds_with_null": 46,
+    "hit_team": {
+     "rate": 0.077,
+     "ci": [
+      0.016,
+      0.145
+     ]
+    },
+    "hit_league": {
+     "rate": 0.046,
+     "ci": [
+      0.0,
+      0.095
+     ]
+    },
+    "hit_null": {
+     "rate": 0.05,
+     "ci": [
+      0.017,
+      0.094
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.031,
+     "lo": -0.035,
+     "hi": 0.109
+    },
+    "team_minus_null": {
+     "point": 0.059,
+     "lo": 0.003,
+     "hi": 0.138
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 53,
+    "n_test_rounds": 796,
+    "n_test_series": 93,
+    "n_test_rounds_with_null": 753,
+    "hit_team": {
+     "rate": 0.132,
+     "ci": [
+      0.102,
+      0.163
+     ]
+    },
+    "hit_league": {
+     "rate": 0.092,
+     "ci": [
+      0.068,
+      0.117
+     ]
+    },
+    "hit_null": {
+     "rate": 0.078,
+     "ci": [
+      0.065,
+      0.092
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.04,
+     "lo": 0.018,
+     "hi": 0.064
+    },
+    "team_minus_null": {
+     "point": 0.061,
+     "lo": 0.037,
+     "hi": 0.088
+    },
+    "supported": true
+   }
+  },
+  "blindside": {
+   "post": {
+    "n_team_scopes": 97,
+    "n_test_rounds": 607,
+    "n_test_series": 167,
+    "n_test_rounds_with_null": 483,
+    "hit_team": {
+     "rate": 0.071,
+     "ci": [
+      0.05,
+      0.093
+     ]
+    },
+    "hit_league": {
+     "rate": 0.076,
+     "ci": [
+      0.054,
+      0.101
+     ]
+    },
+    "hit_null": {
+     "rate": 0.052,
+     "ci": [
+      0.039,
+      0.067
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.005,
+     "lo": -0.023,
+     "hi": 0.013
+    },
+    "team_minus_null": {
+     "point": 0.037,
+     "lo": 0.018,
+     "hi": 0.057
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 191,
+    "n_test_rounds": 4327,
+    "n_test_series": 247,
+    "n_test_rounds_with_null": 4265,
+    "hit_team": {
+     "rate": 0.167,
+     "ci": [
+      0.151,
+      0.184
+     ]
+    },
+    "hit_league": {
+     "rate": 0.169,
+     "ci": [
+      0.156,
+      0.183
+     ]
+    },
+    "hit_null": {
+     "rate": 0.115,
+     "ci": [
+      0.106,
+      0.124
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.002,
+     "lo": -0.014,
+     "hi": 0.009
+    },
+    "team_minus_null": {
+     "point": 0.055,
+     "lo": 0.044,
+     "hi": 0.066
+    },
+    "supported": false
+   }
+  },
+  "boom-bot": {
+   "post": {
+    "n_team_scopes": 36,
+    "n_test_rounds": 178,
+    "n_test_series": 109,
+    "n_test_rounds_with_null": 157,
+    "hit_team": {
+     "rate": 0.112,
+     "ci": [
+      0.067,
+      0.16
+     ]
+    },
+    "hit_league": {
+     "rate": 0.124,
+     "ci": [
+      0.076,
+      0.171
+     ]
+    },
+    "hit_null": {
+     "rate": 0.072,
+     "ci": [
+      0.047,
+      0.101
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.011,
+     "lo": -0.054,
+     "hi": 0.028
+    },
+    "team_minus_null": {
+     "point": 0.055,
+     "lo": 0.017,
+     "hi": 0.098
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 227,
+    "n_test_rounds": 5280,
+    "n_test_series": 356,
+    "n_test_rounds_with_null": 5232,
+    "hit_team": {
+     "rate": 0.185,
+     "ci": [
+      0.17,
+      0.2
+     ]
+    },
+    "hit_league": {
+     "rate": 0.164,
+     "ci": [
+      0.151,
+      0.177
+     ]
+    },
+    "hit_null": {
+     "rate": 0.102,
+     "ci": [
+      0.096,
+      0.108
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.021,
+     "lo": 0.009,
+     "hi": 0.032
+    },
+    "team_minus_null": {
+     "point": 0.085,
+     "lo": 0.073,
+     "hi": 0.096
+    },
+    "supported": true
+   }
+  },
+  "cloudburst": {
+   "post": {
+    "n_team_scopes": 60,
+    "n_test_rounds": 362,
+    "n_test_series": 150,
+    "n_test_rounds_with_null": 297,
+    "hit_team": {
+     "rate": 0.105,
+     "ci": [
+      0.073,
+      0.138
+     ]
+    },
+    "hit_league": {
+     "rate": 0.108,
+     "ci": [
+      0.075,
+      0.14
+     ]
+    },
+    "hit_null": {
+     "rate": 0.08,
+     "ci": [
+      0.064,
+      0.097
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.003,
+     "lo": -0.036,
+     "hi": 0.03
+    },
+    "team_minus_null": {
+     "point": 0.048,
+     "lo": 0.016,
+     "hi": 0.082
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 213,
+    "n_test_rounds": 3836,
+    "n_test_series": 305,
+    "n_test_rounds_with_null": 3687,
+    "hit_team": {
+     "rate": 0.178,
+     "ci": [
+      0.164,
+      0.194
+     ]
+    },
+    "hit_league": {
+     "rate": 0.18,
+     "ci": [
+      0.166,
+      0.195
+     ]
+    },
+    "hit_null": {
+     "rate": 0.151,
+     "ci": [
+      0.14,
+      0.163
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.002,
+     "lo": -0.015,
+     "hi": 0.01
+    },
+    "team_minus_null": {
+     "point": 0.035,
+     "lo": 0.023,
+     "hi": 0.046
+    },
+    "supported": false
+   }
+  },
+  "contingency": {
+   "post": {
+    "n_team_scopes": 10,
+    "n_test_rounds": 32,
+    "n_test_series": 21,
+    "n_test_rounds_with_null": 16,
+    "hit_team": {
+     "rate": 0.094,
+     "ci": [
+      0.0,
+      0.2
+     ]
+    },
+    "hit_league": {
+     "rate": 0.125,
+     "ci": [
+      0.029,
+      0.242
+     ]
+    },
+    "hit_null": {
+     "rate": 0.131,
+     "ci": [
+      0.025,
+      0.319
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.031,
+     "lo": -0.107,
+     "hi": 0.0
+    },
+    "team_minus_null": {
+     "point": 0.056,
+     "lo": -0.058,
+     "hi": 0.162
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 31,
+    "n_test_rounds": 500,
+    "n_test_series": 66,
+    "n_test_rounds_with_null": 392,
+    "hit_team": {
+     "rate": 0.168,
+     "ci": [
+      0.124,
+      0.217
+     ]
+    },
+    "hit_league": {
+     "rate": 0.1,
+     "ci": [
+      0.07,
+      0.137
+     ]
+    },
+    "hit_null": {
+     "rate": 0.089,
+     "ci": [
+      0.064,
+      0.114
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.068,
+     "lo": 0.03,
+     "hi": 0.109
+    },
+    "team_minus_null": {
+     "point": 0.126,
+     "lo": 0.085,
+     "hi": 0.167
+    },
+    "supported": true
+   }
+  },
+  "curveball": {
+   "post": {
+    "n_team_scopes": 48,
+    "n_test_rounds": 345,
+    "n_test_series": 87,
+    "n_test_rounds_with_null": 337,
+    "hit_team": {
+     "rate": 0.194,
+     "ci": [
+      0.153,
+      0.239
+     ]
+    },
+    "hit_league": {
+     "rate": 0.2,
+     "ci": [
+      0.157,
+      0.247
+     ]
+    },
+    "hit_null": {
+     "rate": 0.13,
+     "ci": [
+      0.108,
+      0.153
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.006,
+     "lo": -0.038,
+     "hi": 0.025
+    },
+    "team_minus_null": {
+     "point": 0.069,
+     "lo": 0.038,
+     "hi": 0.1
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 72,
+    "n_test_rounds": 1851,
+    "n_test_series": 99,
+    "n_test_rounds_with_null": 1823,
+    "hit_team": {
+     "rate": 0.306,
+     "ci": [
+      0.279,
+      0.334
+     ]
+    },
+    "hit_league": {
+     "rate": 0.326,
+     "ci": [
+      0.298,
+      0.352
+     ]
+    },
+    "hit_null": {
+     "rate": 0.25,
+     "ci": [
+      0.233,
+      0.267
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.019,
+     "lo": -0.042,
+     "hi": 0.002
+    },
+    "team_minus_null": {
+     "point": 0.056,
+     "lo": 0.039,
+     "hi": 0.074
+    },
+    "supported": false
+   }
+  },
+  "cyber-cage": {
+   "post": {
+    "n_team_scopes": 81,
+    "n_test_rounds": 580,
+    "n_test_series": 219,
+    "n_test_rounds_with_null": 519,
+    "hit_team": {
+     "rate": 0.112,
+     "ci": [
+      0.086,
+      0.142
+     ]
+    },
+    "hit_league": {
+     "rate": 0.166,
+     "ci": [
+      0.136,
+      0.2
+     ]
+    },
+    "hit_null": {
+     "rate": 0.11,
+     "ci": [
+      0.09,
+      0.131
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.053,
+     "lo": -0.08,
+     "hi": -0.026
+    },
+    "team_minus_null": {
+     "point": 0.016,
+     "lo": -0.007,
+     "hi": 0.038
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 298,
+    "n_test_rounds": 11702,
+    "n_test_series": 422,
+    "n_test_rounds_with_null": 11671,
+    "hit_team": {
+     "rate": 0.382,
+     "ci": [
+      0.366,
+      0.397
+     ]
+    },
+    "hit_league": {
+     "rate": 0.324,
+     "ci": [
+      0.309,
+      0.338
+     ]
+    },
+    "hit_null": {
+     "rate": 0.241,
+     "ci": [
+      0.231,
+      0.25
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.059,
+     "lo": 0.047,
+     "hi": 0.071
+    },
+    "team_minus_null": {
+     "point": 0.143,
+     "lo": 0.131,
+     "hi": 0.155
+    },
+    "supported": true
+   }
+  },
+  "dark-cover": {
+   "post": {
+    "n_team_scopes": 504,
+    "n_test_rounds": 7388,
+    "n_test_series": 615,
+    "n_test_rounds_with_null": 7373,
+    "hit_team": {
+     "rate": 0.128,
+     "ci": [
+      0.12,
+      0.136
+     ]
+    },
+    "hit_league": {
+     "rate": 0.148,
+     "ci": [
+      0.14,
+      0.156
+     ]
+    },
+    "hit_null": {
+     "rate": 0.101,
+     "ci": [
+      0.097,
+      0.105
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.02,
+     "lo": -0.028,
+     "hi": -0.012
+    },
+    "team_minus_null": {
+     "point": 0.027,
+     "lo": 0.02,
+     "hi": 0.034
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 611,
+    "n_test_rounds": 32524,
+    "n_test_series": 631,
+    "n_test_rounds_with_null": 32468,
+    "hit_team": {
+     "rate": 0.271,
+     "ci": [
+      0.264,
+      0.279
+     ]
+    },
+    "hit_league": {
+     "rate": 0.254,
+     "ci": [
+      0.247,
+      0.262
+     ]
+    },
+    "hit_null": {
+     "rate": 0.187,
+     "ci": [
+      0.183,
+      0.192
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.017,
+     "lo": 0.012,
+     "hi": 0.022
+    },
+    "team_minus_null": {
+     "point": 0.084,
+     "lo": 0.079,
+     "hi": 0.089
+    },
+    "supported": true
+   }
+  },
+  "dimensional-drift": {
+   "post": {
+    "n_team_scopes": 3,
+    "n_test_rounds": 5,
+    "n_test_series": 4,
+    "n_test_rounds_with_null": 0,
+    "hit_team": {
+     "rate": 0.4,
+     "ci": [
+      0.0,
+      0.75
+     ]
+    },
+    "hit_league": {
+     "rate": 0.4,
+     "ci": [
+      0.0,
+      0.75
+     ]
+    },
+    "hit_null": null,
+    "team_minus_league": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "team_minus_null": null,
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 86,
+    "n_test_rounds": 470,
+    "n_test_series": 170,
+    "n_test_rounds_with_null": 358,
+    "hit_team": {
+     "rate": 0.177,
+     "ci": [
+      0.138,
+      0.217
+     ]
+    },
+    "hit_league": {
+     "rate": 0.132,
+     "ci": [
+      0.096,
+      0.17
+     ]
+    },
+    "hit_null": {
+     "rate": 0.133,
+     "ci": [
+      0.108,
+      0.159
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.045,
+     "lo": 0.011,
+     "hi": 0.08
+    },
+    "team_minus_null": {
+     "point": 0.099,
+     "lo": 0.059,
+     "hi": 0.139
+    },
+    "supported": true
+   }
+  },
+  "double-tap": {
+   "post": {
+    "n_team_scopes": 10,
+    "n_test_rounds": 94,
+    "n_test_series": 36,
+    "n_test_rounds_with_null": 56,
+    "hit_team": {
+     "rate": 0.074,
+     "ci": [
+      0.012,
+      0.146
+     ]
+    },
+    "hit_league": {
+     "rate": 0.064,
+     "ci": [
+      0.01,
+      0.133
+     ]
+    },
+    "hit_null": {
+     "rate": 0.063,
+     "ci": [
+      0.021,
+      0.113
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.011,
+     "lo": 0.0,
+     "hi": 0.033
+    },
+    "team_minus_null": {
+     "point": 0.062,
+     "lo": -0.003,
+     "hi": 0.127
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 40,
+    "n_test_rounds": 1219,
+    "n_test_series": 68,
+    "n_test_rounds_with_null": 1122,
+    "hit_team": {
+     "rate": 0.107,
+     "ci": [
+      0.087,
+      0.128
+     ]
+    },
+    "hit_league": {
+     "rate": 0.086,
+     "ci": [
+      0.072,
+      0.103
+     ]
+    },
+    "hit_null": {
+     "rate": 0.07,
+     "ci": [
+      0.061,
+      0.079
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.021,
+     "lo": 0.003,
+     "hi": 0.038
+    },
+    "team_minus_null": {
+     "point": 0.046,
+     "lo": 0.028,
+     "hi": 0.066
+    },
+    "supported": true
+   }
+  },
+  "fakeout": {
+   "post": {
+    "n_team_scopes": 27,
+    "n_test_rounds": 139,
+    "n_test_series": 68,
+    "n_test_rounds_with_null": 86,
+    "hit_team": {
+     "rate": 0.129,
+     "ci": [
+      0.079,
+      0.181
+     ]
+    },
+    "hit_league": {
+     "rate": 0.086,
+     "ci": [
+      0.037,
+      0.143
+     ]
+    },
+    "hit_null": {
+     "rate": 0.109,
+     "ci": [
+      0.07,
+      0.157
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.043,
+     "lo": 0.0,
+     "hi": 0.085
+    },
+    "team_minus_null": {
+     "point": 0.101,
+     "lo": 0.052,
+     "hi": 0.153
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 181,
+    "n_test_rounds": 3785,
+    "n_test_series": 244,
+    "n_test_rounds_with_null": 3616,
+    "hit_team": {
+     "rate": 0.124,
+     "ci": [
+      0.11,
+      0.138
+     ]
+    },
+    "hit_league": {
+     "rate": 0.122,
+     "ci": [
+      0.109,
+      0.134
+     ]
+    },
+    "hit_null": {
+     "rate": 0.093,
+     "ci": [
+      0.085,
+      0.101
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.002,
+     "lo": -0.011,
+     "hi": 0.014
+    },
+    "team_minus_null": {
+     "point": 0.037,
+     "lo": 0.025,
+     "hi": 0.048
+    },
+    "supported": false
+   }
+  },
+  "fast-lane": {
+   "post": {
+    "n_team_scopes": 55,
+    "n_test_rounds": 252,
+    "n_test_series": 139,
+    "n_test_rounds_with_null": 195,
+    "hit_team": {
+     "rate": 0.071,
+     "ci": [
+      0.042,
+      0.107
+     ]
+    },
+    "hit_league": {
+     "rate": 0.063,
+     "ci": [
+      0.037,
+      0.095
+     ]
+    },
+    "hit_null": {
+     "rate": 0.049,
+     "ci": [
+      0.034,
+      0.065
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.008,
+     "lo": -0.025,
+     "hi": 0.044
+    },
+    "team_minus_null": {
+     "point": 0.044,
+     "lo": 0.008,
+     "hi": 0.083
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 262,
+    "n_test_rounds": 4788,
+    "n_test_series": 403,
+    "n_test_rounds_with_null": 4618,
+    "hit_team": {
+     "rate": 0.287,
+     "ci": [
+      0.267,
+      0.306
+     ]
+    },
+    "hit_league": {
+     "rate": 0.282,
+     "ci": [
+      0.264,
+      0.299
+     ]
+    },
+    "hit_null": {
+     "rate": 0.227,
+     "ci": [
+      0.212,
+      0.243
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.004,
+     "lo": -0.008,
+     "hi": 0.016
+    },
+    "team_minus_null": {
+     "point": 0.071,
+     "lo": 0.059,
+     "hi": 0.082
+    },
+    "supported": false
+   }
+  },
+  "fault-line": {
+   "post": {
+    "n_team_scopes": 202,
+    "n_test_rounds": 2384,
+    "n_test_series": 315,
+    "n_test_rounds_with_null": 2273,
+    "hit_team": {
+     "rate": 0.103,
+     "ci": [
+      0.089,
+      0.117
+     ]
+    },
+    "hit_league": {
+     "rate": 0.131,
+     "ci": [
+      0.116,
+      0.148
+     ]
+    },
+    "hit_null": {
+     "rate": 0.092,
+     "ci": [
+      0.084,
+      0.101
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.029,
+     "lo": -0.042,
+     "hi": -0.015
+    },
+    "team_minus_null": {
+     "point": 0.016,
+     "lo": 0.005,
+     "hi": 0.026
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 266,
+    "n_test_rounds": 10922,
+    "n_test_series": 345,
+    "n_test_rounds_with_null": 10900,
+    "hit_team": {
+     "rate": 0.241,
+     "ci": [
+      0.228,
+      0.254
+     ]
+    },
+    "hit_league": {
+     "rate": 0.24,
+     "ci": [
+      0.227,
+      0.252
+     ]
+    },
+    "hit_null": {
+     "rate": 0.187,
+     "ci": [
+      0.177,
+      0.197
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.002,
+     "lo": -0.007,
+     "hi": 0.01
+    },
+    "team_minus_null": {
+     "point": 0.055,
+     "lo": 0.048,
+     "hi": 0.062
+    },
+    "supported": false
+   }
+  },
+  "flash-drive": {
+   "post": {
+    "n_team_scopes": 62,
+    "n_test_rounds": 389,
+    "n_test_series": 109,
+    "n_test_rounds_with_null": 281,
+    "hit_team": {
+     "rate": 0.113,
+     "ci": [
+      0.08,
+      0.148
+     ]
+    },
+    "hit_league": {
+     "rate": 0.108,
+     "ci": [
+      0.074,
+      0.149
+     ]
+    },
+    "hit_null": {
+     "rate": 0.091,
+     "ci": [
+      0.069,
+      0.113
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.005,
+     "lo": -0.026,
+     "hi": 0.034
+    },
+    "team_minus_null": {
+     "point": 0.066,
+     "lo": 0.036,
+     "hi": 0.096
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 100,
+    "n_test_rounds": 2331,
+    "n_test_series": 150,
+    "n_test_rounds_with_null": 2233,
+    "hit_team": {
+     "rate": 0.249,
+     "ci": [
+      0.223,
+      0.275
+     ]
+    },
+    "hit_league": {
+     "rate": 0.232,
+     "ci": [
+      0.207,
+      0.258
+     ]
+    },
+    "hit_null": {
+     "rate": 0.178,
+     "ci": [
+      0.16,
+      0.199
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.018,
+     "lo": -0.003,
+     "hi": 0.04
+    },
+    "team_minus_null": {
+     "point": 0.076,
+     "lo": 0.057,
+     "hi": 0.096
+    },
+    "supported": false
+   }
+  },
+  "flashpoint": {
+   "post": {
+    "n_team_scopes": 197,
+    "n_test_rounds": 2236,
+    "n_test_series": 325,
+    "n_test_rounds_with_null": 2198,
+    "hit_team": {
+     "rate": 0.124,
+     "ci": [
+      0.109,
+      0.14
+     ]
+    },
+    "hit_league": {
+     "rate": 0.157,
+     "ci": [
+      0.139,
+      0.174
+     ]
+    },
+    "hit_null": {
+     "rate": 0.108,
+     "ci": [
+      0.098,
+      0.117
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.032,
+     "lo": -0.046,
+     "hi": -0.019
+    },
+    "team_minus_null": {
+     "point": 0.019,
+     "lo": 0.008,
+     "hi": 0.031
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 263,
+    "n_test_rounds": 8167,
+    "n_test_series": 344,
+    "n_test_rounds_with_null": 8145,
+    "hit_team": {
+     "rate": 0.19,
+     "ci": [
+      0.179,
+      0.2
+     ]
+    },
+    "hit_league": {
+     "rate": 0.174,
+     "ci": [
+      0.164,
+      0.184
+     ]
+    },
+    "hit_null": {
+     "rate": 0.129,
+     "ci": [
+      0.124,
+      0.135
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.016,
+     "lo": 0.006,
+     "hi": 0.025
+    },
+    "team_minus_null": {
+     "point": 0.061,
+     "lo": 0.053,
+     "hi": 0.069
+    },
+    "supported": true
+   }
+  },
+  "frag-ment": {
+   "post": {
+    "n_team_scopes": 25,
+    "n_test_rounds": 90,
+    "n_test_series": 48,
+    "n_test_rounds_with_null": 34,
+    "hit_team": {
+     "rate": 0.044,
+     "ci": [
+      0.01,
+      0.095
+     ]
+    },
+    "hit_league": {
+     "rate": 0.033,
+     "ci": [
+      0.0,
+      0.073
+     ]
+    },
+    "hit_null": {
+     "rate": 0.047,
+     "ci": [
+      0.01,
+      0.097
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.011,
+     "lo": -0.024,
+     "hi": 0.054
+    },
+    "team_minus_null": {
+     "point": 0.071,
+     "lo": -0.024,
+     "hi": 0.188
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 94,
+    "n_test_rounds": 1616,
+    "n_test_series": 150,
+    "n_test_rounds_with_null": 1470,
+    "hit_team": {
+     "rate": 0.152,
+     "ci": [
+      0.13,
+      0.174
+     ]
+    },
+    "hit_league": {
+     "rate": 0.117,
+     "ci": [
+      0.098,
+      0.136
+     ]
+    },
+    "hit_null": {
+     "rate": 0.103,
+     "ci": [
+      0.09,
+      0.116
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.035,
+     "lo": 0.016,
+     "hi": 0.053
+    },
+    "team_minus_null": {
+     "point": 0.062,
+     "lo": 0.044,
+     "hi": 0.08
+    },
+    "supported": true
+   }
+  },
+  "from-the-shadows": {
+   "post": {
+    "n_team_scopes": 0,
+    "n_test_rounds": 0,
+    "supported": null
+   },
+   "pre": {
+    "n_team_scopes": 235,
+    "n_test_rounds": 1575,
+    "n_test_series": 488,
+    "n_test_rounds_with_null": 1504,
+    "hit_team": {
+     "rate": 0.13,
+     "ci": [
+      0.114,
+      0.146
+     ]
+    },
+    "hit_league": {
+     "rate": 0.123,
+     "ci": [
+      0.106,
+      0.14
+     ]
+    },
+    "hit_null": {
+     "rate": 0.077,
+     "ci": [
+      0.07,
+      0.085
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.006,
+     "lo": -0.01,
+     "hi": 0.022
+    },
+    "team_minus_null": {
+     "point": 0.058,
+     "lo": 0.044,
+     "hi": 0.072
+    },
+    "supported": false
+   }
+  },
+  "gatecrash": {
+   "post": {
+    "n_team_scopes": 46,
+    "n_test_rounds": 272,
+    "n_test_series": 121,
+    "n_test_rounds_with_null": 136,
+    "hit_team": {
+     "rate": 0.055,
+     "ci": [
+      0.03,
+      0.085
+     ]
+    },
+    "hit_league": {
+     "rate": 0.055,
+     "ci": [
+      0.03,
+      0.085
+     ]
+    },
+    "hit_null": {
+     "rate": 0.038,
+     "ci": [
+      0.019,
+      0.063
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.0,
+     "lo": -0.011,
+     "hi": 0.011
+    },
+    "team_minus_null": {
+     "point": 0.072,
+     "lo": 0.031,
+     "hi": 0.118
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 202,
+    "n_test_rounds": 7230,
+    "n_test_series": 247,
+    "n_test_rounds_with_null": 7230,
+    "hit_team": {
+     "rate": 0.268,
+     "ci": [
+      0.25,
+      0.285
+     ]
+    },
+    "hit_league": {
+     "rate": 0.204,
+     "ci": [
+      0.19,
+      0.218
+     ]
+    },
+    "hit_null": {
+     "rate": 0.136,
+     "ci": [
+      0.129,
+      0.143
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.064,
+     "lo": 0.05,
+     "hi": 0.078
+    },
+    "team_minus_null": {
+     "point": 0.132,
+     "lo": 0.119,
+     "hi": 0.146
+    },
+    "supported": true
+   }
+  },
+  "gravity-well": {
+   "post": {
+    "n_team_scopes": 54,
+    "n_test_rounds": 534,
+    "n_test_series": 158,
+    "n_test_rounds_with_null": 424,
+    "hit_team": {
+     "rate": 0.079,
+     "ci": [
+      0.055,
+      0.103
+     ]
+    },
+    "hit_league": {
+     "rate": 0.109,
+     "ci": [
+      0.08,
+      0.136
+     ]
+    },
+    "hit_null": {
+     "rate": 0.075,
+     "ci": [
+      0.059,
+      0.09
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.03,
+     "lo": -0.049,
+     "hi": -0.011
+    },
+    "team_minus_null": {
+     "point": 0.024,
+     "lo": 0.001,
+     "hi": 0.049
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 90,
+    "n_test_rounds": 1243,
+    "n_test_series": 187,
+    "n_test_rounds_with_null": 1196,
+    "hit_team": {
+     "rate": 0.104,
+     "ci": [
+      0.088,
+      0.121
+     ]
+    },
+    "hit_league": {
+     "rate": 0.096,
+     "ci": [
+      0.08,
+      0.113
+     ]
+    },
+    "hit_null": {
+     "rate": 0.064,
+     "ci": [
+      0.056,
+      0.073
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.008,
+     "lo": -0.009,
+     "hi": 0.024
+    },
+    "team_minus_null": {
+     "point": 0.044,
+     "lo": 0.03,
+     "hi": 0.058
+    },
+    "supported": false
+   }
+  },
+  "gravnet": {
+   "post": {
+    "n_team_scopes": 38,
+    "n_test_rounds": 347,
+    "n_test_series": 76,
+    "n_test_rounds_with_null": 198,
+    "hit_team": {
+     "rate": 0.026,
+     "ci": [
+      0.011,
+      0.044
+     ]
+    },
+    "hit_league": {
+     "rate": 0.029,
+     "ci": [
+      0.013,
+      0.046
+     ]
+    },
+    "hit_null": {
+     "rate": 0.03,
+     "ci": [
+      0.014,
+      0.049
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.003,
+     "lo": -0.016,
+     "hi": 0.009
+    },
+    "team_minus_null": {
+     "point": 0.015,
+     "lo": -0.007,
+     "hi": 0.041
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 55,
+    "n_test_rounds": 1679,
+    "n_test_series": 98,
+    "n_test_rounds_with_null": 1638,
+    "hit_team": {
+     "rate": 0.375,
+     "ci": [
+      0.334,
+      0.417
+     ]
+    },
+    "hit_league": {
+     "rate": 0.31,
+     "ci": [
+      0.273,
+      0.349
+     ]
+    },
+    "hit_null": {
+     "rate": 0.231,
+     "ci": [
+      0.206,
+      0.254
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.066,
+     "lo": 0.034,
+     "hi": 0.098
+    },
+    "team_minus_null": {
+     "point": 0.151,
+     "lo": 0.117,
+     "hi": 0.184
+    },
+    "supported": true
+   }
+  },
+  "guided-salvo": {
+   "post": {
+    "n_team_scopes": 87,
+    "n_test_rounds": 716,
+    "n_test_series": 137,
+    "n_test_rounds_with_null": 635,
+    "hit_team": {
+     "rate": 0.084,
+     "ci": [
+      0.063,
+      0.105
+     ]
+    },
+    "hit_league": {
+     "rate": 0.075,
+     "ci": [
+      0.057,
+      0.095
+     ]
+    },
+    "hit_null": {
+     "rate": 0.056,
+     "ci": [
+      0.046,
+      0.067
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.008,
+     "lo": -0.015,
+     "hi": 0.032
+    },
+    "team_minus_null": {
+     "point": 0.038,
+     "lo": 0.017,
+     "hi": 0.061
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 144,
+    "n_test_rounds": 4616,
+    "n_test_series": 171,
+    "n_test_rounds_with_null": 4591,
+    "hit_team": {
+     "rate": 0.324,
+     "ci": [
+      0.301,
+      0.347
+     ]
+    },
+    "hit_league": {
+     "rate": 0.285,
+     "ci": [
+      0.264,
+      0.306
+     ]
+    },
+    "hit_null": {
+     "rate": 0.221,
+     "ci": [
+      0.207,
+      0.235
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.039,
+     "lo": 0.023,
+     "hi": 0.053
+    },
+    "team_minus_null": {
+     "point": 0.104,
+     "lo": 0.088,
+     "hi": 0.12
+    },
+    "supported": true
+   }
+  },
+  "guiding-light": {
+   "post": {
+    "n_team_scopes": 83,
+    "n_test_rounds": 749,
+    "n_test_series": 156,
+    "n_test_rounds_with_null": 698,
+    "hit_team": {
+     "rate": 0.139,
+     "ci": [
+      0.114,
+      0.164
+     ]
+    },
+    "hit_league": {
+     "rate": 0.166,
+     "ci": [
+      0.14,
+      0.193
+     ]
+    },
+    "hit_null": {
+     "rate": 0.121,
+     "ci": [
+      0.105,
+      0.137
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.027,
+     "lo": -0.054,
+     "hi": -0.003
+    },
+    "team_minus_null": {
+     "point": 0.028,
+     "lo": 0.002,
+     "hi": 0.053
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 120,
+    "n_test_rounds": 4298,
+    "n_test_series": 178,
+    "n_test_rounds_with_null": 4226,
+    "hit_team": {
+     "rate": 0.356,
+     "ci": [
+      0.333,
+      0.381
+     ]
+    },
+    "hit_league": {
+     "rate": 0.348,
+     "ci": [
+      0.327,
+      0.369
+     ]
+    },
+    "hit_null": {
+     "rate": 0.278,
+     "ci": [
+      0.263,
+      0.293
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.009,
+     "lo": -0.006,
+     "hi": 0.023
+    },
+    "team_minus_null": {
+     "point": 0.084,
+     "lo": 0.07,
+     "hi": 0.099
+    },
+    "supported": false
+   }
+  },
+  "haunt": {
+   "post": {
+    "n_team_scopes": 223,
+    "n_test_rounds": 2338,
+    "n_test_series": 381,
+    "n_test_rounds_with_null": 2213,
+    "hit_team": {
+     "rate": 0.074,
+     "ci": [
+      0.063,
+      0.086
+     ]
+    },
+    "hit_league": {
+     "rate": 0.09,
+     "ci": [
+      0.079,
+      0.102
+     ]
+    },
+    "hit_null": {
+     "rate": 0.054,
+     "ci": [
+      0.05,
+      0.059
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.016,
+     "lo": -0.028,
+     "hi": -0.004
+    },
+    "team_minus_null": {
+     "point": 0.024,
+     "lo": 0.014,
+     "hi": 0.034
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 302,
+    "n_test_rounds": 12338,
+    "n_test_series": 417,
+    "n_test_rounds_with_null": 12267,
+    "hit_team": {
+     "rate": 0.452,
+     "ci": [
+      0.436,
+      0.468
+     ]
+    },
+    "hit_league": {
+     "rate": 0.399,
+     "ci": [
+      0.383,
+      0.415
+     ]
+    },
+    "hit_null": {
+     "rate": 0.321,
+     "ci": [
+      0.307,
+      0.334
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.053,
+     "lo": 0.042,
+     "hi": 0.064
+    },
+    "team_minus_null": {
+     "point": 0.133,
+     "lo": 0.123,
+     "hi": 0.144
+    },
+    "supported": true
+   }
+  },
+  "headhunter": {
+   "post": {
+    "n_team_scopes": 40,
+    "n_test_rounds": 255,
+    "n_test_series": 84,
+    "n_test_rounds_with_null": 117,
+    "hit_team": {
+     "rate": 0.024,
+     "ci": [
+      0.008,
+      0.04
+     ]
+    },
+    "hit_league": {
+     "rate": 0.008,
+     "ci": [
+      0.0,
+      0.019
+     ]
+    },
+    "hit_null": {
+     "rate": 0.012,
+     "ci": [
+      0.002,
+      0.024
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.016,
+     "lo": 0.004,
+     "hi": 0.031
+    },
+    "team_minus_null": {
+     "point": 0.031,
+     "lo": 0.007,
+     "hi": 0.058
+    },
+    "supported": true
+   },
+   "pre": {
+    "n_team_scopes": 97,
+    "n_test_rounds": 950,
+    "n_test_series": 138,
+    "n_test_rounds_with_null": 848,
+    "hit_team": {
+     "rate": 0.058,
+     "ci": [
+      0.044,
+      0.071
+     ]
+    },
+    "hit_league": {
+     "rate": 0.066,
+     "ci": [
+      0.051,
+      0.082
+     ]
+    },
+    "hit_null": {
+     "rate": 0.042,
+     "ci": [
+      0.033,
+      0.05
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.008,
+     "lo": -0.023,
+     "hi": 0.006
+    },
+    "team_minus_null": {
+     "point": 0.023,
+     "lo": 0.009,
+     "hi": 0.038
+    },
+    "supported": false
+   }
+  },
+  "high-gear": {
+   "post": {
+    "n_team_scopes": 196,
+    "n_test_rounds": 1815,
+    "n_test_series": 354,
+    "n_test_rounds_with_null": 1618,
+    "hit_team": {
+     "rate": 0.08,
+     "ci": [
+      0.066,
+      0.094
+     ]
+    },
+    "hit_league": {
+     "rate": 0.093,
+     "ci": [
+      0.079,
+      0.107
+     ]
+    },
+    "hit_null": {
+     "rate": 0.065,
+     "ci": [
+      0.058,
+      0.072
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.013,
+     "lo": -0.027,
+     "hi": 0.001
+    },
+    "team_minus_null": {
+     "point": 0.025,
+     "lo": 0.012,
+     "hi": 0.038
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 315,
+    "n_test_rounds": 10144,
+    "n_test_series": 411,
+    "n_test_rounds_with_null": 10113,
+    "hit_team": {
+     "rate": 0.216,
+     "ci": [
+      0.202,
+      0.23
+     ]
+    },
+    "hit_league": {
+     "rate": 0.193,
+     "ci": [
+      0.18,
+      0.207
+     ]
+    },
+    "hit_null": {
+     "rate": 0.126,
+     "ci": [
+      0.119,
+      0.134
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.023,
+     "lo": 0.014,
+     "hi": 0.031
+    },
+    "team_minus_null": {
+     "point": 0.09,
+     "lo": 0.08,
+     "hi": 0.1
+    },
+    "supported": true
+   }
+  },
+  "hot-hands": {
+   "post": {
+    "n_team_scopes": 14,
+    "n_test_rounds": 48,
+    "n_test_series": 27,
+    "n_test_rounds_with_null": 27,
+    "hit_team": {
+     "rate": 0.042,
+     "ci": [
+      0.0,
+      0.104
+     ]
+    },
+    "hit_league": {
+     "rate": 0.042,
+     "ci": [
+      0.0,
+      0.104
+     ]
+    },
+    "hit_null": {
+     "rate": 0.024,
+     "ci": [
+      0.0,
+      0.061
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "team_minus_null": {
+     "point": 0.05,
+     "lo": 0.0,
+     "hi": 0.123
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 69,
+    "n_test_rounds": 1433,
+    "n_test_series": 99,
+    "n_test_rounds_with_null": 1387,
+    "hit_team": {
+     "rate": 0.227,
+     "ci": [
+      0.195,
+      0.26
+     ]
+    },
+    "hit_league": {
+     "rate": 0.191,
+     "ci": [
+      0.162,
+      0.222
+     ]
+    },
+    "hit_null": {
+     "rate": 0.135,
+     "ci": [
+      0.118,
+      0.152
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.036,
+     "lo": 0.007,
+     "hi": 0.063
+    },
+    "team_minus_null": {
+     "point": 0.099,
+     "lo": 0.073,
+     "hi": 0.124
+    },
+    "supported": true
+   }
+  },
+  "hunter's-fury": {
+   "post": {
+    "n_team_scopes": 18,
+    "n_test_rounds": 104,
+    "n_test_series": 76,
+    "n_test_rounds_with_null": 87,
+    "hit_team": {
+     "rate": 0.087,
+     "ci": [
+      0.038,
+      0.14
+     ]
+    },
+    "hit_league": {
+     "rate": 0.087,
+     "ci": [
+      0.038,
+      0.141
+     ]
+    },
+    "hit_null": {
+     "rate": 0.044,
+     "ci": [
+      0.02,
+      0.076
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.0,
+     "lo": -0.037,
+     "hi": 0.039
+    },
+    "team_minus_null": {
+     "point": 0.059,
+     "lo": 0.007,
+     "hi": 0.122
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 156,
+    "n_test_rounds": 1053,
+    "n_test_series": 360,
+    "n_test_rounds_with_null": 966,
+    "hit_team": {
+     "rate": 0.132,
+     "ci": [
+      0.112,
+      0.153
+     ]
+    },
+    "hit_league": {
+     "rate": 0.13,
+     "ci": [
+      0.11,
+      0.15
+     ]
+    },
+    "hit_null": {
+     "rate": 0.088,
+     "ci": [
+      0.08,
+      0.097
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.002,
+     "lo": -0.02,
+     "hi": 0.023
+    },
+    "team_minus_null": {
+     "point": 0.056,
+     "lo": 0.038,
+     "hi": 0.075
+    },
+    "supported": false
+   }
+  },
+  "incendiary": {
+   "post": {
+    "n_team_scopes": 27,
+    "n_test_rounds": 210,
+    "n_test_series": 84,
+    "n_test_rounds_with_null": 194,
+    "hit_team": {
+     "rate": 0.2,
+     "ci": [
+      0.14,
+      0.259
+     ]
+    },
+    "hit_league": {
+     "rate": 0.129,
+     "ci": [
+      0.086,
+      0.173
+     ]
+    },
+    "hit_null": {
+     "rate": 0.092,
+     "ci": [
+      0.07,
+      0.117
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.071,
+     "lo": 0.009,
+     "hi": 0.143
+    },
+    "team_minus_null": {
+     "point": 0.124,
+     "lo": 0.071,
+     "hi": 0.179
+    },
+    "supported": true
+   },
+   "pre": {
+    "n_team_scopes": 89,
+    "n_test_rounds": 1301,
+    "n_test_series": 137,
+    "n_test_rounds_with_null": 1260,
+    "hit_team": {
+     "rate": 0.212,
+     "ci": [
+      0.184,
+      0.24
+     ]
+    },
+    "hit_league": {
+     "rate": 0.203,
+     "ci": [
+      0.176,
+      0.23
+     ]
+    },
+    "hit_null": {
+     "rate": 0.124,
+     "ci": [
+      0.113,
+      0.136
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.009,
+     "lo": -0.018,
+     "hi": 0.035
+    },
+    "team_minus_null": {
+     "point": 0.084,
+     "lo": 0.061,
+     "hi": 0.108
+    },
+    "supported": false
+   }
+  },
+  "light-speed": {
+   "post": {
+    "n_team_scopes": 2,
+    "n_test_rounds": 6,
+    "n_test_series": 3,
+    "n_test_rounds_with_null": 5,
+    "hit_team": {
+     "rate": 0.167,
+     "ci": [
+      0.0,
+      0.333
+     ]
+    },
+    "hit_league": {
+     "rate": 0.167,
+     "ci": [
+      0.0,
+      0.333
+     ]
+    },
+    "hit_null": {
+     "rate": 0.2,
+     "ci": [
+      0.0,
+      0.333
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "team_minus_null": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 67,
+    "n_test_rounds": 990,
+    "n_test_series": 83,
+    "n_test_rounds_with_null": 888,
+    "hit_team": {
+     "rate": 0.26,
+     "ci": [
+      0.23,
+      0.292
+     ]
+    },
+    "hit_league": {
+     "rate": 0.251,
+     "ci": [
+      0.219,
+      0.281
+     ]
+    },
+    "hit_null": {
+     "rate": 0.234,
+     "ci": [
+      0.21,
+      0.259
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.009,
+     "lo": -0.018,
+     "hi": 0.037
+    },
+    "team_minus_null": {
+     "point": 0.053,
+     "lo": 0.025,
+     "hi": 0.081
+    },
+    "supported": false
+   }
+  },
+  "lockdown": {
+   "post": {
+    "n_team_scopes": 6,
+    "n_test_rounds": 22,
+    "n_test_series": 18,
+    "n_test_rounds_with_null": 17,
+    "hit_team": {
+     "rate": 0.455,
+     "ci": [
+      0.285,
+      0.632
+     ]
+    },
+    "hit_league": {
+     "rate": 0.364,
+     "ci": [
+      0.19,
+      0.522
+     ]
+    },
+    "hit_null": {
+     "rate": 0.353,
+     "ci": [
+      0.143,
+      0.529
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.091,
+     "lo": 0.0,
+     "hi": 0.238
+    },
+    "team_minus_null": {
+     "point": 0.118,
+     "lo": 0.0,
+     "hi": 0.294
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 31,
+    "n_test_rounds": 126,
+    "n_test_series": 90,
+    "n_test_rounds_with_null": 115,
+    "hit_team": {
+     "rate": 0.635,
+     "ci": [
+      0.548,
+      0.711
+     ]
+    },
+    "hit_league": {
+     "rate": 0.611,
+     "ci": [
+      0.532,
+      0.69
+     ]
+    },
+    "hit_null": {
+     "rate": 0.489,
+     "ci": [
+      0.418,
+      0.554
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.024,
+     "lo": -0.033,
+     "hi": 0.079
+    },
+    "team_minus_null": {
+     "point": 0.163,
+     "lo": 0.098,
+     "hi": 0.231
+    },
+    "supported": false
+   }
+  },
+  "nanoswarm": {
+   "post": {
+    "n_team_scopes": 45,
+    "n_test_rounds": 417,
+    "n_test_series": 148,
+    "n_test_rounds_with_null": 408,
+    "hit_team": {
+     "rate": 0.206,
+     "ci": [
+      0.167,
+      0.248
+     ]
+    },
+    "hit_league": {
+     "rate": 0.237,
+     "ci": [
+      0.194,
+      0.28
+     ]
+    },
+    "hit_null": {
+     "rate": 0.159,
+     "ci": [
+      0.137,
+      0.181
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.031,
+     "lo": -0.063,
+     "hi": 0.0
+    },
+    "team_minus_null": {
+     "point": 0.052,
+     "lo": 0.02,
+     "hi": 0.082
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 163,
+    "n_test_rounds": 5279,
+    "n_test_series": 258,
+    "n_test_rounds_with_null": 5279,
+    "hit_team": {
+     "rate": 0.388,
+     "ci": [
+      0.365,
+      0.408
+     ]
+    },
+    "hit_league": {
+     "rate": 0.339,
+     "ci": [
+      0.319,
+      0.358
+     ]
+    },
+    "hit_null": {
+     "rate": 0.227,
+     "ci": [
+      0.217,
+      0.236
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.049,
+     "lo": 0.032,
+     "hi": 0.067
+    },
+    "team_minus_null": {
+     "point": 0.162,
+     "lo": 0.143,
+     "hi": 0.179
+    },
+    "supported": true
+   }
+  },
+  "nebula-dissipate": {
+   "post": {
+    "n_team_scopes": 79,
+    "n_test_rounds": 834,
+    "n_test_series": 173,
+    "n_test_rounds_with_null": 764,
+    "hit_team": {
+     "rate": 0.102,
+     "ci": [
+      0.081,
+      0.125
+     ]
+    },
+    "hit_league": {
+     "rate": 0.1,
+     "ci": [
+      0.08,
+      0.122
+     ]
+    },
+    "hit_null": {
+     "rate": 0.068,
+     "ci": [
+      0.059,
+      0.077
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.002,
+     "lo": -0.018,
+     "hi": 0.023
+    },
+    "team_minus_null": {
+     "point": 0.043,
+     "lo": 0.023,
+     "hi": 0.064
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 150,
+    "n_test_rounds": 5948,
+    "n_test_series": 218,
+    "n_test_rounds_with_null": 5948,
+    "hit_team": {
+     "rate": 0.18,
+     "ci": [
+      0.167,
+      0.194
+     ]
+    },
+    "hit_league": {
+     "rate": 0.179,
+     "ci": [
+      0.168,
+      0.191
+     ]
+    },
+    "hit_null": {
+     "rate": 0.134,
+     "ci": [
+      0.125,
+      0.143
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.002,
+     "lo": -0.009,
+     "hi": 0.014
+    },
+    "team_minus_null": {
+     "point": 0.046,
+     "lo": 0.037,
+     "hi": 0.057
+    },
+    "supported": false
+   }
+  },
+  "neural-theft": {
+   "post": {
+    "n_team_scopes": 10,
+    "n_test_rounds": 28,
+    "n_test_series": 26,
+    "n_test_rounds_with_null": 14,
+    "hit_team": {
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "hit_league": {
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "hit_null": {
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "team_minus_null": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 106,
+    "n_test_rounds": 715,
+    "n_test_series": 298,
+    "n_test_rounds_with_null": 441,
+    "hit_team": {
+     "rate": 0.025,
+     "ci": [
+      0.014,
+      0.037
+     ]
+    },
+    "hit_league": {
+     "rate": 0.031,
+     "ci": [
+      0.019,
+      0.045
+     ]
+    },
+    "hit_null": {
+     "rate": 0.023,
+     "ci": [
+      0.017,
+      0.029
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.006,
+     "lo": -0.017,
+     "hi": 0.006
+    },
+    "team_minus_null": {
+     "point": 0.018,
+     "lo": 0.003,
+     "hi": 0.036
+    },
+    "supported": false
+   }
+  },
+  "nightfall": {
+   "post": {
+    "n_team_scopes": 16,
+    "n_test_rounds": 70,
+    "n_test_series": 57,
+    "n_test_rounds_with_null": 54,
+    "hit_team": {
+     "rate": 0.029,
+     "ci": [
+      0.0,
+      0.076
+     ]
+    },
+    "hit_league": {
+     "rate": 0.029,
+     "ci": [
+      0.0,
+      0.072
+     ]
+    },
+    "hit_null": {
+     "rate": 0.024,
+     "ci": [
+      0.001,
+      0.064
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.0,
+     "lo": -0.056,
+     "hi": 0.059
+    },
+    "team_minus_null": {
+     "point": 0.013,
+     "lo": -0.044,
+     "hi": 0.08
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 127,
+    "n_test_rounds": 737,
+    "n_test_series": 278,
+    "n_test_rounds_with_null": 670,
+    "hit_team": {
+     "rate": 0.16,
+     "ci": [
+      0.134,
+      0.187
+     ]
+    },
+    "hit_league": {
+     "rate": 0.174,
+     "ci": [
+      0.146,
+      0.199
+     ]
+    },
+    "hit_null": {
+     "rate": 0.112,
+     "ci": [
+      0.096,
+      0.128
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.014,
+     "lo": -0.037,
+     "hi": 0.01
+    },
+    "team_minus_null": {
+     "point": 0.064,
+     "lo": 0.043,
+     "hi": 0.088
+    },
+    "supported": false
+   }
+  },
+  "nova-pulse": {
+   "post": {
+    "n_team_scopes": 40,
+    "n_test_rounds": 310,
+    "n_test_series": 123,
+    "n_test_rounds_with_null": 234,
+    "hit_team": {
+     "rate": 0.071,
+     "ci": [
+      0.043,
+      0.096
+     ]
+    },
+    "hit_league": {
+     "rate": 0.071,
+     "ci": [
+      0.045,
+      0.098
+     ]
+    },
+    "hit_null": {
+     "rate": 0.044,
+     "ci": [
+      0.028,
+      0.06
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.0,
+     "lo": -0.025,
+     "hi": 0.024
+    },
+    "team_minus_null": {
+     "point": 0.05,
+     "lo": 0.024,
+     "hi": 0.082
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 115,
+    "n_test_rounds": 1825,
+    "n_test_series": 204,
+    "n_test_rounds_with_null": 1730,
+    "hit_team": {
+     "rate": 0.097,
+     "ci": [
+      0.081,
+      0.114
+     ]
+    },
+    "hit_league": {
+     "rate": 0.105,
+     "ci": [
+      0.091,
+      0.122
+     ]
+    },
+    "hit_null": {
+     "rate": 0.074,
+     "ci": [
+      0.067,
+      0.081
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.008,
+     "lo": -0.024,
+     "hi": 0.009
+    },
+    "team_minus_null": {
+     "point": 0.029,
+     "lo": 0.015,
+     "hi": 0.042
+    },
+    "supported": false
+   }
+  },
+  "null-cmd": {
+   "post": {
+    "n_team_scopes": 1,
+    "n_test_rounds": 2,
+    "n_test_series": 2,
+    "n_test_rounds_with_null": 0,
+    "hit_team": {
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "hit_league": {
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "hit_null": null,
+    "team_minus_league": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "team_minus_null": null,
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 30,
+    "n_test_rounds": 133,
+    "n_test_series": 74,
+    "n_test_rounds_with_null": 78,
+    "hit_team": {
+     "rate": 0.06,
+     "ci": [
+      0.023,
+      0.104
+     ]
+    },
+    "hit_league": {
+     "rate": 0.12,
+     "ci": [
+      0.062,
+      0.185
+     ]
+    },
+    "hit_null": {
+     "rate": 0.1,
+     "ci": [
+      0.056,
+      0.147
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.06,
+     "lo": -0.123,
+     "hi": -0.007
+    },
+    "team_minus_null": {
+     "point": 0.003,
+     "lo": -0.063,
+     "hi": 0.07
+    },
+    "supported": false
+   }
+  },
+  "owl-drone": {
+   "post": {
+    "n_team_scopes": 119,
+    "n_test_rounds": 778,
+    "n_test_series": 289,
+    "n_test_rounds_with_null": 767,
+    "hit_team": {
+     "rate": 0.287,
+     "ci": [
+      0.254,
+      0.32
+     ]
+    },
+    "hit_league": {
+     "rate": 0.303,
+     "ci": [
+      0.269,
+      0.336
+     ]
+    },
+    "hit_null": {
+     "rate": 0.219,
+     "ci": [
+      0.2,
+      0.239
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.017,
+     "lo": -0.045,
+     "hi": 0.012
+    },
+    "team_minus_null": {
+     "point": 0.072,
+     "lo": 0.046,
+     "hi": 0.098
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 408,
+    "n_test_rounds": 11052,
+    "n_test_series": 514,
+    "n_test_rounds_with_null": 11044,
+    "hit_team": {
+     "rate": 0.349,
+     "ci": [
+      0.337,
+      0.361
+     ]
+    },
+    "hit_league": {
+     "rate": 0.346,
+     "ci": [
+      0.336,
+      0.357
+     ]
+    },
+    "hit_null": {
+     "rate": 0.269,
+     "ci": [
+      0.261,
+      0.276
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.003,
+     "lo": -0.007,
+     "hi": 0.013
+    },
+    "team_minus_null": {
+     "point": 0.081,
+     "lo": 0.072,
+     "hi": 0.089
+    },
+    "supported": false
+   }
+  },
+  "paint-shells": {
+   "post": {
+    "n_team_scopes": 125,
+    "n_test_rounds": 990,
+    "n_test_series": 283,
+    "n_test_rounds_with_null": 896,
+    "hit_team": {
+     "rate": 0.06,
+     "ci": [
+      0.046,
+      0.075
+     ]
+    },
+    "hit_league": {
+     "rate": 0.088,
+     "ci": [
+      0.071,
+      0.107
+     ]
+    },
+    "hit_null": {
+     "rate": 0.052,
+     "ci": [
+      0.044,
+      0.059
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.028,
+     "lo": -0.045,
+     "hi": -0.012
+    },
+    "team_minus_null": {
+     "point": 0.014,
+     "lo": -0.001,
+     "hi": 0.029
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 237,
+    "n_test_rounds": 6827,
+    "n_test_series": 359,
+    "n_test_rounds_with_null": 6808,
+    "hit_team": {
+     "rate": 0.204,
+     "ci": [
+      0.191,
+      0.217
+     ]
+    },
+    "hit_league": {
+     "rate": 0.205,
+     "ci": [
+      0.192,
+      0.217
+     ]
+    },
+    "hit_null": {
+     "rate": 0.159,
+     "ci": [
+      0.15,
+      0.169
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.001,
+     "lo": -0.01,
+     "hi": 0.008
+    },
+    "team_minus_null": {
+     "point": 0.045,
+     "lo": 0.037,
+     "hi": 0.053
+    },
+    "supported": false
+   }
+  },
+  "paranoia": {
+   "post": {
+    "n_team_scopes": 369,
+    "n_test_rounds": 4034,
+    "n_test_series": 577,
+    "n_test_rounds_with_null": 3995,
+    "hit_team": {
+     "rate": 0.18,
+     "ci": [
+      0.167,
+      0.194
+     ]
+    },
+    "hit_league": {
+     "rate": 0.202,
+     "ci": [
+      0.189,
+      0.217
+     ]
+    },
+    "hit_null": {
+     "rate": 0.13,
+     "ci": [
+      0.123,
+      0.138
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.022,
+     "lo": -0.033,
+     "hi": -0.011
+    },
+    "team_minus_null": {
+     "point": 0.052,
+     "lo": 0.043,
+     "hi": 0.061
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 603,
+    "n_test_rounds": 18090,
+    "n_test_series": 631,
+    "n_test_rounds_with_null": 18054,
+    "hit_team": {
+     "rate": 0.194,
+     "ci": [
+      0.187,
+      0.201
+     ]
+    },
+    "hit_league": {
+     "rate": 0.2,
+     "ci": [
+      0.193,
+      0.207
+     ]
+    },
+    "hit_null": {
+     "rate": 0.149,
+     "ci": [
+      0.145,
+      0.154
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.006,
+     "lo": -0.012,
+     "hi": -0.001
+    },
+    "team_minus_null": {
+     "point": 0.045,
+     "lo": 0.04,
+     "hi": 0.05
+    },
+    "supported": false
+   }
+  },
+  "poison-cloud": {
+   "post": {
+    "n_team_scopes": 12,
+    "n_test_rounds": 64,
+    "n_test_series": 39,
+    "n_test_rounds_with_null": 33,
+    "hit_team": {
+     "rate": 0.016,
+     "ci": [
+      0.0,
+      0.052
+     ]
+    },
+    "hit_league": {
+     "rate": 0.016,
+     "ci": [
+      0.0,
+      0.052
+     ]
+    },
+    "hit_null": {
+     "rate": 0.039,
+     "ci": [
+      0.003,
+      0.107
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "team_minus_null": {
+     "point": -0.009,
+     "lo": -0.018,
+     "hi": 0.0
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 369,
+    "n_test_rounds": 14071,
+    "n_test_series": 448,
+    "n_test_rounds_with_null": 13993,
+    "hit_team": {
+     "rate": 0.688,
+     "ci": [
+      0.673,
+      0.702
+     ]
+    },
+    "hit_league": {
+     "rate": 0.526,
+     "ci": [
+      0.508,
+      0.543
+     ]
+    },
+    "hit_null": {
+     "rate": 0.412,
+     "ci": [
+      0.399,
+      0.426
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.162,
+     "lo": 0.145,
+     "hi": 0.178
+    },
+    "team_minus_null": {
+     "point": 0.275,
+     "lo": 0.261,
+     "hi": 0.29
+    },
+    "supported": true
+   }
+  },
+  "prowler": {
+   "post": {
+    "n_team_scopes": 142,
+    "n_test_rounds": 1011,
+    "n_test_series": 294,
+    "n_test_rounds_with_null": 939,
+    "hit_team": {
+     "rate": 0.114,
+     "ci": [
+      0.095,
+      0.134
+     ]
+    },
+    "hit_league": {
+     "rate": 0.142,
+     "ci": [
+      0.119,
+      0.167
+     ]
+    },
+    "hit_null": {
+     "rate": 0.093,
+     "ci": [
+      0.082,
+      0.104
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.029,
+     "lo": -0.048,
+     "hi": -0.008
+    },
+    "team_minus_null": {
+     "point": 0.03,
+     "lo": 0.013,
+     "hi": 0.046
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 300,
+    "n_test_rounds": 11809,
+    "n_test_series": 417,
+    "n_test_rounds_with_null": 11752,
+    "hit_team": {
+     "rate": 0.329,
+     "ci": [
+      0.317,
+      0.342
+     ]
+    },
+    "hit_league": {
+     "rate": 0.32,
+     "ci": [
+      0.309,
+      0.332
+     ]
+    },
+    "hit_null": {
+     "rate": 0.26,
+     "ci": [
+      0.252,
+      0.268
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.009,
+     "lo": -0.001,
+     "hi": 0.018
+    },
+    "team_minus_null": {
+     "point": 0.068,
+     "lo": 0.06,
+     "hi": 0.077
+    },
+    "supported": false
+   }
+  },
+  "razorvine": {
+   "post": {
+    "n_team_scopes": 39,
+    "n_test_rounds": 232,
+    "n_test_series": 110,
+    "n_test_rounds_with_null": 186,
+    "hit_team": {
+     "rate": 0.138,
+     "ci": [
+      0.091,
+      0.191
+     ]
+    },
+    "hit_league": {
+     "rate": 0.129,
+     "ci": [
+      0.088,
+      0.177
+     ]
+    },
+    "hit_null": {
+     "rate": 0.086,
+     "ci": [
+      0.061,
+      0.111
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.009,
+     "lo": -0.023,
+     "hi": 0.041
+    },
+    "team_minus_null": {
+     "point": 0.08,
+     "lo": 0.038,
+     "hi": 0.125
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 209,
+    "n_test_rounds": 6442,
+    "n_test_series": 315,
+    "n_test_rounds_with_null": 6430,
+    "hit_team": {
+     "rate": 0.366,
+     "ci": [
+      0.349,
+      0.384
+     ]
+    },
+    "hit_league": {
+     "rate": 0.291,
+     "ci": [
+      0.277,
+      0.304
+     ]
+    },
+    "hit_null": {
+     "rate": 0.225,
+     "ci": [
+      0.216,
+      0.235
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.075,
+     "lo": 0.059,
+     "hi": 0.091
+    },
+    "team_minus_null": {
+     "point": 0.141,
+     "lo": 0.126,
+     "hi": 0.157
+    },
+    "supported": true
+   }
+  },
+  "recon-bolt": {
+   "post": {
+    "n_team_scopes": 309,
+    "n_test_rounds": 3631,
+    "n_test_series": 477,
+    "n_test_rounds_with_null": 3464,
+    "hit_team": {
+     "rate": 0.112,
+     "ci": [
+      0.102,
+      0.123
+     ]
+    },
+    "hit_league": {
+     "rate": 0.137,
+     "ci": [
+      0.126,
+      0.148
+     ]
+    },
+    "hit_null": {
+     "rate": 0.093,
+     "ci": [
+      0.087,
+      0.099
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.025,
+     "lo": -0.035,
+     "hi": -0.015
+    },
+    "team_minus_null": {
+     "point": 0.025,
+     "lo": 0.015,
+     "hi": 0.034
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 420,
+    "n_test_rounds": 19127,
+    "n_test_series": 514,
+    "n_test_rounds_with_null": 19127,
+    "hit_team": {
+     "rate": 0.447,
+     "ci": [
+      0.434,
+      0.46
+     ]
+    },
+    "hit_league": {
+     "rate": 0.411,
+     "ci": [
+      0.397,
+      0.425
+     ]
+    },
+    "hit_null": {
+     "rate": 0.318,
+     "ci": [
+      0.307,
+      0.329
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.036,
+     "lo": 0.028,
+     "hi": 0.044
+    },
+    "team_minus_null": {
+     "point": 0.129,
+     "lo": 0.121,
+     "hi": 0.137
+    },
+    "supported": true
+   }
+  },
+  "refract": {
+   "post": {
+    "n_team_scopes": 13,
+    "n_test_rounds": 43,
+    "n_test_series": 24,
+    "n_test_rounds_with_null": 8,
+    "hit_team": {
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "hit_league": {
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "hit_null": {
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "team_minus_null": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 72,
+    "n_test_rounds": 1759,
+    "n_test_series": 84,
+    "n_test_rounds_with_null": 1745,
+    "hit_team": {
+     "rate": 0.301,
+     "ci": [
+      0.274,
+      0.329
+     ]
+    },
+    "hit_league": {
+     "rate": 0.294,
+     "ci": [
+      0.27,
+      0.317
+     ]
+    },
+    "hit_null": {
+     "rate": 0.246,
+     "ci": [
+      0.225,
+      0.266
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.007,
+     "lo": -0.012,
+     "hi": 0.027
+    },
+    "team_minus_null": {
+     "point": 0.054,
+     "lo": 0.036,
+     "hi": 0.073
+    },
+    "supported": false
+   }
+  },
+  "regrowth": {
+   "post": {
+    "n_team_scopes": 7,
+    "n_test_rounds": 17,
+    "n_test_series": 16,
+    "n_test_rounds_with_null": 14,
+    "hit_team": {
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "hit_league": {
+     "rate": 0.059,
+     "ci": [
+      0.0,
+      0.188
+     ]
+    },
+    "hit_null": {
+     "rate": 0.036,
+     "ci": [
+      0.0,
+      0.115
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.059,
+     "lo": -0.188,
+     "hi": 0.0
+    },
+    "team_minus_null": {
+     "point": -0.036,
+     "lo": -0.115,
+     "hi": 0.0
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 63,
+    "n_test_rounds": 511,
+    "n_test_series": 137,
+    "n_test_rounds_with_null": 402,
+    "hit_team": {
+     "rate": 0.018,
+     "ci": [
+      0.007,
+      0.03
+     ]
+    },
+    "hit_league": {
+     "rate": 0.025,
+     "ci": [
+      0.013,
+      0.039
+     ]
+    },
+    "hit_null": {
+     "rate": 0.017,
+     "ci": [
+      0.011,
+      0.023
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.008,
+     "lo": -0.022,
+     "hi": 0.006
+    },
+    "team_minus_null": {
+     "point": 0.005,
+     "lo": -0.008,
+     "hi": 0.02
+    },
+    "supported": false
+   }
+  },
+  "relay-bolt": {
+   "post": {
+    "n_team_scopes": 139,
+    "n_test_rounds": 904,
+    "n_test_series": 282,
+    "n_test_rounds_with_null": 772,
+    "hit_team": {
+     "rate": 0.081,
+     "ci": [
+      0.062,
+      0.1
+     ]
+    },
+    "hit_league": {
+     "rate": 0.111,
+     "ci": [
+      0.09,
+      0.131
+     ]
+    },
+    "hit_null": {
+     "rate": 0.068,
+     "ci": [
+      0.058,
+      0.079
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.03,
+     "lo": -0.047,
+     "hi": -0.012
+    },
+    "team_minus_null": {
+     "point": 0.026,
+     "lo": 0.009,
+     "hi": 0.044
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 315,
+    "n_test_rounds": 8391,
+    "n_test_series": 411,
+    "n_test_rounds_with_null": 8341,
+    "hit_team": {
+     "rate": 0.138,
+     "ci": [
+      0.129,
+      0.147
+     ]
+    },
+    "hit_league": {
+     "rate": 0.14,
+     "ci": [
+      0.131,
+      0.149
+     ]
+    },
+    "hit_null": {
+     "rate": 0.098,
+     "ci": [
+      0.093,
+      0.103
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.002,
+     "lo": -0.009,
+     "hi": 0.005
+    },
+    "team_minus_null": {
+     "point": 0.041,
+     "lo": 0.035,
+     "hi": 0.048
+    },
+    "supported": false
+   }
+  },
+  "rendezvous": {
+   "post": {
+    "n_team_scopes": 36,
+    "n_test_rounds": 281,
+    "n_test_series": 78,
+    "n_test_rounds_with_null": 49,
+    "hit_team": {
+     "rate": 0.004,
+     "ci": [
+      0.0,
+      0.011
+     ]
+    },
+    "hit_league": {
+     "rate": 0.004,
+     "ci": [
+      0.0,
+      0.011
+     ]
+    },
+    "hit_null": {
+     "rate": 0.003,
+     "ci": [
+      0.0,
+      0.01
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "team_minus_null": {
+     "point": 0.017,
+     "lo": 0.0,
+     "hi": 0.057
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 104,
+    "n_test_rounds": 2717,
+    "n_test_series": 143,
+    "n_test_rounds_with_null": 2585,
+    "hit_team": {
+     "rate": 0.116,
+     "ci": [
+      0.1,
+      0.132
+     ]
+    },
+    "hit_league": {
+     "rate": 0.107,
+     "ci": [
+      0.09,
+      0.125
+     ]
+    },
+    "hit_null": {
+     "rate": 0.091,
+     "ci": [
+      0.078,
+      0.104
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.008,
+     "lo": -0.005,
+     "hi": 0.021
+    },
+    "team_minus_null": {
+     "point": 0.031,
+     "lo": 0.019,
+     "hi": 0.044
+    },
+    "supported": false
+   }
+  },
+  "rolling-thunder": {
+   "post": {
+    "n_team_scopes": 22,
+    "n_test_rounds": 90,
+    "n_test_series": 71,
+    "n_test_rounds_with_null": 83,
+    "hit_team": {
+     "rate": 0.133,
+     "ci": [
+      0.062,
+      0.211
+     ]
+    },
+    "hit_league": {
+     "rate": 0.156,
+     "ci": [
+      0.082,
+      0.236
+     ]
+    },
+    "hit_null": {
+     "rate": 0.086,
+     "ci": [
+      0.052,
+      0.124
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.022,
+     "lo": -0.083,
+     "hi": 0.036
+    },
+    "team_minus_null": {
+     "point": 0.058,
+     "lo": 0.001,
+     "hi": 0.123
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 66,
+    "n_test_rounds": 334,
+    "n_test_series": 162,
+    "n_test_rounds_with_null": 262,
+    "hit_team": {
+     "rate": 0.099,
+     "ci": [
+      0.069,
+      0.131
+     ]
+    },
+    "hit_league": {
+     "rate": 0.084,
+     "ci": [
+      0.053,
+      0.118
+     ]
+    },
+    "hit_null": {
+     "rate": 0.073,
+     "ci": [
+      0.054,
+      0.094
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.015,
+     "lo": -0.016,
+     "hi": 0.047
+    },
+    "team_minus_null": {
+     "point": 0.053,
+     "lo": 0.023,
+     "hi": 0.084
+    },
+    "supported": false
+   }
+  },
+  "saturate": {
+   "post": {
+    "n_team_scopes": 14,
+    "n_test_rounds": 56,
+    "n_test_series": 26,
+    "n_test_rounds_with_null": 27,
+    "hit_team": {
+     "rate": 0.071,
+     "ci": [
+      0.016,
+      0.143
+     ]
+    },
+    "hit_league": {
+     "rate": 0.036,
+     "ci": [
+      0.0,
+      0.094
+     ]
+    },
+    "hit_null": {
+     "rate": 0.046,
+     "ci": [
+      0.0,
+      0.1
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.036,
+     "lo": 0.0,
+     "hi": 0.091
+    },
+    "team_minus_null": {
+     "point": 0.102,
+     "lo": 0.023,
+     "hi": 0.224
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 68,
+    "n_test_rounds": 954,
+    "n_test_series": 84,
+    "n_test_rounds_with_null": 817,
+    "hit_team": {
+     "rate": 0.112,
+     "ci": [
+      0.089,
+      0.136
+     ]
+    },
+    "hit_league": {
+     "rate": 0.099,
+     "ci": [
+      0.076,
+      0.124
+     ]
+    },
+    "hit_null": {
+     "rate": 0.075,
+     "ci": [
+      0.059,
+      0.091
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.014,
+     "lo": 0.0,
+     "hi": 0.027
+    },
+    "team_minus_null": {
+     "point": 0.056,
+     "lo": 0.039,
+     "hi": 0.075
+    },
+    "supported": false
+   }
+  },
+  "seekers": {
+   "post": {
+    "n_team_scopes": 0,
+    "n_test_rounds": 0,
+    "supported": null
+   },
+   "pre": {
+    "n_team_scopes": 63,
+    "n_test_rounds": 295,
+    "n_test_series": 122,
+    "n_test_rounds_with_null": 256,
+    "hit_team": {
+     "rate": 0.061,
+     "ci": [
+      0.035,
+      0.089
+     ]
+    },
+    "hit_league": {
+     "rate": 0.085,
+     "ci": [
+      0.056,
+      0.114
+     ]
+    },
+    "hit_null": {
+     "rate": 0.048,
+     "ci": [
+      0.034,
+      0.065
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.024,
+     "lo": -0.054,
+     "hi": 0.004
+    },
+    "team_minus_null": {
+     "point": 0.022,
+     "lo": -0.004,
+     "hi": 0.049
+    },
+    "supported": false
+   }
+  },
+  "seize": {
+   "post": {
+    "n_team_scopes": 128,
+    "n_test_rounds": 867,
+    "n_test_series": 276,
+    "n_test_rounds_with_null": 734,
+    "hit_team": {
+     "rate": 0.075,
+     "ci": [
+      0.057,
+      0.095
+     ]
+    },
+    "hit_league": {
+     "rate": 0.105,
+     "ci": [
+      0.084,
+      0.126
+     ]
+    },
+    "hit_null": {
+     "rate": 0.072,
+     "ci": [
+      0.062,
+      0.083
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.03,
+     "lo": -0.051,
+     "hi": -0.01
+    },
+    "team_minus_null": {
+     "point": 0.016,
+     "lo": -0.003,
+     "hi": 0.038
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 290,
+    "n_test_rounds": 6712,
+    "n_test_series": 415,
+    "n_test_rounds_with_null": 6608,
+    "hit_team": {
+     "rate": 0.203,
+     "ci": [
+      0.189,
+      0.218
+     ]
+    },
+    "hit_league": {
+     "rate": 0.207,
+     "ci": [
+      0.192,
+      0.222
+     ]
+    },
+    "hit_null": {
+     "rate": 0.14,
+     "ci": [
+      0.132,
+      0.149
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.004,
+     "lo": -0.015,
+     "hi": 0.007
+    },
+    "team_minus_null": {
+     "point": 0.066,
+     "lo": 0.056,
+     "hi": 0.076
+    },
+    "supported": false
+   }
+  },
+  "shear": {
+   "post": {
+    "n_team_scopes": 0,
+    "n_test_rounds": 0,
+    "supported": null
+   },
+   "pre": {
+    "n_team_scopes": 212,
+    "n_test_rounds": 7918,
+    "n_test_series": 315,
+    "n_test_rounds_with_null": 7904,
+    "hit_team": {
+     "rate": 0.451,
+     "ci": [
+      0.434,
+      0.468
+     ]
+    },
+    "hit_league": {
+     "rate": 0.354,
+     "ci": [
+      0.334,
+      0.371
+     ]
+    },
+    "hit_null": {
+     "rate": 0.277,
+     "ci": [
+      0.264,
+      0.289
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.097,
+     "lo": 0.08,
+     "hi": 0.116
+    },
+    "team_minus_null": {
+     "point": 0.174,
+     "lo": 0.16,
+     "hi": 0.189
+    },
+    "supported": true
+   }
+  },
+  "showstopper": {
+   "post": {
+    "n_team_scopes": 13,
+    "n_test_rounds": 40,
+    "n_test_series": 38,
+    "n_test_rounds_with_null": 28,
+    "hit_team": {
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "hit_league": {
+     "rate": 0.025,
+     "ci": [
+      0.0,
+      0.079
+     ]
+    },
+    "hit_null": {
+     "rate": 0.02,
+     "ci": [
+      0.0,
+      0.063
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.025,
+     "lo": -0.079,
+     "hi": 0.0
+    },
+    "team_minus_null": {
+     "point": -0.02,
+     "lo": -0.063,
+     "hi": 0.0
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 120,
+    "n_test_rounds": 787,
+    "n_test_series": 273,
+    "n_test_rounds_with_null": 701,
+    "hit_team": {
+     "rate": 0.085,
+     "ci": [
+      0.066,
+      0.106
+     ]
+    },
+    "hit_league": {
+     "rate": 0.072,
+     "ci": [
+      0.055,
+      0.09
+     ]
+    },
+    "hit_null": {
+     "rate": 0.057,
+     "ci": [
+      0.048,
+      0.067
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.013,
+     "lo": -0.009,
+     "hi": 0.034
+    },
+    "team_minus_null": {
+     "point": 0.038,
+     "lo": 0.019,
+     "hi": 0.058
+    },
+    "supported": false
+   }
+  },
+  "shrouded-step": {
+   "post": {
+    "n_team_scopes": 185,
+    "n_test_rounds": 1226,
+    "n_test_series": 404,
+    "n_test_rounds_with_null": 1157,
+    "hit_team": {
+     "rate": 0.135,
+     "ci": [
+      0.115,
+      0.155
+     ]
+    },
+    "hit_league": {
+     "rate": 0.166,
+     "ci": [
+      0.143,
+      0.19
+     ]
+    },
+    "hit_null": {
+     "rate": 0.095,
+     "ci": [
+      0.084,
+      0.105
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.031,
+     "lo": -0.052,
+     "hi": -0.012
+    },
+    "team_minus_null": {
+     "point": 0.048,
+     "lo": 0.031,
+     "hi": 0.065
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 564,
+    "n_test_rounds": 14492,
+    "n_test_series": 630,
+    "n_test_rounds_with_null": 14477,
+    "hit_team": {
+     "rate": 0.299,
+     "ci": [
+      0.289,
+      0.309
+     ]
+    },
+    "hit_league": {
+     "rate": 0.27,
+     "ci": [
+      0.26,
+      0.28
+     ]
+    },
+    "hit_null": {
+     "rate": 0.21,
+     "ci": [
+      0.203,
+      0.217
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.029,
+     "lo": 0.021,
+     "hi": 0.037
+    },
+    "team_minus_null": {
+     "point": 0.089,
+     "lo": 0.082,
+     "hi": 0.096
+    },
+    "supported": true
+   }
+  },
+  "sky-smoke": {
+   "post": {
+    "n_team_scopes": 60,
+    "n_test_rounds": 457,
+    "n_test_series": 118,
+    "n_test_rounds_with_null": 438,
+    "hit_team": {
+     "rate": 0.131,
+     "ci": [
+      0.1,
+      0.166
+     ]
+    },
+    "hit_league": {
+     "rate": 0.129,
+     "ci": [
+      0.097,
+      0.165
+     ]
+    },
+    "hit_null": {
+     "rate": 0.083,
+     "ci": [
+      0.069,
+      0.098
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.002,
+     "lo": -0.039,
+     "hi": 0.042
+    },
+    "team_minus_null": {
+     "point": 0.054,
+     "lo": 0.023,
+     "hi": 0.088
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 102,
+    "n_test_rounds": 3942,
+    "n_test_series": 141,
+    "n_test_rounds_with_null": 3885,
+    "hit_team": {
+     "rate": 0.226,
+     "ci": [
+      0.208,
+      0.242
+     ]
+    },
+    "hit_league": {
+     "rate": 0.243,
+     "ci": [
+      0.226,
+      0.258
+     ]
+    },
+    "hit_null": {
+     "rate": 0.185,
+     "ci": [
+      0.173,
+      0.196
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.018,
+     "lo": -0.03,
+     "hi": -0.004
+    },
+    "team_minus_null": {
+     "point": 0.041,
+     "lo": 0.028,
+     "hi": 0.053
+    },
+    "supported": false
+   }
+  },
+  "slow-orb": {
+   "post": {
+    "n_team_scopes": 13,
+    "n_test_rounds": 78,
+    "n_test_series": 28,
+    "n_test_rounds_with_null": 20,
+    "hit_team": {
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "hit_league": {
+     "rate": 0.026,
+     "ci": [
+      0.0,
+      0.069
+     ]
+    },
+    "hit_null": {
+     "rate": 0.11,
+     "ci": [
+      0.024,
+      0.254
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.026,
+     "lo": -0.069,
+     "hi": 0.0
+    },
+    "team_minus_null": {
+     "point": -0.11,
+     "lo": -0.254,
+     "hi": -0.024
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 34,
+    "n_test_rounds": 888,
+    "n_test_series": 57,
+    "n_test_rounds_with_null": 722,
+    "hit_team": {
+     "rate": 0.395,
+     "ci": [
+      0.338,
+      0.455
+     ]
+    },
+    "hit_league": {
+     "rate": 0.312,
+     "ci": [
+      0.259,
+      0.366
+     ]
+    },
+    "hit_null": {
+     "rate": 0.283,
+     "ci": [
+      0.239,
+      0.329
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.083,
+     "lo": 0.048,
+     "hi": 0.12
+    },
+    "team_minus_null": {
+     "point": 0.155,
+     "lo": 0.117,
+     "hi": 0.191
+    },
+    "supported": true
+   }
+  },
+  "sonic-sensor": {
+   "post": {
+    "n_team_scopes": 16,
+    "n_test_rounds": 141,
+    "n_test_series": 52,
+    "n_test_rounds_with_null": 118,
+    "hit_team": {
+     "rate": 0.163,
+     "ci": [
+      0.093,
+      0.246
+     ]
+    },
+    "hit_league": {
+     "rate": 0.142,
+     "ci": [
+      0.072,
+      0.221
+     ]
+    },
+    "hit_null": {
+     "rate": 0.132,
+     "ci": [
+      0.073,
+      0.199
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.021,
+     "lo": -0.039,
+     "hi": 0.082
+    },
+    "team_minus_null": {
+     "point": 0.046,
+     "lo": -0.017,
+     "hi": 0.11
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 55,
+    "n_test_rounds": 1583,
+    "n_test_series": 98,
+    "n_test_rounds_with_null": 1542,
+    "hit_team": {
+     "rate": 0.388,
+     "ci": [
+      0.357,
+      0.421
+     ]
+    },
+    "hit_league": {
+     "rate": 0.241,
+     "ci": [
+      0.211,
+      0.271
+     ]
+    },
+    "hit_null": {
+     "rate": 0.217,
+     "ci": [
+      0.197,
+      0.237
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.147,
+     "lo": 0.112,
+     "hi": 0.182
+    },
+    "team_minus_null": {
+     "point": 0.175,
+     "lo": 0.146,
+     "hi": 0.206
+    },
+    "supported": true
+   }
+  },
+  "special-delivery": {
+   "post": {
+    "n_team_scopes": 56,
+    "n_test_rounds": 290,
+    "n_test_series": 102,
+    "n_test_rounds_with_null": 183,
+    "hit_team": {
+     "rate": 0.048,
+     "ci": [
+      0.022,
+      0.078
+     ]
+    },
+    "hit_league": {
+     "rate": 0.048,
+     "ci": [
+      0.026,
+      0.072
+     ]
+    },
+    "hit_null": {
+     "rate": 0.028,
+     "ci": [
+      0.016,
+      0.041
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.0,
+     "lo": -0.024,
+     "hi": 0.028
+    },
+    "team_minus_null": {
+     "point": 0.048,
+     "lo": 0.012,
+     "hi": 0.088
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 127,
+    "n_test_rounds": 1939,
+    "n_test_series": 165,
+    "n_test_rounds_with_null": 1888,
+    "hit_team": {
+     "rate": 0.1,
+     "ci": [
+      0.081,
+      0.12
+     ]
+    },
+    "hit_league": {
+     "rate": 0.094,
+     "ci": [
+      0.078,
+      0.109
+     ]
+    },
+    "hit_null": {
+     "rate": 0.063,
+     "ci": [
+      0.056,
+      0.07
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.006,
+     "lo": -0.01,
+     "hi": 0.022
+    },
+    "team_minus_null": {
+     "point": 0.037,
+     "lo": 0.021,
+     "hi": 0.056
+    },
+    "supported": false
+   }
+  },
+  "spycam": {
+   "post": {
+    "n_team_scopes": 60,
+    "n_test_rounds": 321,
+    "n_test_series": 173,
+    "n_test_rounds_with_null": 253,
+    "hit_team": {
+     "rate": 0.103,
+     "ci": [
+      0.069,
+      0.142
+     ]
+    },
+    "hit_league": {
+     "rate": 0.087,
+     "ci": [
+      0.055,
+      0.122
+     ]
+    },
+    "hit_null": {
+     "rate": 0.048,
+     "ci": [
+      0.035,
+      0.064
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.016,
+     "lo": -0.013,
+     "hi": 0.047
+    },
+    "team_minus_null": {
+     "point": 0.082,
+     "lo": 0.047,
+     "hi": 0.123
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 300,
+    "n_test_rounds": 13989,
+    "n_test_series": 422,
+    "n_test_rounds_with_null": 13989,
+    "hit_team": {
+     "rate": 0.441,
+     "ci": [
+      0.427,
+      0.455
+     ]
+    },
+    "hit_league": {
+     "rate": 0.39,
+     "ci": [
+      0.376,
+      0.404
+     ]
+    },
+    "hit_null": {
+     "rate": 0.317,
+     "ci": [
+      0.305,
+      0.328
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.051,
+     "lo": 0.041,
+     "hi": 0.062
+    },
+    "team_minus_null": {
+     "point": 0.124,
+     "lo": 0.115,
+     "hi": 0.135
+    },
+    "supported": true
+   }
+  },
+  "stars": {
+   "post": {
+    "n_team_scopes": 113,
+    "n_test_rounds": 1653,
+    "n_test_series": 202,
+    "n_test_rounds_with_null": 1644,
+    "hit_team": {
+     "rate": 0.135,
+     "ci": [
+      0.117,
+      0.153
+     ]
+    },
+    "hit_league": {
+     "rate": 0.138,
+     "ci": [
+      0.122,
+      0.154
+     ]
+    },
+    "hit_null": {
+     "rate": 0.091,
+     "ci": [
+      0.083,
+      0.099
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.003,
+     "lo": -0.021,
+     "hi": 0.015
+    },
+    "team_minus_null": {
+     "point": 0.045,
+     "lo": 0.029,
+     "hi": 0.06
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 150,
+    "n_test_rounds": 6675,
+    "n_test_series": 218,
+    "n_test_rounds_with_null": 6675,
+    "hit_team": {
+     "rate": 0.262,
+     "ci": [
+      0.246,
+      0.279
+     ]
+    },
+    "hit_league": {
+     "rate": 0.238,
+     "ci": [
+      0.225,
+      0.251
+     ]
+    },
+    "hit_null": {
+     "rate": 0.172,
+     "ci": [
+      0.164,
+      0.18
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.024,
+     "lo": 0.01,
+     "hi": 0.038
+    },
+    "team_minus_null": {
+     "point": 0.09,
+     "lo": 0.078,
+     "hi": 0.102
+    },
+    "supported": true
+   }
+  },
+  "stealth-drone": {
+   "post": {
+    "n_team_scopes": 14,
+    "n_test_rounds": 56,
+    "n_test_series": 31,
+    "n_test_rounds_with_null": 31,
+    "hit_team": {
+     "rate": 0.071,
+     "ci": [
+      0.016,
+      0.145
+     ]
+    },
+    "hit_league": {
+     "rate": 0.125,
+     "ci": [
+      0.048,
+      0.212
+     ]
+    },
+    "hit_null": {
+     "rate": 0.127,
+     "ci": [
+      0.043,
+      0.217
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.054,
+     "lo": -0.115,
+     "hi": 0.0
+    },
+    "team_minus_null": {
+     "point": -0.031,
+     "lo": -0.1,
+     "hi": 0.037
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 143,
+    "n_test_rounds": 3551,
+    "n_test_series": 171,
+    "n_test_rounds_with_null": 3532,
+    "hit_team": {
+     "rate": 0.332,
+     "ci": [
+      0.308,
+      0.356
+     ]
+    },
+    "hit_league": {
+     "rate": 0.278,
+     "ci": [
+      0.257,
+      0.299
+     ]
+    },
+    "hit_null": {
+     "rate": 0.215,
+     "ci": [
+      0.201,
+      0.229
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.054,
+     "lo": 0.032,
+     "hi": 0.075
+    },
+    "team_minus_null": {
+     "point": 0.119,
+     "lo": 0.099,
+     "hi": 0.137
+    },
+    "supported": true
+   }
+  },
+  "steel-garden": {
+   "post": {
+    "n_team_scopes": 8,
+    "n_test_rounds": 39,
+    "n_test_series": 33,
+    "n_test_rounds_with_null": 25,
+    "hit_team": {
+     "rate": 0.205,
+     "ci": [
+      0.083,
+      0.342
+     ]
+    },
+    "hit_league": {
+     "rate": 0.231,
+     "ci": [
+      0.103,
+      0.378
+     ]
+    },
+    "hit_null": {
+     "rate": 0.028,
+     "ci": [
+      0.0,
+      0.067
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.026,
+     "lo": -0.081,
+     "hi": 0.0
+    },
+    "team_minus_null": {
+     "point": -0.028,
+     "lo": -0.067,
+     "hi": 0.0
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 45,
+    "n_test_rounds": 213,
+    "n_test_series": 120,
+    "n_test_rounds_with_null": 197,
+    "hit_team": {
+     "rate": 0.249,
+     "ci": [
+      0.192,
+      0.301
+     ]
+    },
+    "hit_league": {
+     "rate": 0.277,
+     "ci": [
+      0.214,
+      0.343
+     ]
+    },
+    "hit_null": {
+     "rate": 0.222,
+     "ci": [
+      0.181,
+      0.265
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.028,
+     "lo": -0.077,
+     "hi": 0.018
+    },
+    "team_minus_null": {
+     "point": 0.047,
+     "lo": 0.006,
+     "hi": 0.088
+    },
+    "supported": false
+   }
+  },
+  "stim-beacon": {
+   "post": {
+    "n_team_scopes": 6,
+    "n_test_rounds": 29,
+    "n_test_series": 18,
+    "n_test_rounds_with_null": 10,
+    "hit_team": {
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "hit_league": {
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "hit_null": {
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "team_minus_null": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 98,
+    "n_test_rounds": 2355,
+    "n_test_series": 141,
+    "n_test_rounds_with_null": 2327,
+    "hit_team": {
+     "rate": 0.132,
+     "ci": [
+      0.114,
+      0.152
+     ]
+    },
+    "hit_league": {
+     "rate": 0.132,
+     "ci": [
+      0.115,
+      0.147
+     ]
+    },
+    "hit_null": {
+     "rate": 0.088,
+     "ci": [
+      0.081,
+      0.095
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.001,
+     "lo": -0.016,
+     "hi": 0.02
+    },
+    "team_minus_null": {
+     "point": 0.04,
+     "lo": 0.025,
+     "hi": 0.054
+    },
+    "supported": false
+   }
+  },
+  "tailwind": {
+   "post": {
+    "n_team_scopes": 114,
+    "n_test_rounds": 798,
+    "n_test_series": 219,
+    "n_test_rounds_with_null": 628,
+    "hit_team": {
+     "rate": 0.061,
+     "ci": [
+      0.045,
+      0.079
+     ]
+    },
+    "hit_league": {
+     "rate": 0.07,
+     "ci": [
+      0.053,
+      0.089
+     ]
+    },
+    "hit_null": {
+     "rate": 0.046,
+     "ci": [
+      0.038,
+      0.054
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.009,
+     "lo": -0.027,
+     "hi": 0.009
+    },
+    "team_minus_null": {
+     "point": 0.032,
+     "lo": 0.014,
+     "hi": 0.05
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 231,
+    "n_test_rounds": 7447,
+    "n_test_series": 307,
+    "n_test_rounds_with_null": 7447,
+    "hit_team": {
+     "rate": 0.122,
+     "ci": [
+      0.113,
+      0.131
+     ]
+    },
+    "hit_league": {
+     "rate": 0.132,
+     "ci": [
+      0.123,
+      0.142
+     ]
+    },
+    "hit_null": {
+     "rate": 0.101,
+     "ci": [
+      0.095,
+      0.108
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.01,
+     "lo": -0.019,
+     "hi": -0.002
+    },
+    "team_minus_null": {
+     "point": 0.02,
+     "lo": 0.014,
+     "hi": 0.027
+    },
+    "supported": false
+   }
+  },
+  "toxic-screen": {
+   "post": {
+    "n_team_scopes": 0,
+    "n_test_rounds": 0,
+    "supported": null
+   },
+   "pre": {
+    "n_team_scopes": 374,
+    "n_test_rounds": 18038,
+    "n_test_series": 448,
+    "n_test_rounds_with_null": 17951,
+    "hit_team": {
+     "rate": 0.846,
+     "ci": [
+      0.831,
+      0.86
+     ]
+    },
+    "hit_league": {
+     "rate": 0.768,
+     "ci": [
+      0.751,
+      0.785
+     ]
+    },
+    "hit_null": {
+     "rate": 0.677,
+     "ci": [
+      0.661,
+      0.694
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.078,
+     "lo": 0.064,
+     "hi": 0.093
+    },
+    "team_minus_null": {
+     "point": 0.168,
+     "lo": 0.155,
+     "hi": 0.181
+    },
+    "supported": true
+   }
+  },
+  "trademark": {
+   "post": {
+    "n_team_scopes": 0,
+    "n_test_rounds": 0,
+    "supported": null
+   },
+   "pre": {
+    "n_team_scopes": 104,
+    "n_test_rounds": 3377,
+    "n_test_series": 143,
+    "n_test_rounds_with_null": 3377,
+    "hit_team": {
+     "rate": 0.483,
+     "ci": [
+      0.457,
+      0.512
+     ]
+    },
+    "hit_league": {
+     "rate": 0.406,
+     "ci": [
+      0.382,
+      0.43
+     ]
+    },
+    "hit_null": {
+     "rate": 0.32,
+     "ci": [
+      0.3,
+      0.341
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.078,
+     "lo": 0.053,
+     "hi": 0.101
+    },
+    "team_minus_null": {
+     "point": 0.163,
+     "lo": 0.135,
+     "hi": 0.191
+    },
+    "supported": true
+   }
+  },
+  "trailblazer": {
+   "post": {
+    "n_team_scopes": 25,
+    "n_test_rounds": 80,
+    "n_test_series": 48,
+    "n_test_rounds_with_null": 67,
+    "hit_team": {
+     "rate": 0.338,
+     "ci": [
+      0.222,
+      0.458
+     ]
+    },
+    "hit_league": {
+     "rate": 0.338,
+     "ci": [
+      0.217,
+      0.458
+     ]
+    },
+    "hit_null": {
+     "rate": 0.291,
+     "ci": [
+      0.202,
+      0.382
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.0,
+     "lo": -0.08,
+     "hi": 0.078
+    },
+    "team_minus_null": {
+     "point": 0.112,
+     "lo": 0.025,
+     "hi": 0.201
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 118,
+    "n_test_rounds": 2890,
+    "n_test_series": 178,
+    "n_test_rounds_with_null": 2831,
+    "hit_team": {
+     "rate": 0.328,
+     "ci": [
+      0.304,
+      0.352
+     ]
+    },
+    "hit_league": {
+     "rate": 0.302,
+     "ci": [
+      0.282,
+      0.322
+     ]
+    },
+    "hit_null": {
+     "rate": 0.255,
+     "ci": [
+      0.241,
+      0.269
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.026,
+     "lo": 0.007,
+     "hi": 0.043
+    },
+    "team_minus_null": {
+     "point": 0.078,
+     "lo": 0.062,
+     "hi": 0.096
+    },
+    "supported": true
+   }
+  },
+  "trapwire": {
+   "post": {
+    "n_team_scopes": 9,
+    "n_test_rounds": 34,
+    "n_test_series": 31,
+    "n_test_rounds_with_null": 26,
+    "hit_team": {
+     "rate": 0.059,
+     "ci": [
+      0.0,
+      0.152
+     ]
+    },
+    "hit_league": {
+     "rate": 0.029,
+     "ci": [
+      0.0,
+      0.094
+     ]
+    },
+    "hit_null": {
+     "rate": 0.006,
+     "ci": [
+      0.0,
+      0.019
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.029,
+     "lo": -0.062,
+     "hi": 0.135
+    },
+    "team_minus_null": {
+     "point": 0.071,
+     "lo": 0.0,
+     "hi": 0.182
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 300,
+    "n_test_rounds": 14171,
+    "n_test_series": 422,
+    "n_test_rounds_with_null": 14171,
+    "hit_team": {
+     "rate": 0.527,
+     "ci": [
+      0.513,
+      0.542
+     ]
+    },
+    "hit_league": {
+     "rate": 0.41,
+     "ci": [
+      0.396,
+      0.424
+     ]
+    },
+    "hit_null": {
+     "rate": 0.327,
+     "ci": [
+      0.318,
+      0.335
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.117,
+     "lo": 0.103,
+     "hi": 0.131
+    },
+    "team_minus_null": {
+     "point": 0.2,
+     "lo": 0.188,
+     "hi": 0.213
+    },
+    "supported": true
+   }
+  },
+  "turret": {
+   "post": {
+    "n_team_scopes": 31,
+    "n_test_rounds": 192,
+    "n_test_series": 101,
+    "n_test_rounds_with_null": 153,
+    "hit_team": {
+     "rate": 0.135,
+     "ci": [
+      0.085,
+      0.188
+     ]
+    },
+    "hit_league": {
+     "rate": 0.151,
+     "ci": [
+      0.101,
+      0.204
+     ]
+    },
+    "hit_null": {
+     "rate": 0.148,
+     "ci": [
+      0.101,
+      0.202
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.016,
+     "lo": -0.051,
+     "hi": 0.018
+    },
+    "team_minus_null": {
+     "point": 0.015,
+     "lo": -0.027,
+     "hi": 0.059
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 168,
+    "n_test_rounds": 7797,
+    "n_test_series": 259,
+    "n_test_rounds_with_null": 7797,
+    "hit_team": {
+     "rate": 0.598,
+     "ci": [
+      0.576,
+      0.62
+     ]
+    },
+    "hit_league": {
+     "rate": 0.483,
+     "ci": [
+      0.462,
+      0.504
+     ]
+    },
+    "hit_null": {
+     "rate": 0.408,
+     "ci": [
+      0.39,
+      0.426
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.116,
+     "lo": 0.096,
+     "hi": 0.134
+    },
+    "team_minus_null": {
+     "point": 0.19,
+     "lo": 0.172,
+     "hi": 0.208
+    },
+    "supported": true
+   }
+  },
+  "undercut": {
+   "post": {
+    "n_team_scopes": 8,
+    "n_test_rounds": 60,
+    "n_test_series": 25,
+    "n_test_rounds_with_null": 24,
+    "hit_team": {
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "hit_league": {
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "hit_null": {
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "team_minus_null": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 38,
+    "n_test_rounds": 1009,
+    "n_test_series": 68,
+    "n_test_rounds_with_null": 914,
+    "hit_team": {
+     "rate": 0.165,
+     "ci": [
+      0.128,
+      0.201
+     ]
+    },
+    "hit_league": {
+     "rate": 0.134,
+     "ci": [
+      0.105,
+      0.166
+     ]
+    },
+    "hit_null": {
+     "rate": 0.124,
+     "ci": [
+      0.099,
+      0.15
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.031,
+     "lo": 0.01,
+     "hi": 0.051
+    },
+    "team_minus_null": {
+     "point": 0.057,
+     "lo": 0.038,
+     "hi": 0.078
+    },
+    "supported": true
+   }
+  },
+  "updraft": {
+   "post": {
+    "n_team_scopes": 10,
+    "n_test_rounds": 35,
+    "n_test_series": 22,
+    "n_test_rounds_with_null": 19,
+    "hit_team": {
+     "rate": 0.029,
+     "ci": [
+      0.0,
+      0.103
+     ]
+    },
+    "hit_league": {
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.0
+     ]
+    },
+    "hit_null": {
+     "rate": 0.008,
+     "ci": [
+      0.0,
+      0.028
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.029,
+     "lo": 0.0,
+     "hi": 0.103
+    },
+    "team_minus_null": {
+     "point": 0.045,
+     "lo": 0.0,
+     "hi": 0.159
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 183,
+    "n_test_rounds": 2254,
+    "n_test_series": 289,
+    "n_test_rounds_with_null": 2134,
+    "hit_team": {
+     "rate": 0.241,
+     "ci": [
+      0.22,
+      0.26
+     ]
+    },
+    "hit_league": {
+     "rate": 0.247,
+     "ci": [
+      0.226,
+      0.268
+     ]
+    },
+    "hit_null": {
+     "rate": 0.183,
+     "ci": [
+      0.17,
+      0.197
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.006,
+     "lo": -0.021,
+     "hi": 0.008
+    },
+    "team_minus_null": {
+     "point": 0.072,
+     "lo": 0.059,
+     "hi": 0.085
+    },
+    "supported": false
+   }
+  },
+  "zero-point": {
+   "post": {
+    "n_team_scopes": 55,
+    "n_test_rounds": 303,
+    "n_test_series": 94,
+    "n_test_rounds_with_null": 147,
+    "hit_team": {
+     "rate": 0.036,
+     "ci": [
+      0.017,
+      0.058
+     ]
+    },
+    "hit_league": {
+     "rate": 0.066,
+     "ci": [
+      0.033,
+      0.102
+     ]
+    },
+    "hit_null": {
+     "rate": 0.061,
+     "ci": [
+      0.042,
+      0.081
+     ]
+    },
+    "team_minus_league": {
+     "point": -0.03,
+     "lo": -0.066,
+     "hi": 0.003
+    },
+    "team_minus_null": {
+     "point": 0.014,
+     "lo": -0.026,
+     "hi": 0.055
+    },
+    "supported": false
+   },
+   "pre": {
+    "n_team_scopes": 100,
+    "n_test_rounds": 3159,
+    "n_test_series": 150,
+    "n_test_rounds_with_null": 2972,
+    "hit_team": {
+     "rate": 0.387,
+     "ci": [
+      0.362,
+      0.412
+     ]
+    },
+    "hit_league": {
+     "rate": 0.301,
+     "ci": [
+      0.278,
+      0.327
+     ]
+    },
+    "hit_null": {
+     "rate": 0.248,
+     "ci": [
+      0.231,
+      0.264
+     ]
+    },
+    "team_minus_league": {
+     "point": 0.085,
+     "lo": 0.059,
+     "hi": 0.112
+    },
+    "team_minus_null": {
+     "point": 0.141,
+     "lo": 0.119,
+     "hi": 0.164
+    },
+    "supported": true
+   }
+  }
+ },
+ "league": {
+  "shock-bolt": {
+   "post": {
+    "n_test_units": 3297,
+    "n_test_series": 569,
+    "hit": {
+     "rate": 0.181,
+     "ci": [
+      0.168,
+      0.194
+     ]
+    },
+    "train_cover_mean": 0.249,
+    "scopes_ge30": 15,
+    "scope_hit_quartiles": [
+     0.135,
+     0.156,
+     0.232
+    ],
+    "scope_hit_max": 0.289,
+    "scopes": [
+     {
+      "map": "haven",
+      "side": "attacker",
+      "n_test_units": 661,
+      "n_test_series": 280,
+      "hit": 0.15,
+      "k_median": 3.0,
+      "train_cover_mean": 0.206,
+      "ci": [
+       0.123,
+       0.178
+      ]
+     },
+     {
+      "map": "haven",
+      "side": "defender",
+      "n_test_units": 654,
+      "n_test_series": 282,
+      "hit": 0.231,
+      "k_median": 3.0,
+      "train_cover_mean": 0.265,
+      "ci": [
+       0.2,
+       0.263
+      ]
+     },
+     {
+      "map": "ascent",
+      "side": "attacker",
+      "n_test_units": 271,
+      "n_test_series": 118,
+      "hit": 0.225,
+      "k_median": 3.0,
+      "train_cover_mean": 0.272,
+      "ci": [
+       0.173,
+       0.282
+      ]
+     },
+     {
+      "map": "ascent",
+      "side": "defender",
+      "n_test_units": 254,
+      "n_test_series": 111,
+      "hit": 0.232,
+      "k_median": 3.0,
+      "train_cover_mean": 0.299,
+      "ci": [
+       0.181,
+       0.287
+      ]
+     },
+     {
+      "map": "icebox",
+      "side": "defender",
+      "n_test_units": 199,
+      "n_test_series": 72,
+      "hit": 0.156,
+      "k_median": 3.0,
+      "train_cover_mean": 0.217,
+      "ci": [
+       0.111,
+       0.202
+      ]
+     },
+     {
+      "map": "icebox",
+      "side": "attacker",
+      "n_test_units": 171,
+      "n_test_series": 73,
+      "hit": 0.129,
+      "k_median": 3.0,
+      "train_cover_mean": 0.22,
+      "ci": [
+       0.082,
+       0.177
+      ]
+     },
+     {
+      "map": "sunset",
+      "side": "defender",
+      "n_test_units": 169,
+      "n_test_series": 76,
+      "hit": 0.142,
+      "k_median": 3.0,
+      "train_cover_mean": 0.222,
+      "ci": [
+       0.093,
+       0.191
+      ]
+     },
+     {
+      "map": "breeze",
+      "side": "attacker",
+      "n_test_units": 159,
+      "n_test_series": 61,
+      "hit": 0.289,
+      "k_median": 3.0,
+      "train_cover_mean": 0.325,
+      "ci": [
+       0.228,
+       0.353
+      ]
+     },
+     {
+      "map": "breeze",
+      "side": "defender",
+      "n_test_units": 154,
+      "n_test_series": 59,
+      "hit": 0.182,
+      "k_median": 3.0,
+      "train_cover_mean": 0.27,
+      "ci": [
+       0.119,
+       0.253
+      ]
+     },
+     {
+      "map": "sunset",
+      "side": "attacker",
+      "n_test_units": 123,
+      "n_test_series": 68,
+      "hit": 0.081,
+      "k_median": 3.0,
+      "train_cover_mean": 0.203,
+      "ci": [
+       0.039,
+       0.128
+      ]
+     },
+     {
+      "map": "abyss",
+      "side": "attacker",
+      "n_test_units": 107,
+      "n_test_series": 36,
+      "hit": 0.243,
+      "k_median": 3.0,
+      "train_cover_mean": 0.304,
+      "ci": [
+       0.179,
+       0.308
+      ]
+     },
+     {
+      "map": "pearl",
+      "side": "defender",
+      "n_test_units": 103,
+      "n_test_series": 56,
+      "hit": 0.233,
+      "k_median": 3.0,
+      "train_cover_mean": 0.275,
+      "ci": [
+       0.143,
+       0.33
+      ]
+     },
+     {
+      "map": "pearl",
+      "side": "attacker",
+      "n_test_units": 86,
+      "n_test_series": 43,
+      "hit": 0.14,
+      "k_median": 3.0,
+      "train_cover_mean": 0.295,
+      "ci": [
+       0.079,
+       0.205
+      ]
+     },
+     {
+      "map": "abyss",
+      "side": "defender",
+      "n_test_units": 77,
+      "n_test_series": 32,
+      "hit": 0.052,
+      "k_median": 3.0,
+      "train_cover_mean": 0.232,
+      "ci": [
+       0.013,
+       0.097
+      ]
+     },
+     {
+      "map": "corrode",
+      "side": "attacker",
+      "n_test_units": 36,
+      "n_test_series": 18,
+      "hit": 0.0,
+      "k_median": 1.0,
+      "train_cover_mean": 0.125,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     }
+    ]
+   },
+   "pre": {
+    "n_test_units": 14771,
+    "n_test_series": 603,
+    "hit": {
+     "rate": 0.309,
+     "ci": [
+      0.297,
+      0.321
+     ]
+    },
+    "train_cover_mean": 0.292,
+    "scopes_ge30": 18,
+    "scope_hit_quartiles": [
+     0.181,
+     0.213,
+     0.25
+    ],
+    "scope_hit_max": 0.485,
+    "scopes": [
+     {
+      "map": "haven",
+      "side": "attacker",
+      "n_test_units": 3860,
+      "n_test_series": 346,
+      "hit": 0.366,
+      "k_median": 3.0,
+      "train_cover_mean": 0.401,
+      "ci": [
+       0.344,
+       0.389
+      ]
+     },
+     {
+      "map": "haven",
+      "side": "defender",
+      "n_test_units": 2555,
+      "n_test_series": 345,
+      "hit": 0.409,
+      "k_median": 3.0,
+      "train_cover_mean": 0.418,
+      "ci": [
+       0.378,
+       0.439
+      ]
+     },
+     {
+      "map": "ascent",
+      "side": "defender",
+      "n_test_units": 1497,
+      "n_test_series": 150,
+      "hit": 0.485,
+      "k_median": 3.0,
+      "train_cover_mean": 0.51,
+      "ci": [
+       0.445,
+       0.521
+      ]
+     },
+     {
+      "map": "ascent",
+      "side": "attacker",
+      "n_test_units": 1415,
+      "n_test_series": 150,
+      "hit": 0.18,
+      "k_median": 3.0,
+      "train_cover_mean": 0.245,
+      "ci": [
+       0.16,
+       0.2
+      ]
+     },
+     {
+      "map": "sunset",
+      "side": "attacker",
+      "n_test_units": 773,
+      "n_test_series": 104,
+      "hit": 0.279,
+      "k_median": 3.0,
+      "train_cover_mean": 0.324,
+      "ci": [
+       0.242,
+       0.318
+      ]
+     },
+     {
+      "map": "icebox",
+      "side": "attacker",
+      "n_test_units": 759,
+      "n_test_series": 92,
+      "hit": 0.249,
+      "k_median": 3.0,
+      "train_cover_mean": 0.279,
+      "ci": [
+       0.204,
+       0.292
+      ]
+     },
+     {
+      "map": "icebox",
+      "side": "defender",
+      "n_test_units": 671,
+      "n_test_series": 90,
+      "hit": 0.204,
+      "k_median": 3.0,
+      "train_cover_mean": 0.228,
+      "ci": [
+       0.164,
+       0.243
+      ]
+     },
+     {
+      "map": "sunset",
+      "side": "defender",
+      "n_test_units": 614,
+      "n_test_series": 102,
+      "hit": 0.184,
+      "k_median": 3.0,
+      "train_cover_mean": 0.235,
+      "ci": [
+       0.138,
+       0.232
+      ]
+     },
+     {
+      "map": "pearl",
+      "side": "attacker",
+      "n_test_units": 494,
+      "n_test_series": 74,
+      "hit": 0.219,
+      "k_median": 3.0,
+      "train_cover_mean": 0.276,
+      "ci": [
+       0.179,
+       0.26
+      ]
+     },
+     {
+      "map": "breeze",
+      "side": "defender",
+      "n_test_units": 470,
+      "n_test_series": 72,
+      "hit": 0.119,
+      "k_median": 3.0,
+      "train_cover_mean": 0.182,
+      "ci": [
+       0.091,
+       0.148
+      ]
+     },
+     {
+      "map": "abyss",
+      "side": "attacker",
+      "n_test_units": 370,
+      "n_test_series": 42,
+      "hit": 0.211,
+      "k_median": 3.0,
+      "train_cover_mean": 0.287,
+      "ci": [
+       0.16,
+       0.262
+      ]
+     },
+     {
+      "map": "breeze",
+      "side": "attacker",
+      "n_test_units": 328,
+      "n_test_series": 68,
+      "hit": 0.22,
+      "k_median": 3.0,
+      "train_cover_mean": 0.252,
+      "ci": [
+       0.175,
+       0.263
+      ]
+     },
+     {
+      "map": "pearl",
+      "side": "defender",
+      "n_test_units": 323,
+      "n_test_series": 69,
+      "hit": 0.127,
+      "k_median": 3.0,
+      "train_cover_mean": 0.192,
+      "ci": [
+       0.079,
+       0.181
+      ]
+     },
+     {
+      "map": "abyss",
+      "side": "defender",
+      "n_test_units": 250,
+      "n_test_series": 42,
+      "hit": 0.2,
+      "k_median": 3.0,
+      "train_cover_mean": 0.296,
+      "ci": [
+       0.138,
+       0.265
+      ]
+     },
+     {
+      "map": "lotus",
+      "side": "attacker",
+      "n_test_units": 107,
+      "n_test_series": 22,
+      "hit": 0.215,
+      "k_median": 3.0,
+      "train_cover_mean": 0.285,
+      "ci": [
+       0.131,
+       0.305
+      ]
+     },
+     {
+      "map": "corrode",
+      "side": "attacker",
+      "n_test_units": 103,
+      "n_test_series": 21,
+      "hit": 0.097,
+      "k_median": 3.0,
+      "train_cover_mean": 0.296,
+      "ci": [
+       0.04,
+       0.167
+      ]
+     },
+     {
+      "map": "lotus",
+      "side": "defender",
+      "n_test_units": 100,
+      "n_test_series": 22,
+      "hit": 0.25,
+      "k_median": 3.0,
+      "train_cover_mean": 0.335,
+      "ci": [
+       0.143,
+       0.355
+      ]
+     },
+     {
+      "map": "corrode",
+      "side": "defender",
+      "n_test_units": 82,
+      "n_test_series": 19,
+      "hit": 0.134,
+      "k_median": 3.0,
+      "train_cover_mean": 0.218,
+      "ci": [
+       0.06,
+       0.212
+      ]
+     }
+    ]
+   }
+  },
+  "snake-bite": {
+   "post": {
+    "n_test_units": 2555,
+    "n_test_series": 515,
+    "hit": {
+     "rate": 0.123,
+     "ci": [
+      0.11,
+      0.135
+     ]
+    },
+    "train_cover_mean": 0.177,
+    "scopes_ge30": 14,
+    "scope_hit_quartiles": [
+     0.092,
+     0.116,
+     0.156
+    ],
+    "scope_hit_max": 0.181,
+    "scopes": [
+     {
+      "map": "lotus",
+      "side": "attacker",
+      "n_test_units": 304,
+      "n_test_series": 142,
+      "hit": 0.112,
+      "k_median": 3.0,
+      "train_cover_mean": 0.162,
+      "ci": [
+       0.079,
+       0.147
+      ]
+     },
+     {
+      "map": "split",
+      "side": "defender",
+      "n_test_units": 292,
+      "n_test_series": 138,
+      "hit": 0.158,
+      "k_median": 3.0,
+      "train_cover_mean": 0.212,
+      "ci": [
+       0.116,
+       0.205
+      ]
+     },
+     {
+      "map": "lotus",
+      "side": "defender",
+      "n_test_units": 269,
+      "n_test_series": 134,
+      "hit": 0.1,
+      "k_median": 3.0,
+      "train_cover_mean": 0.14,
+      "ci": [
+       0.066,
+       0.135
+      ]
+     },
+     {
+      "map": "icebox",
+      "side": "attacker",
+      "n_test_units": 233,
+      "n_test_series": 82,
+      "hit": 0.172,
+      "k_median": 3.0,
+      "train_cover_mean": 0.215,
+      "ci": [
+       0.123,
+       0.222
+      ]
+     },
+     {
+      "map": "split",
+      "side": "attacker",
+      "n_test_units": 214,
+      "n_test_series": 116,
+      "hit": 0.15,
+      "k_median": 3.0,
+      "train_cover_mean": 0.183,
+      "ci": [
+       0.106,
+       0.197
+      ]
+     },
+     {
+      "map": "haven",
+      "side": "attacker",
+      "n_test_units": 176,
+      "n_test_series": 81,
+      "hit": 0.17,
+      "k_median": 3.0,
+      "train_cover_mean": 0.192,
+      "ci": [
+       0.121,
+       0.222
+      ]
+     },
+     {
+      "map": "icebox",
+      "side": "defender",
+      "n_test_units": 166,
+      "n_test_series": 74,
+      "hit": 0.127,
+      "k_median": 3.0,
+      "train_cover_mean": 0.214,
+      "ci": [
+       0.081,
+       0.179
+      ]
+     },
+     {
+      "map": "bind",
+      "side": "defender",
+      "n_test_units": 143,
+      "n_test_series": 69,
+      "hit": 0.077,
+      "k_median": 3.0,
+      "train_cover_mean": 0.177,
+      "ci": [
+       0.035,
+       0.132
+      ]
+     },
+     {
+      "map": "bind",
+      "side": "attacker",
+      "n_test_units": 141,
+      "n_test_series": 72,
+      "hit": 0.106,
+      "k_median": 3.0,
+      "train_cover_mean": 0.222,
+      "ci": [
+       0.06,
+       0.157
+      ]
+     },
+     {
+      "map": "breeze",
+      "side": "defender",
+      "n_test_units": 140,
+      "n_test_series": 57,
+      "hit": 0.121,
+      "k_median": 3.0,
+      "train_cover_mean": 0.221,
+      "ci": [
+       0.075,
+       0.169
+      ]
+     },
+     {
+      "map": "haven",
+      "side": "defender",
+      "n_test_units": 138,
+      "n_test_series": 73,
+      "hit": 0.181,
+      "k_median": 3.0,
+      "train_cover_mean": 0.231,
+      "ci": [
+       0.122,
+       0.241
+      ]
+     },
+     {
+      "map": "breeze",
+      "side": "attacker",
+      "n_test_units": 123,
+      "n_test_series": 55,
+      "hit": 0.089,
+      "k_median": 3.0,
+      "train_cover_mean": 0.161,
+      "ci": [
+       0.045,
+       0.138
+      ]
+     },
+     {
+      "map": "corrode",
+      "side": "attacker",
+      "n_test_units": 82,
+      "n_test_series": 37,
+      "hit": 0.012,
+      "k_median": 1.0,
+      "train_cover_mean": 0.062,
+      "ci": [
+       0.0,
+       0.037
+      ]
+     },
+     {
+      "map": "corrode",
+      "side": "defender",
+      "n_test_units": 74,
+      "n_test_series": 40,
+      "hit": 0.054,
+      "k_median": 1.0,
+      "train_cover_mean": 0.081,
+      "ci": [
+       0.013,
+       0.106
+      ]
+     }
+    ]
+   },
+   "pre": {
+    "n_test_units": 10861,
+    "n_test_series": 546,
+    "hit": {
+     "rate": 0.221,
+     "ci": [
+      0.21,
+      0.232
+     ]
+    },
+    "train_cover_mean": 0.243,
+    "scopes_ge30": 16,
+    "scope_hit_quartiles": [
+     0.163,
+     0.199,
+     0.248
+    ],
+    "scope_hit_max": 0.306,
+    "scopes": [
+     {
+      "map": "split",
+      "side": "defender",
+      "n_test_units": 1586,
+      "n_test_series": 179,
+      "hit": 0.306,
+      "k_median": 3.0,
+      "train_cover_mean": 0.387,
+      "ci": [
+       0.282,
+       0.331
+      ]
+     },
+     {
+      "map": "split",
+      "side": "attacker",
+      "n_test_units": 1452,
+      "n_test_series": 180,
+      "hit": 0.298,
+      "k_median": 3.0,
+      "train_cover_mean": 0.328,
+      "ci": [
+       0.268,
+       0.328
+      ]
+     },
+     {
+      "map": "lotus",
+      "side": "defender",
+      "n_test_units": 1154,
+      "n_test_series": 192,
+      "hit": 0.172,
+      "k_median": 3.0,
+      "train_cover_mean": 0.197,
+      "ci": [
+       0.15,
+       0.198
+      ]
+     },
+     {
+      "map": "lotus",
+      "side": "attacker",
+      "n_test_units": 1098,
+      "n_test_series": 186,
+      "hit": 0.253,
+      "k_median": 3.0,
+      "train_cover_mean": 0.292,
+      "ci": [
+       0.224,
+       0.282
+      ]
+     },
+     {
+      "map": "bind",
+      "side": "defender",
+      "n_test_units": 720,
+      "n_test_series": 97,
+      "hit": 0.165,
+      "k_median": 3.0,
+      "train_cover_mean": 0.206,
+      "ci": [
+       0.128,
+       0.208
+      ]
+     },
+     {
+      "map": "icebox",
+      "side": "defender",
+      "n_test_units": 712,
+      "n_test_series": 94,
+      "hit": 0.111,
+      "k_median": 3.0,
+      "train_cover_mean": 0.164,
+      "ci": [
+       0.087,
+       0.135
+      ]
+     },
+     {
+      "map": "bind",
+      "side": "attacker",
+      "n_test_units": 651,
+      "n_test_series": 94,
+      "hit": 0.181,
+      "k_median": 3.0,
+      "train_cover_mean": 0.204,
+      "ci": [
+       0.14,
+       0.225
+      ]
+     },
+     {
+      "map": "haven",
+      "side": "defender",
+      "n_test_units": 611,
+      "n_test_series": 109,
+      "hit": 0.157,
+      "k_median": 3.0,
+      "train_cover_mean": 0.212,
+      "ci": [
+       0.128,
+       0.186
+      ]
+     },
+     {
+      "map": "haven",
+      "side": "attacker",
+      "n_test_units": 578,
+      "n_test_series": 108,
+      "hit": 0.268,
+      "k_median": 3.0,
+      "train_cover_mean": 0.291,
+      "ci": [
+       0.215,
+       0.324
+      ]
+     },
+     {
+      "map": "icebox",
+      "side": "attacker",
+      "n_test_units": 549,
+      "n_test_series": 93,
+      "hit": 0.209,
+      "k_median": 3.0,
+      "train_cover_mean": 0.228,
+      "ci": [
+       0.166,
+       0.255
+      ]
+     },
+     {
+      "map": "breeze",
+      "side": "defender",
+      "n_test_units": 502,
+      "n_test_series": 72,
+      "hit": 0.197,
+      "k_median": 3.0,
+      "train_cover_mean": 0.227,
+      "ci": [
+       0.16,
+       0.236
+      ]
+     },
+     {
+      "map": "breeze",
+      "side": "attacker",
+      "n_test_units": 343,
+      "n_test_series": 68,
+      "hit": 0.219,
+      "k_median": 3.0,
+      "train_cover_mean": 0.251,
+      "ci": [
+       0.168,
+       0.269
+      ]
+     },
+     {
+      "map": "corrode",
+      "side": "defender",
+      "n_test_units": 313,
+      "n_test_series": 51,
+      "hit": 0.246,
+      "k_median": 3.0,
+      "train_cover_mean": 0.288,
+      "ci": [
+       0.202,
+       0.292
+      ]
+     },
+     {
+      "map": "corrode",
+      "side": "attacker",
+      "n_test_units": 299,
+      "n_test_series": 50,
+      "hit": 0.151,
+      "k_median": 3.0,
+      "train_cover_mean": 0.208,
+      "ci": [
+       0.092,
+       0.219
+      ]
+     },
+     {
+      "map": "sunset",
+      "side": "defender",
+      "n_test_units": 105,
+      "n_test_series": 23,
+      "hit": 0.095,
+      "k_median": 3.0,
+      "train_cover_mean": 0.215,
+      "ci": [
+       0.042,
+       0.159
+      ]
+     },
+     {
+      "map": "sunset",
+      "side": "attacker",
+      "n_test_units": 80,
+      "n_test_series": 22,
+      "hit": 0.2,
+      "k_median": 2.0,
+      "train_cover_mean": 0.197,
+      "ci": [
+       0.114,
+       0.304
+      ]
+     }
+    ]
+   }
+  }
+ }
 }

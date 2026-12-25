@@ -47,6 +47,7 @@ calibrate:
 
 setups:
 	uv run python -m scripts.setups
+	uv run python -m scripts.timing_summary
 
 demo:
 	@echo "make demo is not built yet: it lands with the coach app milestone (see docs/DAY0.md for current status)." && exit 1

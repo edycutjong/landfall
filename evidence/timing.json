@@ -1,0 +1,652 @@
+{
+ "protocol": "docs/SETUPS.md (timing card: measured, not modelled)",
+ "cast_time": {
+  "shock-bolt": {
+   "post": {
+    "reference": "plant",
+    "n_casts": 4309,
+    "n_series": 570,
+    "q1_s": 5.6,
+    "median_s": 12.58,
+    "q3_s": 20.72,
+    "scopes": [
+     {
+      "map": "abyss",
+      "side": "attacker",
+      "n_casts": 145,
+      "n_series": 36,
+      "q1_s": 5.32,
+      "median_s": 15.22,
+      "q3_s": 26.85
+     },
+     {
+      "map": "abyss",
+      "side": "defender",
+      "n_casts": 100,
+      "n_series": 32,
+      "q1_s": 5.78,
+      "median_s": 11.12,
+      "q3_s": 19.71
+     },
+     {
+      "map": "ascent",
+      "side": "attacker",
+      "n_casts": 357,
+      "n_series": 118,
+      "q1_s": 4.75,
+      "median_s": 11.07,
+      "q3_s": 19.41
+     },
+     {
+      "map": "ascent",
+      "side": "defender",
+      "n_casts": 325,
+      "n_series": 111,
+      "q1_s": 4.95,
+      "median_s": 10.89,
+      "q3_s": 18.39
+     },
+     {
+      "map": "breeze",
+      "side": "attacker",
+      "n_casts": 227,
+      "n_series": 61,
+      "q1_s": 6.59,
+      "median_s": 13.87,
+      "q3_s": 22.59
+     },
+     {
+      "map": "breeze",
+      "side": "defender",
+      "n_casts": 213,
+      "n_series": 59,
+      "q1_s": 3.75,
+      "median_s": 10.11,
+      "q3_s": 17.11
+     },
+     {
+      "map": "corrode",
+      "side": "attacker",
+      "n_casts": 49,
+      "n_series": 18,
+      "q1_s": 11.11,
+      "median_s": 19.4,
+      "q3_s": 28.84
+     },
+     {
+      "map": "corrode",
+      "side": "defender",
+      "n_casts": 34,
+      "n_series": 12,
+      "q1_s": 8.74,
+      "median_s": 16.23,
+      "q3_s": 21.76
+     },
+     {
+      "map": "haven",
+      "side": "attacker",
+      "n_casts": 835,
+      "n_series": 280,
+      "q1_s": 5.45,
+      "median_s": 12.95,
+      "q3_s": 21.61
+     },
+     {
+      "map": "haven",
+      "side": "defender",
+      "n_casts": 840,
+      "n_series": 282,
+      "q1_s": 5.08,
+      "median_s": 10.91,
+      "q3_s": 18.42
+     },
+     {
+      "map": "icebox",
+      "side": "attacker",
+      "n_casts": 220,
+      "n_series": 73,
+      "q1_s": 10.1,
+      "median_s": 17.96,
+      "q3_s": 25.31
+     },
+     {
+      "map": "icebox",
+      "side": "defender",
+      "n_casts": 271,
+      "n_series": 72,
+      "q1_s": 5.73,
+      "median_s": 12.66,
+      "q3_s": 19.7
+     },
+     {
+      "map": "lotus",
+      "side": "defender",
+      "n_casts": 36,
+      "n_series": 15,
+      "q1_s": 7.27,
+      "median_s": 16.13,
+      "q3_s": 21.75
+     },
+     {
+      "map": "pearl",
+      "side": "attacker",
+      "n_casts": 114,
+      "n_series": 43,
+      "q1_s": 9.54,
+      "median_s": 18.58,
+      "q3_s": 25.34
+     },
+     {
+      "map": "pearl",
+      "side": "defender",
+      "n_casts": 144,
+      "n_series": 56,
+      "q1_s": 6.54,
+      "median_s": 12.52,
+      "q3_s": 19.27
+     },
+     {
+      "map": "sunset",
+      "side": "attacker",
+      "n_casts": 153,
+      "n_series": 68,
+      "q1_s": 7.78,
+      "median_s": 18.79,
+      "q3_s": 25.36
+     },
+     {
+      "map": "sunset",
+      "side": "defender",
+      "n_casts": 215,
+      "n_series": 76,
+      "q1_s": 5.71,
+      "median_s": 11.21,
+      "q3_s": 17.94
+     }
+    ]
+   },
+   "pre": {
+    "reference": "round start",
+    "n_casts": 21947,
+    "n_series": 604,
+    "q1_s": 32.16,
+    "median_s": 50.51,
+    "q3_s": 87.39,
+    "scopes": [
+     {
+      "map": "abyss",
+      "side": "attacker",
+      "n_casts": 547,
+      "n_series": 42,
+      "q1_s": 39.89,
+      "median_s": 54.75,
+      "q3_s": 85.2
+     },
+     {
+      "map": "abyss",
+      "side": "defender",
+      "n_casts": 388,
+      "n_series": 42,
+      "q1_s": 33.51,
+      "median_s": 61.11,
+      "q3_s": 98.64
+     },
+     {
+      "map": "ascent",
+      "side": "attacker",
+      "n_casts": 2153,
+      "n_series": 150,
+      "q1_s": 37.21,
+      "median_s": 54.25,
+      "q3_s": 89.01
+     },
+     {
+      "map": "ascent",
+      "side": "defender",
+      "n_casts": 2292,
+      "n_series": 150,
+      "q1_s": 29.22,
+      "median_s": 43.25,
+      "q3_s": 83.67
+     },
+     {
+      "map": "breeze",
+      "side": "attacker",
+      "n_casts": 491,
+      "n_series": 68,
+      "q1_s": 38.09,
+      "median_s": 54.72,
+      "q3_s": 80.98
+     },
+     {
+      "map": "breeze",
+      "side": "defender",
+      "n_casts": 736,
+      "n_series": 72,
+      "q1_s": 30.39,
+      "median_s": 54.69,
+      "q3_s": 84.47
+     },
+     {
+      "map": "corrode",
+      "side": "attacker",
+      "n_casts": 156,
+      "n_series": 21,
+      "q1_s": 31.22,
+      "median_s": 51.5,
+      "q3_s": 83.53
+     },
+     {
+      "map": "corrode",
+      "side": "defender",
+      "n_casts": 133,
+      "n_series": 19,
+      "q1_s": 24.84,
+      "median_s": 70.77,
+      "q3_s": 98.28
+     },
+     {
+      "map": "haven",
+      "side": "attacker",
+      "n_casts": 5638,
+      "n_series": 346,
+      "q1_s": 31.65,
+      "median_s": 46.02,
+      "q3_s": 81.22
+     },
+     {
+      "map": "haven",
+      "side": "defender",
+      "n_casts": 3640,
+      "n_series": 345,
+      "q1_s": 29.86,
+      "median_s": 47.11,
+      "q3_s": 86.59
+     },
+     {
+      "map": "icebox",
+      "side": "attacker",
+      "n_casts": 1101,
+      "n_series": 92,
+      "q1_s": 34.07,
+      "median_s": 53.92,
+      "q3_s": 85.06
+     },
+     {
+      "map": "icebox",
+      "side": "defender",
+      "n_casts": 1032,
+      "n_series": 90,
+      "q1_s": 45.18,
+      "median_s": 65.39,
+      "q3_s": 99.3
+     },
+     {
+      "map": "lotus",
+      "side": "attacker",
+      "n_casts": 166,
+      "n_series": 22,
+      "q1_s": 37.33,
+      "median_s": 50.06,
+      "q3_s": 80.76
+     },
+     {
+      "map": "lotus",
+      "side": "defender",
+      "n_casts": 151,
+      "n_series": 22,
+      "q1_s": 33.79,
+      "median_s": 57.22,
+      "q3_s": 105.37
+     },
+     {
+      "map": "pearl",
+      "side": "attacker",
+      "n_casts": 736,
+      "n_series": 74,
+      "q1_s": 40.45,
+      "median_s": 56.41,
+      "q3_s": 96.55
+     },
+     {
+      "map": "pearl",
+      "side": "defender",
+      "n_casts": 527,
+      "n_series": 69,
+      "q1_s": 34.94,
+      "median_s": 68.35,
+      "q3_s": 103.57
+     },
+     {
+      "map": "sunset",
+      "side": "attacker",
+      "n_casts": 1194,
+      "n_series": 104,
+      "q1_s": 37.15,
+      "median_s": 49.67,
+      "q3_s": 84.71
+     },
+     {
+      "map": "sunset",
+      "side": "defender",
+      "n_casts": 861,
+      "n_series": 102,
+      "q1_s": 32.21,
+      "median_s": 48.55,
+      "q3_s": 92.67
+     }
+    ]
+   }
+  },
+  "snake-bite": {
+   "post": {
+    "reference": "plant",
+    "n_casts": 2565,
+    "n_series": 515,
+    "q1_s": 8.38,
+    "median_s": 14.84,
+    "q3_s": 21.12,
+    "scopes": [
+     {
+      "map": "bind",
+      "side": "attacker",
+      "n_casts": 141,
+      "n_series": 72,
+      "q1_s": 10.09,
+      "median_s": 17.85,
+      "q3_s": 24.12
+     },
+     {
+      "map": "bind",
+      "side": "defender",
+      "n_casts": 143,
+      "n_series": 69,
+      "q1_s": 7.36,
+      "median_s": 13.34,
+      "q3_s": 19.31
+     },
+     {
+      "map": "breeze",
+      "side": "attacker",
+      "n_casts": 123,
+      "n_series": 55,
+      "q1_s": 9.72,
+      "median_s": 19.11,
+      "q3_s": 25.11
+     },
+     {
+      "map": "breeze",
+      "side": "defender",
+      "n_casts": 140,
+      "n_series": 57,
+      "q1_s": 7.24,
+      "median_s": 12.57,
+      "q3_s": 18.92
+     },
+     {
+      "map": "corrode",
+      "side": "attacker",
+      "n_casts": 82,
+      "n_series": 37,
+      "q1_s": 9.2,
+      "median_s": 16.56,
+      "q3_s": 24.0
+     },
+     {
+      "map": "corrode",
+      "side": "defender",
+      "n_casts": 74,
+      "n_series": 40,
+      "q1_s": 10.79,
+      "median_s": 16.03,
+      "q3_s": 21.5
+     },
+     {
+      "map": "haven",
+      "side": "attacker",
+      "n_casts": 176,
+      "n_series": 81,
+      "q1_s": 7.82,
+      "median_s": 15.88,
+      "q3_s": 24.85
+     },
+     {
+      "map": "haven",
+      "side": "defender",
+      "n_casts": 138,
+      "n_series": 73,
+      "q1_s": 8.3,
+      "median_s": 14.4,
+      "q3_s": 20.15
+     },
+     {
+      "map": "icebox",
+      "side": "attacker",
+      "n_casts": 233,
+      "n_series": 82,
+      "q1_s": 12.19,
+      "median_s": 19.65,
+      "q3_s": 25.34
+     },
+     {
+      "map": "icebox",
+      "side": "defender",
+      "n_casts": 166,
+      "n_series": 74,
+      "q1_s": 10.28,
+      "median_s": 15.47,
+      "q3_s": 20.13
+     },
+     {
+      "map": "lotus",
+      "side": "attacker",
+      "n_casts": 304,
+      "n_series": 142,
+      "q1_s": 7.97,
+      "median_s": 14.16,
+      "q3_s": 20.55
+     },
+     {
+      "map": "lotus",
+      "side": "defender",
+      "n_casts": 269,
+      "n_series": 134,
+      "q1_s": 7.51,
+      "median_s": 12.73,
+      "q3_s": 18.04
+     },
+     {
+      "map": "split",
+      "side": "attacker",
+      "n_casts": 214,
+      "n_series": 116,
+      "q1_s": 6.15,
+      "median_s": 14.11,
+      "q3_s": 20.02
+     },
+     {
+      "map": "split",
+      "side": "defender",
+      "n_casts": 292,
+      "n_series": 138,
+      "q1_s": 7.63,
+      "median_s": 12.94,
+      "q3_s": 18.7
+     }
+    ]
+   },
+   "pre": {
+    "reference": "round start",
+    "n_casts": 11139,
+    "n_series": 547,
+    "q1_s": 38.96,
+    "median_s": 60.71,
+    "q3_s": 92.61,
+    "scopes": [
+     {
+      "map": "bind",
+      "side": "attacker",
+      "n_casts": 671,
+      "n_series": 94,
+      "q1_s": 29.67,
+      "median_s": 59.08,
+      "q3_s": 91.98
+     },
+     {
+      "map": "bind",
+      "side": "defender",
+      "n_casts": 745,
+      "n_series": 97,
+      "q1_s": 39.88,
+      "median_s": 60.34,
+      "q3_s": 93.88
+     },
+     {
+      "map": "breeze",
+      "side": "attacker",
+      "n_casts": 345,
+      "n_series": 68,
+      "q1_s": 37.2,
+      "median_s": 55.97,
+      "q3_s": 88.69
+     },
+     {
+      "map": "breeze",
+      "side": "defender",
+      "n_casts": 516,
+      "n_series": 72,
+      "q1_s": 37.55,
+      "median_s": 56.52,
+      "q3_s": 87.06
+     },
+     {
+      "map": "corrode",
+      "side": "attacker",
+      "n_casts": 310,
+      "n_series": 50,
+      "q1_s": 40.89,
+      "median_s": 65.39,
+      "q3_s": 94.12
+     },
+     {
+      "map": "corrode",
+      "side": "defender",
+      "n_casts": 318,
+      "n_series": 51,
+      "q1_s": 45.04,
+      "median_s": 70.5,
+      "q3_s": 98.12
+     },
+     {
+      "map": "haven",
+      "side": "attacker",
+      "n_casts": 589,
+      "n_series": 108,
+      "q1_s": 30.67,
+      "median_s": 58.01,
+      "q3_s": 88.93
+     },
+     {
+      "map": "haven",
+      "side": "defender",
+      "n_casts": 629,
+      "n_series": 109,
+      "q1_s": 42.74,
+      "median_s": 59.92,
+      "q3_s": 87.01
+     },
+     {
+      "map": "icebox",
+      "side": "attacker",
+      "n_casts": 555,
+      "n_series": 93,
+      "q1_s": 42.85,
+      "median_s": 70.73,
+      "q3_s": 98.89
+     },
+     {
+      "map": "icebox",
+      "side": "defender",
+      "n_casts": 725,
+      "n_series": 94,
+      "q1_s": 44.75,
+      "median_s": 66.69,
+      "q3_s": 98.18
+     },
+     {
+      "map": "lotus",
+      "side": "attacker",
+      "n_casts": 1118,
+      "n_series": 186,
+      "q1_s": 40.87,
+      "median_s": 62.53,
+      "q3_s": 93.82
+     },
+     {
+      "map": "lotus",
+      "side": "defender",
+      "n_casts": 1170,
+      "n_series": 192,
+      "q1_s": 43.32,
+      "median_s": 62.84,
+      "q3_s": 93.97
+     },
+     {
+      "map": "split",
+      "side": "attacker",
+      "n_casts": 1496,
+      "n_series": 180,
+      "q1_s": 33.93,
+      "median_s": 61.12,
+      "q3_s": 93.87
+     },
+     {
+      "map": "split",
+      "side": "defender",
+      "n_casts": 1638,
+      "n_series": 179,
+      "q1_s": 38.17,
+      "median_s": 53.58,
+      "q3_s": 85.51
+     },
+     {
+      "map": "sunset",
+      "side": "attacker",
+      "n_casts": 81,
+      "n_series": 22,
+      "q1_s": 46.45,
+      "median_s": 74.9,
+      "q3_s": 102.2
+     },
+     {
+      "map": "sunset",
+      "side": "defender",
+      "n_casts": 105,
+      "n_series": 23,
+      "q1_s": 49.67,
+      "median_s": 71.52,
+      "q3_s": 101.15
+     }
+    ]
+   }
+  }
+ },
+ "first_damage_after_cast": {
+  "shock-bolt": {
+   "evidence_class": "gate-conditional (method-B attribution)",
+   "n_casts": 3786,
+   "n_series": 578,
+   "q1_s": 1.27,
+   "median_s": 1.5,
+   "q3_s": 1.79
+  },
+  "snake-bite": {
+   "evidence_class": "gate-conditional (method-B attribution)",
+   "n_casts": 3274,
+   "n_series": 535,
+   "q1_s": 0.97,
+   "median_s": 1.3,
+   "q3_s": 1.85
+  }
+ }
+}
