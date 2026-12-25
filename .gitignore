@@ -12,6 +12,7 @@ stl-hackathon-2026-grid-starter/
 *.db
 *.csv
 landfall-derived/
+landfall-demo/
 derived/
 # copies of the starter's meta/ tables
 meta/
@@ -70,7 +71,7 @@ htmlcov/
 node_modules/
 .next/
 web/.vite/
-web/dist/
+# web/dist/ is committed on purpose: the judge path (make demo) needs no Node (docs/DEMO.md)
 web/*.tsbuildinfo
 
 # --- IDE state (JetBrains project files are committed only after a scrub of local paths) ---

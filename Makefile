@@ -3,7 +3,7 @@
 # (see .env.example) by the Python code itself.
 PORT ?= 3107
 
-.PHONY: setup hooks test lint guard day0 store calibrate setups ellipse web app demo clean help
+.PHONY: setup hooks test lint guard day0 store calibrate setups ellipse web app app-full demo clean help
 
 help:
 	@echo "make setup  - install Python deps into .venv (uv)"
@@ -16,7 +16,8 @@ help:
 	@echo "make setups - held-out setups test (docs/SETUPS.md) + setup tables outside the repo"
 	@echo "make ellipse - nested 68/90% error-ellipse coverage (docs/ELLIPSE.md), aggregates to evidence/"
 	@echo "make app    - build the coach app and serve it on http://127.0.0.1:$(PORT) (needs make store + make setups)"
-	@echo "make demo   - judge fast path (lands in a later milestone)"
+	@echo "make demo   - JUDGE FAST PATH: your GRID clone -> coach app on http://127.0.0.1:$(PORT) in < 10 min (docs/DEMO.md)"
+	@echo "make app-full - serve the full-scope store (needs make store + make setups) without rebuilding the UI"
 
 setup: hooks
 	uv sync
@@ -61,8 +62,17 @@ web:
 app: web
 	uv run python -m api.app
 
+app-full:
+	uv run python -m api.app
+
+# Judge fast path (docs/DEMO.md). The dependency install is timed and printed separately from the <= 10 min budget.
+# The UI is prebuilt in web/dist (committed), so this needs Python + uv only, no Node. Writes only to
+# LANDFALL_DEMO_DIR (default ~/Data/landfall-demo); delete that folder to start clean.
 demo:
-	@echo "make demo is not built yet: it lands with the coach app milestone (see docs/DAY0.md for current status)." && exit 1
+	@start=$$(python3 -c 'import time; print(time.time())'); \
+	uv sync --frozen --quiet && \
+	echo "[demo] dependencies installed in $$(python3 -c "import time; print(round(time.time() - $$start, 1))") s (not counted in the demo budget)" && \
+	PORT=$(PORT) uv run --frozen python -m scripts.demo --install-started $$start
 
 clean:
 	rm -rf .pytest_cache .ruff_cache .hypothesis
