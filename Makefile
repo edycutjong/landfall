@@ -2,6 +2,7 @@
 # derived data goes to LANDFALL_DERIVED_DIR, outside this repo. Both are read from the environment or .env
 # (see .env.example) by the Python code itself.
 PORT ?= 3107
+DEMO_ARGS ?=
 
 .PHONY: setup hooks test lint guard day0 store calibrate setups ellipse web app app-full demo clean help
 
@@ -72,7 +73,7 @@ demo:
 	@start=$$(python3 -c 'import time; print(time.time())'); \
 	uv sync --frozen --quiet && \
 	echo "[demo] dependencies installed in $$(python3 -c "import time; print(round(time.time() - $$start, 1))") s (not counted in the demo budget)" && \
-	PORT=$(PORT) uv run --frozen python -m scripts.demo --install-started $$start
+	PORT=$(PORT) uv run --frozen python -m scripts.demo --install-started $$start $(DEMO_ARGS)
 
 clean:
 	rm -rf .pytest_cache .ruff_cache .hypothesis
