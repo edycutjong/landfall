@@ -109,7 +109,7 @@ make ellipse              # nested 68/90% error-ellipse coverage, aggregates to 
 make app-full             # serve the full-scope store on http://127.0.0.1:3107 by default (make app also rebuilds the UI; needs Node)
 ```
 
-Tests: Python tests (`make test`) and UI tests (`cd web && npx vitest run`), all on synthetic fixtures.
+Tests: 247 Python tests (`make test`) and 20 UI tests (`cd web && npx vitest run`), all on synthetic fixtures.
 
 ## Licence
 

@@ -63,3 +63,12 @@ def test_help_lists_public_options(capsys):
     for option in ("--workers", "--exit-when-served", "--record"):
         assert option in output
 
+
+
+def test_record_without_data_is_a_config_error_not_a_traceback(tmp_path, monkeypatch, capsys):
+    """Found by the J6 dry run: --record with no starter clone used to exit 1 with a traceback."""
+    from scripts import demo
+
+    monkeypatch.setenv("STL_DATA_DIR", str(tmp_path / "no-data"))
+    assert demo.main(["--record", str(tmp_path / "no-demo")]) == 2
+    assert "STL_DATA_DIR" in capsys.readouterr().err

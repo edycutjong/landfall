@@ -230,7 +230,14 @@ def record(demo_dir: Path) -> int:
     from api.store import Store
     from scripts.day0.run import id_like_paths
 
-    full_paths = load_paths(require_data=True, create_derived=False)
+    try:
+        full_paths = load_paths(require_data=True, create_derived=False)
+    except ConfigError as exc:
+        print(f"config error: {exc}", file=sys.stderr)
+        return 2
+    if not (demo_dir / "evidence" / "bench.json").is_file():
+        print(f"no finished demo run at {demo_dir} (missing evidence/bench.json)", file=sys.stderr)
+        return 2
     demo_paths = Paths(data_dir=full_paths.data_dir, derived_dir=demo_dir)
     out: dict[str, Any] = {"note": "V1/V3 at demo scope (make demo's rule-picked subset) beside the same scope at full "
                                    "scope. Team labels and ids are omitted; every number is a count, rate or interval."}
