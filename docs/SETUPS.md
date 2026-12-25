@@ -7,67 +7,78 @@ must pass before landfall calls anything a team's setup. Then it reports the res
 
 Everything on this page is an aggregate (counts, rates). No rows, coordinates, team names or identifiers.
 
-## Status: RUN (protocol written 2026-12-25 before the first run; results below)
+## Status: RUN (protocol written 2026-12-25 before the first run; results below; errata at the end)
 
-**Result: team-specific setups are NOT supported** for Sova shock bolt or Viper snake bite, in either phase. A team's
-own past spots predict its next series better than another team's spots do, but **no better than the league's usual
-spots on that map and side**: the team throws where everyone throws. By the rule fixed below, the card for these two
-abilities shows the league plan with its own held-out hit rate and names no team.
+**Result: team-specific setups are NOT supported** for Sova shock bolt or Viper snake bite, in either phase. On series
+held out from learning (folds are random, not in date order), a team's own spots from its other series were **not
+measurably better than the league's usual spots on that map and side**. Post-plant team histories are small (about 8
+and 6 test rounds per team scope), so this shows no usable team habit for these two abilities, not that teams have
+none. By the rule fixed below, the card the app will show for these two abilities is the league plan with its own
+held-out hit rate, naming no team.
 
 ## Results (25 Dec 2026)
 
-Commits: protocol 1e033ca -> code 4ee24cb -> first run 3eacaa7 (context step skipped) -> addendum A 8c64913 -> its code
-ae8e3d4 -> second run (verdict re-run identical to the first; context, league card, product tables). Figures:
-[`../evidence/setups.json`](../evidence/setups.json) and [`../evidence/timing.json`](../evidence/timing.json).
-Population: 1,160,087 casts with a known side, 723 series, 157 teams, 13 maps. Intervals: 95%, 2,000 whole-series
-bootstrap draws.
+Commits, in order: protocol 1e033ca -> code 4ee24cb (first run, context step skipped; its output file was written at
+19:02 WIB, local file time) -> addendum A 8c64913 -> first run's results committed 3eacaa7 -> addendum code ae8e3d4 ->
+second run 04e1ff7 (verdict re-run identical; context, league card, product tables) -> QA fixes 33df91f (errata 2 and
+5) -> third run (verdict, sensitivity, context, league card at 33df91f). Each part's commit and time are under `runs`
+in [`../evidence/setups.json`](../evidence/setups.json); the product tables come from the second run (the fixes do not
+touch them). Timing: [`../evidence/timing.json`](../evidence/timing.json). Population: 1,160,087 casts with a known
+side, 723 series, 157 teams, 13 maps. Intervals: 95%, 2,000 whole-series bootstrap draws.
 
 ### The verdict (pre-registered)
 
-Hit = a held-out round in which the team threw the ability from a spot of the plan.
+Hit = a held-out round, among the rounds in which the team threw the ability in that phase and side, in which it threw
+it from a spot of the plan.
 
 | Ability, phase | Held-out rounds (series) | Team plan | League plan | Other-team null | Team minus league | Team minus null | Supported |
 |---|---|---|---|---|---|---|---|
-| Shock bolt, post-plant | 1,472 (374) | 15.4% | 16.5% | 11.7% | -1.1 pp [-3.0, +0.9] | +4.2 pp [+2.5, +5.8] | no |
-| Shock bolt, pre-plant | 10,114 (512) | 32.8% | 33.3% | 21.9% | -0.5 pp [-1.4, +0.5] | +11.0 pp [+10.0, +11.9] | no |
-| Snake bite, post-plant | 979 (309) | 7.7% | 7.5% | 5.9% | +0.2 pp [-1.8, +2.1] | +2.8 pp [+1.0, +4.6] | no |
-| Snake bite, pre-plant | 7,266 (446) | 23.4% | 23.1% | 15.1% | +0.2 pp [-0.8, +1.3] | +8.5 pp [+7.5, +9.5] | no |
+| Shock bolt, post-plant | 1,472 (374) | 15.4% | 16.5% | 13.2% | -1.1 pp [-3.0, +0.9] | +2.6 pp [+1.0, +4.2] | no |
+| Shock bolt, pre-plant | 10,114 (512) | 32.8% | 33.3% | 22.1% | -0.5 pp [-1.4, +0.5] | +10.7 pp [+9.7, +11.7] | no |
+| Snake bite, post-plant | 979 (309) | 7.7% | 7.5% | 8.1% | +0.2 pp [-1.8, +2.1] | +0.6 pp [-1.1, +2.3] | no |
+| Snake bite, pre-plant | 7,266 (446) | 23.4% | 23.1% | 16.0% | +0.2 pp [-0.8, +1.3] | +7.6 pp [+6.7, +8.6] | no |
 
-Evaluable team scopes: 175 / 394 / 155 / 343. The null row uses the rounds that have one (1,432 / 10,095 / 868 / 7,208).
+Evaluable team scopes: 175 / 394 / 155 / 343. The null and the team-minus-null difference use only the rounds that
+have a null (1,432 / 10,095 / 868 / 7,208), where the team plan hit 15.9% / 32.9% / 8.6% / 23.6%. The league plan here
+is every OTHER team's cover, cut to the team's own K, so it differs from the league card below.
 
-**Sensitivity** (never changes the verdict): with r = 4 m and with cover targets 70% / 90%, no row is supported. With
-r = 1.5 m, pre-plant passes for both abilities by about 1 pp (shock bolt +1.1 pp [+0.3, +1.9], snake bite +1.2 pp
-[+0.2, +2.2]); post-plant still fails (shock bolt -2.6 pp [-4.2, -1.1], the league plan is better).
+**Sensitivity** (reported beside the verdict, which it does not change): with r = 4 m and with cover targets 70% /
+90%, no row is supported. With r = 1.5 m, pre-plant passes for both abilities by about 1 pp (shock bolt +1.1 pp
+[+0.3, +1.9], snake bite +1.2 pp [+0.2, +2.2]); post-plant still fails (shock bolt -2.6 pp [-4.2, -1.1], the league
+plan is better).
 
 ### League card, held out (addendum A)
 
-What the card can honestly say for these abilities: how often the league's usual spots (at most 3) were the origin in
-rounds the plan never saw. Unit = one team's round.
+What the card can honestly say for these abilities: how often the league's usual spots (at most 3, from all teams)
+were the origin in rounds the plan never saw. Unit = one team's round in which it threw the ability (that phase and
+side).
 
-| Ability, phase | Held-out units (series) | League plan hit | Cover on its own training rounds | Scopes >= 30 units | Scope quartiles | Scope max |
+| Ability, phase | Held-out units (series) | League plan hit | Cover of its own training units (pooled) | Scopes >= 30 units | Scope quartiles | Scope max |
 |---|---|---|---|---|---|---|
-| Shock bolt, post-plant | 3,297 (569) | 18.1% [16.8, 19.4] | 24.9% | 15 | 13.5 / 15.6 / 23.2% | 28.9% |
-| Shock bolt, pre-plant | 14,771 (603) | 30.9% [29.7, 32.1] | 29.2% | 18 | 18.1 / 21.3 / 25.0% | 48.5% |
-| Snake bite, post-plant | 2,555 (515) | 12.3% [11.0, 13.5] | 17.7% | 14 | 9.2 / 11.6 / 15.6% | 18.1% |
-| Snake bite, pre-plant | 10,861 (546) | 22.1% [21.0, 23.2] | 24.3% | 16 | 16.3 / 19.9 / 24.8% | 30.6% |
+| Shock bolt, post-plant | 3,297 (569) | 18.1% [16.8, 19.4] | 24.4% | 15 | 13.5 / 15.6 / 23.2% | 28.9% |
+| Shock bolt, pre-plant | 14,771 (603) | 30.9% [29.7, 32.1] | 34.8% | 18 | 18.1 / 21.3 / 25.0% | 48.5% |
+| Snake bite, post-plant | 2,555 (515) | 12.3% [11.0, 13.5] | 18.0% | 14 | 9.2 / 11.6 / 15.6% | 18.1% |
+| Snake bite, pre-plant | 10,861 (546) | 22.1% [21.0, 23.2] | 26.4% | 16 | 16.3 / 19.9 / 24.8% | 30.6% |
 
-The 80% cover target is never reached: even on the rounds they were learned from, 3 spots cover about a quarter of
-post-plant shock bolts and a sixth of post-plant snake bites. **These post-plant throws come from many places.** A
-"clear these spots" sentence for them would cover a minority of rounds, and the card must show that share, not hide it.
-The maximum scope (shock bolt pre-plant, 48.5% [44.5, 52.1], 1,497 units, 150 series) is named here only as the
-largest of 18; it was picked after the fact. Per-scope rows (map, side, n, interval) are in the evidence file.
+In no scope with >= 30 held-out units does the plan reach the 80% cover target, even on the units it was learned from
+(highest: 51.1%). At the 2.5 m spot radius, three spots cover about a quarter of post-plant shock-bolt team-rounds and
+under a fifth of snake-bite ones even in training. **These post-plant throws come from many places**, so a "clear
+these spots" sentence for them covers a minority of rounds, and the card must show that share, not hide it. The
+maximum scope (shock bolt pre-plant, 48.5% [44.5, 52.1], 1,497 units, 150 series) is named here only as the largest
+of 18; it was picked after the fact. Per-scope rows (map, side, n, interval) are in the evidence file.
 
 ### Context: every other ability (pre-registered as context, no verdict)
 
-Same test, every ability with >= 30 evaluable team scopes in a phase: 79 abilities with an entry (158 ability-phase
-rows, some with very few rounds). Of these, **38 rows are supported, 36 of them pre-plant**; post-plant, team plans
-are often significantly *worse* than the league plan (e.g. dark cover -2.0 pp [-2.8, -1.2], recon bolt -2.5 pp
-[-3.5, -1.5]). The largest pre-plant gaps are on setup utility, for example Viper poison cloud 68.8% vs 52.6%
-(+16.2 pp [+14.5, +17.8], 14,071 rounds, 448 series), sonic sensor +14.7 pp [+11.2, +18.2], trapwire +11.7 pp
-[+10.3, +13.1], turret +11.6 pp [+9.6, +13.4], Viper toxic screen 84.6% vs 76.8% (+7.8 pp [+6.4, +9.3]).
-Read with care: 158 comparisons were made, so a few small gaps are expected by chance (the large ones above are far
-outside that); these abilities were not the pre-registered verdict abilities; and for placed utility the cast origin
-is where the player stood, not where the device was placed.
+Same test, every ability with >= 30 evaluable team scopes in at least one phase: 79 abilities, 158 ability-phase rows
+(some with very few rounds). **38 rows are supported, 36 of them pre-plant**; counting only phases with >= 30 evaluable
+team scopes, 37 of 120 (36 pre-plant). Post-plant, team plans are often significantly *worse* than the league plan
+(e.g. dark cover -2.0 pp [-2.8, -1.2], recon bolt -2.5 pp [-3.5, -1.5]). The largest pre-plant gaps are on setup
+utility, for example Viper poison cloud 68.8% vs 52.6% (+16.2 pp [+14.5, +17.8], 14,071 rounds, 448 series), sonic
+sensor +14.7 pp [+11.2, +18.2], trapwire +11.7 pp [+10.3, +13.1], turret +11.6 pp [+9.6, +13.4], Viper toxic screen
+84.6% vs 76.8% (+7.8 pp [+6.4, +9.3]). Read with care: 158 comparisons were made, so a few small gaps are expected by
+chance (the large ones above are far outside sampling noise even after a Bonferroni correction); these abilities were
+not the pre-registered verdict abilities; folds are not in date order; and for placed utility the cast origin is where
+the player stood, not where the device was placed.
 
 ### Timing (measured from the feed, not modelled)
 
@@ -76,15 +87,19 @@ is where the player stood, not where the device was placed.
 | Shock bolt | q1 5.6 s, median 12.6 s, q3 20.7 s (4,309 casts, 570 series) | 32.2 / 50.5 / 87.4 s (21,947, 604) | median 1.5 s (3,786 casts) |
 | Snake bite | 8.4 / 14.8 / 21.1 s (2,565, 515) | 39.0 / 60.7 / 92.6 s (11,139, 547) | median 1.3 s (3,274 casts) |
 
-"Round start" is the round's start as the feed records it. First damage is gate-conditional (method-B attribution,
-the calibration's evidence): it describes casts whose damage could be attributed, not every cast.
+"Round start" is the time of the feed's `game-started-round` event (whether that includes the buy phase was not
+checked). First damage is gate-conditional (method-B attribution, the calibration's evidence): it covers only casts
+whose damage could be attributed, and the gate only accepts damage within 3 s (shock bolt) or 4 s (snake bite) of the
+cast, so the median is bounded by that window.
 
 ### Product tables and the lineup fix
 
 Built from all series into the derived store (outside the repo): 54,698 team scopes (123,202 plan spots) and 2,080
 league scopes (5,334 plan spots) over every ability. After addendum A's fix, 34 of 985 post-plant shock-bolt team-plan
-spots are "lineups" (aim spread <= 5 degrees, only 62 have >= 3 rounds); before it, 851 were, almost all from one or
-two casts. Of the 1,123,425 casts whose side could be checked against the round's winner events, 100.00% agree (rounded to 4 decimals).
+spots are "lineups" (aim spread <= 5 degrees; only 62 have casts from >= 3 rounds); before it, 851 were, almost all
+from fewer than 3 rounds. Across both verdict abilities and phases, 4,693 of 6,161 team-plan spots have casts from
+fewer than 3 distinct rounds and so carry no aim spread. Of the 1,123,425 casts checked (team scopes with >= 3 rounds,
+in rounds with a winner side), 100.00% have the side the round's winner events imply (rounded to 4 decimals).
 
 ## What this page does not depend on
 
@@ -191,7 +206,9 @@ derived store outside this repo, never committed:
 - Code: `model/setups.py` (spots, cover, ladder), `scripts/setups.py` (test, sensitivity, product tables),
   `make setups`. Seed 20261225 everywhere.
 
-### Addendum A (written 2026-12-25 19:45 WIB, after the verdict run, before any of the runs below)
+### Addendum A (committed 2026-12-25 19:21 WIB in 8c64913, after the first run finished, before any of the runs below)
+
+(This header first said "19:45", a mistake made when it was written; the commit time is the record.)
 
 The verdict run (`make setups` at 4ee24cb, run with the context step skipped) finished; its result is reported below
 and this addendum does not change it. Three additions, fixed here before they run:
@@ -210,7 +227,8 @@ and this addendum does not change it. Three additions, fixed here before they ru
    other ability with >= 30 evaluable team scopes, 2,000 draws. Context only.
 3. **Aim spread needs >= 3 distinct rounds.** The verdict run's product tables computed a spot's aim spread from
    however many casts the team threw from it; for a spot with one cast the spread is 0 by definition, so 4,481 of
-   6,161 plan spots of the two verdict abilities had fewer than 3 casts and most were labelled "lineup" for free. Fix:
+   6,161 plan spots of the two verdict abilities had fewer than 3 casts (a query of the derived store; the committed
+   evidence gives 4,693 with casts from fewer than 3 distinct rounds) and most were labelled "lineup" for free. Fix:
    aim spread (and so "lineup") is computed only for a spot with casts from >= 3 distinct rounds (the spot rule's own
    minimum); below that the spot is an "origin spot". This only removes labels. Rounding noise in the circular
    spread of identical bearings (found by Junie task J3) is clamped to 0.
@@ -226,3 +244,27 @@ Spot radius r = 1.5 m and 4 m; cover target 70% and 90%. Verdict abilities only.
   that; it measures whether history predicts the next series, which is what a scouting report needs.
 - Spots are learned from all teams, so a very common spot gives the league plan a high hit rate too; that is the point
   of comparing against it.
+
+## Errata (found by QA after the runs, 25 Dec 2026)
+
+1. **Not a forecast.** Folds are a seeded hash of the series, not date order, so a team's "other series" can be later
+   ones. The test measures whether a team's spots carry over between its series, not whether past series predict the
+   next one (the wording at the top of this page). A date-ordered split would test forecasting; it was not run.
+2. **The other-team null was not always "forced to the same K".** Padding drew only from spots the other team itself
+   used, so a team with one spot gave a 1-spot null against a 3-spot team plan, which made the null too weak. Fixed in
+   33df91f (padding from the scope's spot list, as the league plan already could); third run. First run's null hit
+   rates were 11.7% / 21.9% / 5.9% / 15.1% (team minus null +4.2 / +11.0 / +2.8 / +8.5 pp; git 3eacaa7); after the fix
+   13.2% / 22.1% / 8.1% / 16.0%. Snake bite post-plant no longer beats the null. The verdict cannot change (it fails
+   on the league comparison) and no context row changed its supported flag.
+3. **"Each round is tested exactly once"** should read "at most once": a team's round is tested only in folds where
+   the team is evaluable. A team whose plan has K = 0 scores 0 for both team and league plans and has no null.
+4. **Eligible rounds N** (product tables only, not in any result above) count games in which the team cast *this*
+   ability, not any of the agent's abilities as the protocol text says; N can be too small. Open: an agent map.
+5. **The league card's training cover** was first printed as an unweighted mean of per-scope means (24.9 / 29.2 /
+   17.7 / 24.3%); it is now pooled over units (33df91f).
+6. League-card held-out rates exist only for the two verdict abilities; the league product rows of other abilities
+   carry none, and the app must not show a league card without one.
+7. Open: plants in rolled-back rounds are still in the store, so a few post-plant N values may count a false plant
+   round; first-damage timing is matched to casts without an ability key (its counts equal the calibration's evidence
+   counts in this data, which is not guaranteed by construction).
+
