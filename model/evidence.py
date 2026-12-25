@@ -45,6 +45,7 @@ class Evidence:
     proxy: np.ndarray         # (n, 2) cm: centroid of attributed victims
     n_events: np.ndarray      # (n,)
     events: list[list[tuple[int, float, float]]]
+    cast_t: np.ndarray        # (n,) ms, the cast time (unshifted, also for the time-shift placebo)
 
     def __len__(self) -> int:
         return len(self.series)
@@ -116,6 +117,7 @@ def _evidence(ac: AbilityCasts, keep: list[tuple[int, int, list]]) -> Evidence:
         proxy=proxy,
         n_events=np.array([len(evs) for _, _, evs in keep], dtype=int),
         events=[evs for _, _, evs in keep],
+        cast_t=np.array([ac.by_series[i][ci].t for i, ci, _ in keep], dtype=np.int64),
     )
 
 

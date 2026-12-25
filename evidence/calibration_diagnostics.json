@@ -1,0 +1,84 @@
+{
+ "label": "EXPLORATORY, run after the pre-registered gate result (docs/CALIBRATION.md); never gates",
+ "abilities": {
+  "sova_shock_bolt": {
+   "pitch_vs_distance_real_B": {
+    "spearman_rho_pitch_vs_distance": 0.418,
+    "n": 3786
+   },
+   "pitch_vs_distance_placebo_B": {
+    "spearman_rho_pitch_vs_distance": 0.155,
+    "n": 837
+   },
+   "error_components_heldout": {
+    "model": {
+     "median_abs_along_m": 7.1,
+     "median_abs_cross_m": 2.44
+    },
+    "median_range": {
+     "median_abs_along_m": 5.74,
+     "median_abs_cross_m": 2.35
+    }
+   },
+   "spearman_rho_model_range_vs_proxy_distance": 0.364,
+   "proxy_distance_quantiles_m": [
+    12.3,
+    16.2,
+    21.6,
+    27.7,
+    34.6
+   ],
+   "early_first_hit": {
+    "cut_s": 1.5,
+    "n": 1893,
+    "model_median_m": 5.95,
+    "median_range_median_m": 6.05
+   },
+   "late_first_hit": {
+    "n": 1893,
+    "model_median_m": 10.48,
+    "median_range_median_m": 8.07
+   }
+  },
+  "viper_snake_bite": {
+   "pitch_vs_distance_real_B": {
+    "spearman_rho_pitch_vs_distance": 0.492,
+    "n": 3274
+   },
+   "pitch_vs_distance_placebo_B": {
+    "spearman_rho_pitch_vs_distance": 0.343,
+    "n": 868
+   },
+   "error_components_heldout": {
+    "model": {
+     "median_abs_along_m": 6.42,
+     "median_abs_cross_m": 2.36
+    },
+    "median_range": {
+     "median_abs_along_m": 5.5,
+     "median_abs_cross_m": 2.26
+    }
+   },
+   "spearman_rho_model_range_vs_proxy_distance": 0.646,
+   "proxy_distance_quantiles_m": [
+    11.1,
+    15.3,
+    20.5,
+    26.4,
+    30.5
+   ],
+   "early_first_hit": {
+    "cut_s": 1.3,
+    "n": 1639,
+    "model_median_m": 6.79,
+    "median_range_median_m": 5.51
+   },
+   "late_first_hit": {
+    "n": 1635,
+    "model_median_m": 8.35,
+    "median_range_median_m": 7.77
+   }
+  }
+ },
+ "ran_at": "2026-12-25 18:00"
+}

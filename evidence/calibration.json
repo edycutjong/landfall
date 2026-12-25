@@ -1,0 +1,572 @@
+{
+ "protocol": "docs/CALIBRATION.md (Protocol, committed before the first fit)",
+ "error_reference": "damage-evidenced proxy (centroid of attributed victims), not a true landing",
+ "evidence_class": "gate-conditional (no ability id on damage events)",
+ "footprint_cells": 70828,
+ "abilities": {
+  "sova_shock_bolt": {
+   "ability": "shock-bolt",
+   "casts_in_scope": 26256,
+   "series_with_casts": 605,
+   "evidence": {
+    "method_B": {
+     "evidenced": 3786,
+     "yield": 0.1442,
+     "series": 578,
+     "events_per_cast_median": 1.0
+    },
+    "method_A": {
+     "evidenced": 1098,
+     "yield": 0.0418
+    },
+    "placebo_B_time_shift": {
+     "evidenced": 837,
+     "ratio_c": 0.221
+    },
+    "placebo_B_random_bearing": {
+     "evidenced": 656,
+     "ratio": 0.173
+    },
+    "contamination_label": "partly contaminated",
+    "noise_floor_B": {
+     "casts_with_2plus_events": 898,
+     "noise_floor_m": 2.2,
+     "cloud_radius_m": 1.35,
+     "casts_with_distinct_victim_spots": 739,
+     "bimodal": false,
+     "bic_gain_2v1": 1215.0,
+     "gmm_sep_m": 0.1,
+     "gmm_minor_weight": 0.224,
+     "bimodality_n": 2190
+    },
+    "truncation_B": "cross-range <= distance x sin 25 deg; range 2..45 m; damage 0.2..3 s after the cast"
+   },
+   "heldout_B": {
+    "model": {
+     "overall": {
+      "n": 3786,
+      "median_m": 8.046,
+      "p80_m": 15.182,
+      "within_3m": 0.114,
+      "within_6m": 0.354,
+      "median_ci": [
+       7.72,
+       8.33
+      ]
+     },
+     "<10": {
+      "n": 514,
+      "median_m": 6.576,
+      "p80_m": 13.873,
+      "within_3m": 0.183,
+      "within_6m": 0.463,
+      "median_ci": [
+       5.87,
+       7.27
+      ]
+     },
+     "10-20": {
+      "n": 2494,
+      "median_m": 8.066,
+      "p80_m": 15.083,
+      "within_3m": 0.11,
+      "within_6m": 0.355,
+      "median_ci": [
+       7.68,
+       8.44
+      ]
+     },
+     "20-30": {
+      "n": 485,
+      "median_m": 7.365,
+      "p80_m": 11.194,
+      "within_3m": 0.107,
+      "within_6m": 0.369,
+      "median_ci": [
+       6.99,
+       7.7
+      ]
+     },
+     ">=30": {
+      "n": 293,
+      "median_m": 15.368,
+      "p80_m": 27.555,
+      "within_3m": 0.041,
+      "within_6m": 0.137,
+      "median_ci": [
+       13.01,
+       16.89
+      ]
+     }
+    },
+    "comparators": {
+     "aimray": {
+      "n": 3786,
+      "median_m": 18.193,
+      "p80_m": 25.953,
+      "within_3m": 0.063,
+      "within_6m": 0.165,
+      "median_ci": [
+       17.76,
+       18.66
+      ],
+      "model_minus_this_m": -10.15,
+      "diff_ci": [
+       -10.7,
+       -9.64
+      ],
+      "model_beats_with_ci": true
+     },
+     "medrange": {
+      "n": 3786,
+      "median_m": 7.095,
+      "p80_m": 11.416,
+      "within_3m": 0.127,
+      "within_6m": 0.4,
+      "median_ci": [
+       6.89,
+       7.26
+      ],
+      "model_minus_this_m": 0.95,
+      "diff_ci": [
+       0.61,
+       1.29
+      ],
+      "model_beats_with_ci": false
+     },
+     "prior": {
+      "n": 3786,
+      "median_m": 6.799,
+      "p80_m": 11.526,
+      "within_3m": 0.128,
+      "within_6m": 0.424,
+      "median_ci": [
+       6.66,
+       7.0
+      ],
+      "model_minus_this_m": 1.25,
+      "diff_ci": [
+       0.89,
+       1.53
+      ],
+      "model_beats_with_ci": false
+     }
+    },
+    "placebo_reference": {
+     "n": 837,
+     "median_m": 9.378,
+     "p80_m": 17.445,
+     "within_3m": 0.102,
+     "within_6m": 0.313,
+     "median_ci": [
+      8.63,
+      10.05
+     ]
+    },
+    "coverage_provisional": {
+     "68": {
+      "nominal": 0.68,
+      "observed": 0.599,
+      "n": 3786,
+      "ci": [
+       0.58,
+       0.618
+      ]
+     },
+     "90": {
+      "nominal": 0.9,
+      "observed": 0.789,
+      "n": 3786,
+      "ci": [
+       0.774,
+       0.805
+      ]
+     }
+    }
+   },
+   "folds": {
+    "n_folds": 5,
+    "scored_casts": 3786,
+    "params_at_bound_per_fold": [
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   },
+   "heldout_A_truncated": {
+    "note": "method-A evidence lies within r of the nominal-range prior by construction",
+    "model": {
+     "n": 1098,
+     "median_m": 6.731,
+     "p80_m": 10.357,
+     "within_3m": 0.111,
+     "within_6m": 0.427,
+     "median_ci": [
+      6.38,
+      7.01
+     ]
+    },
+    "prior": {
+     "n": 1098,
+     "median_m": 3.044,
+     "p80_m": 3.921,
+     "within_3m": 0.482,
+     "within_6m": 1.0,
+     "median_ci": [
+      2.94,
+      3.14
+     ]
+    }
+   },
+   "sensitivity": {
+    "model_fitA": {
+     "n": 3786,
+     "median_m": 6.832,
+     "p80_m": 13.65,
+     "within_3m": 0.148,
+     "within_6m": 0.43
+    },
+    "aimray_eye100": {
+     "n": 3786,
+     "median_m": 16.889,
+     "p80_m": 25.367,
+     "within_3m": 0.065,
+     "within_6m": 0.186
+    },
+    "aimray_eye200": {
+     "n": 3786,
+     "median_m": 18.713,
+     "p80_m": 26.392,
+     "within_3m": 0.043,
+     "within_6m": 0.125
+    },
+    "model_g0.5": {
+     "n": 3786,
+     "median_m": 8.193,
+     "p80_m": 15.398,
+     "within_3m": 0.114,
+     "within_6m": 0.345
+    },
+    "model_g2.0": {
+     "n": 3786,
+     "median_m": 6.787,
+     "p80_m": 13.568,
+     "within_3m": 0.153,
+     "within_6m": 0.436
+    },
+    "method_A_radius": {
+     "1r": {
+      "radius_m": 4.5,
+      "evidenced": 1098,
+      "model_median_m": 6.73,
+      "prior_median_m": 3.04
+     },
+     "1.5r": {
+      "radius_m": 6.75,
+      "evidenced": 1951,
+      "model_median_m": 6.75,
+      "prior_median_m": 4.22
+     },
+     "2r": {
+      "radius_m": 9.0,
+      "evidenced": 2640,
+      "model_median_m": 6.99,
+      "prior_median_m": 5.26
+     }
+    }
+   },
+   "gate": {
+    "verdict": "FAIL",
+    "rule": "median <= 6.0 m AND below aim-ray AND below median-range (point estimates, same casts) AND c <= 0.50"
+   }
+  },
+  "viper_snake_bite": {
+   "ability": "snake-bite",
+   "casts_in_scope": 13704,
+   "series_with_casts": 547,
+   "evidence": {
+    "method_B": {
+     "evidenced": 3274,
+     "yield": 0.2389,
+     "series": 535,
+     "events_per_cast_median": 11.0
+    },
+    "method_A": {
+     "evidenced": 787,
+     "yield": 0.0574
+    },
+    "placebo_B_time_shift": {
+     "evidenced": 868,
+     "ratio_c": 0.265
+    },
+    "placebo_B_random_bearing": {
+     "evidenced": 598,
+     "ratio": 0.183
+    },
+    "contamination_label": "partly contaminated",
+    "noise_floor_B": {
+     "casts_with_2plus_events": 3013,
+     "noise_floor_m": 0.26,
+     "cloud_radius_m": 0.78,
+     "casts_with_distinct_victim_spots": 2297,
+     "bimodal": false,
+     "bic_gain_2v1": 15245.4,
+     "gmm_sep_m": 0.01,
+     "gmm_minor_weight": 0.284,
+     "bimodality_n": 20000
+    },
+    "truncation_B": "cross-range <= distance x sin 25 deg; range 2..35 m; damage 0.4..8 s after the cast"
+   },
+   "heldout_B": {
+    "model": {
+     "overall": {
+      "n": 3274,
+      "median_m": 7.535,
+      "p80_m": 11.454,
+      "within_3m": 0.101,
+      "within_6m": 0.353,
+      "median_ci": [
+       7.35,
+       7.69
+      ]
+     },
+     "<10": {
+      "n": 778,
+      "median_m": 5.76,
+      "p80_m": 9.465,
+      "within_3m": 0.188,
+      "within_6m": 0.526,
+      "median_ci": [
+       5.4,
+       6.12
+      ]
+     },
+     "10-20": {
+      "n": 1735,
+      "median_m": 7.906,
+      "p80_m": 11.631,
+      "within_3m": 0.077,
+      "within_6m": 0.314,
+      "median_ci": [
+       7.63,
+       8.19
+      ]
+     },
+     "20-30": {
+      "n": 570,
+      "median_m": 7.517,
+      "p80_m": 10.553,
+      "within_3m": 0.082,
+      "within_6m": 0.323,
+      "median_ci": [
+       7.07,
+       7.88
+      ]
+     },
+     ">=30": {
+      "n": 191,
+      "median_m": 14.064,
+      "p80_m": 24.607,
+      "within_3m": 0.026,
+      "within_6m": 0.094,
+      "median_ci": [
+       12.67,
+       15.52
+      ]
+     }
+    },
+    "comparators": {
+     "aimray": {
+      "n": 3274,
+      "median_m": 6.528,
+      "p80_m": 12.234,
+      "within_3m": 0.145,
+      "within_6m": 0.456,
+      "median_ci": [
+       6.3,
+       6.71
+      ],
+      "model_minus_this_m": 1.01,
+      "diff_ci": [
+       0.76,
+       1.25
+      ],
+      "model_beats_with_ci": false
+     },
+     "medrange": {
+      "n": 3274,
+      "median_m": 6.691,
+      "p80_m": 10.28,
+      "within_3m": 0.141,
+      "within_6m": 0.432,
+      "median_ci": [
+       6.51,
+       6.84
+      ],
+      "model_minus_this_m": 0.84,
+      "diff_ci": [
+       0.61,
+       1.08
+      ],
+      "model_beats_with_ci": false
+     },
+     "prior": {
+      "n": 3274,
+      "median_m": 6.933,
+      "p80_m": 13.071,
+      "within_3m": 0.133,
+      "within_6m": 0.419,
+      "median_ci": [
+       6.68,
+       7.22
+      ],
+      "model_minus_this_m": 0.6,
+      "diff_ci": [
+       0.33,
+       0.85
+      ],
+      "model_beats_with_ci": false
+     }
+    },
+    "placebo_reference": {
+     "n": 868,
+     "median_m": 8.368,
+     "p80_m": 13.182,
+     "within_3m": 0.099,
+     "within_6m": 0.309,
+     "median_ci": [
+      7.86,
+      8.73
+     ]
+    },
+    "coverage_provisional": {
+     "68": {
+      "nominal": 0.68,
+      "observed": 0.472,
+      "n": 3274,
+      "ci": [
+       0.453,
+       0.489
+      ]
+     },
+     "90": {
+      "nominal": 0.9,
+      "observed": 0.771,
+      "n": 3274,
+      "ci": [
+       0.755,
+       0.786
+      ]
+     }
+    }
+   },
+   "folds": {
+    "n_folds": 5,
+    "scored_casts": 3274,
+    "params_at_bound_per_fold": [
+     [],
+     [],
+     [],
+     [],
+     []
+    ]
+   },
+   "heldout_A_truncated": {
+    "note": "method-A evidence lies within r of the nominal-range prior by construction",
+    "model": {
+     "n": 787,
+     "median_m": 5.177,
+     "p80_m": 7.131,
+     "within_3m": 0.182,
+     "within_6m": 0.632,
+     "median_ci": [
+      4.92,
+      5.42
+     ]
+    },
+    "prior": {
+     "n": 787,
+     "median_m": 2.23,
+     "p80_m": 2.962,
+     "within_3m": 0.821,
+     "within_6m": 1.0,
+     "median_ci": [
+      2.14,
+      2.32
+     ]
+    }
+   },
+   "sensitivity": {
+    "model_fitA": {
+     "n": 3274,
+     "median_m": 6.721,
+     "p80_m": 10.717,
+     "within_3m": 0.131,
+     "within_6m": 0.421
+    },
+    "aimray_eye100": {
+     "n": 3274,
+     "median_m": 9.265,
+     "p80_m": 14.929,
+     "within_3m": 0.063,
+     "within_6m": 0.247
+    },
+    "aimray_eye200": {
+     "n": 3274,
+     "median_m": 5.795,
+     "p80_m": 12.625,
+     "within_3m": 0.196,
+     "within_6m": 0.516
+    },
+    "model_g0.5": {
+     "n": 3274,
+     "median_m": 8.403,
+     "p80_m": 12.793,
+     "within_3m": 0.073,
+     "within_6m": 0.282
+    },
+    "model_g2.0": {
+     "n": 3274,
+     "median_m": 6.915,
+     "p80_m": 11.496,
+     "within_3m": 0.122,
+     "within_6m": 0.408
+    },
+    "method_A_radius": {
+     "1r": {
+      "radius_m": 3.5,
+      "evidenced": 787,
+      "model_median_m": 5.18,
+      "prior_median_m": 2.23
+     },
+     "1.5r": {
+      "radius_m": 5.25,
+      "evidenced": 1327,
+      "model_median_m": 5.46,
+      "prior_median_m": 3.29
+     },
+     "2r": {
+      "radius_m": 7.0,
+      "evidenced": 1826,
+      "model_median_m": 5.86,
+      "prior_median_m": 4.28
+     }
+    }
+   },
+   "gate": {
+    "verdict": "FAIL",
+    "rule": "median <= 6.0 m AND below aim-ray AND below median-range (point estimates, same casts) AND c <= 0.50"
+   }
+  }
+ },
+ "p1b_gate": {
+  "passed": [],
+  "verdict": "FAIL"
+ },
+ "fitted_parameters": "kept in the derived store only (licence 3(d)); not published",
+ "seconds": 31.5,
+ "ran_at": "2026-12-25 17:58",
+ "mode": "full"
+}
