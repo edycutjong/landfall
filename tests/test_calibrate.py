@@ -111,3 +111,19 @@ def test_one_fold_map_for_every_evidence_set(tmp_path):
     for ev in sets:
         for s, f in zip(ev.series, folds_of(ev, fmap), strict=True):
             assert seen.setdefault(int(s), int(f)) == f
+
+
+def test_unpaired_diff_bootstrap_shared_and_one_sided_series():
+    from model.calibrate import unpaired_diff_bootstrap
+
+    rng = np.random.default_rng(0)
+    g_a = np.array([f"s{i % 30}" for i in range(600)], dtype=object)
+    g_b = np.array([f"s{i % 35}" for i in range(300)], dtype=object)      # 5 series only in b
+    a, b = rng.normal(5.0, 1.0, 600), rng.normal(8.0, 1.0, 300)
+    d = unpaired_diff_bootstrap(np.abs(a), g_a, np.abs(b), g_b, n_boot=300)
+    assert d["point"] == pytest.approx(np.median(np.abs(a)) - np.median(np.abs(b)), abs=0.01)
+    lo, hi = d["ci"]
+    assert lo < d["point"] < hi < 0
+    same = unpaired_diff_bootstrap(np.abs(a), g_a, np.abs(a[:300]), g_a[:300], n_boot=300)
+    assert same["ci"][0] < 0 < same["ci"][1] or abs(same["point"]) < 0.2
+    assert unpaired_diff_bootstrap(np.array([]), np.array([]), b, g_b, n_boot=10) == {"point": None, "ci": None}

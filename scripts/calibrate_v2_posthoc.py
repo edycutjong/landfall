@@ -47,8 +47,9 @@ def score(con, name: str, dmg: dict, fp: Footprint, n_boot: int = N_BOOT) -> dic
     groups = np.array([str(s) for s in ev.series], dtype=object)
     folds = folds_of(ev, fmap)
     v2, mr = np.full((len(ev), 2), np.nan), np.full((len(ev), 2), np.nan)
-    aim = baselines.aimray_landing(ev.origin, ev.view, _plane(fp, ev, np.ones(len(ev), dtype=bool)),
-                                   ac.gate.corridor_max_m * 100.0, EYE_HEIGHT_CM)
+    plane = _plane(fp, ev, np.ones(len(ev), dtype=bool))
+    aim = baselines.aimray_landing(ev.origin, ev.view, plane, ac.gate.corridor_max_m * 100.0, EYE_HEIGHT_CM)
+    aim2 = baselines.aimray_landing(ev.origin, ev.view, plane, ac.gate.corridor_max_m * 100.0, 200.0)  # sensitivity ray
     for k in range(N_FOLDS):
         tr, te = folds != k, folds == k
         rc = RangeCurve().fit(ev.view[tr], ev.origin[tr, :2], ev.proxy[tr])
@@ -61,6 +62,8 @@ def score(con, name: str, dmg: dict, fp: Footprint, n_boot: int = N_BOOT) -> dic
     e_v2, e_mr, e_aim = scoring.errors_m(v2, ev.proxy), scoring.errors_m(mr, ev.proxy), scoring.errors_m(aim, ev.proxy)
     e_pj = scoring.errors_m(pj, ev_j.proxy)
     d_aim = scoring.paired_diff_bootstrap(e_v2, e_aim, groups, n_boot=n_boot)
+    e_aim2 = scoring.errors_m(aim2, ev.proxy)
+    d_aim2 = scoring.paired_diff_bootstrap(e_v2, e_aim2, groups, n_boot=n_boot)
     rng_m = np.hypot(*((v2 - ev.origin[:, :2]) / 100.0).T)
     d = scoring.paired_diff_bootstrap(e_v2, e_mr, groups, n_boot=n_boot)
     m = float(np.median(e_v2))
@@ -71,6 +74,9 @@ def score(con, name: str, dmg: dict, fp: Footprint, n_boot: int = N_BOOT) -> dic
         "median_range_baseline": _summ(e_mr, groups, n_boot),
         "aimray_baseline": _summ(e_aim, groups, n_boot),
         "v2_minus_aimray_m": round(d_aim["point"], 2), "v2_minus_aimray_ci": [round(d_aim["lo"], 2), round(d_aim["hi"], 2)],
+        "aimray_eye200_sensitivity": _summ(e_aim2, groups, n_boot),
+        "v2_minus_aimray_eye200_m": round(d_aim2["point"], 2),
+        "v2_minus_aimray_eye200_ci": [round(d_aim2["lo"], 2), round(d_aim2["hi"], 2)],
         "v2_placebo_reference": _summ(e_pj, j_groups, n_boot),
         "v2_real_minus_placebo": unpaired_diff_bootstrap(e_v2, groups, e_pj, j_groups, n_boot),
         "v2_minus_median_range_m": round(d["point"], 2), "diff_ci": [round(d["lo"], 2), round(d["hi"], 2)],

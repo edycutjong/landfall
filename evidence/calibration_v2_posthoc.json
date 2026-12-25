@@ -80,6 +80,22 @@
     -12.27,
     -11.32
    ],
+   "aimray_eye200_sensitivity": {
+    "n": 3786,
+    "median_m": 18.713,
+    "p80_m": 26.392,
+    "within_3m": 0.043,
+    "within_6m": 0.125,
+    "median_ci": [
+     18.25,
+     19.16
+    ]
+   },
+   "v2_minus_aimray_eye200_m": -12.27,
+   "v2_minus_aimray_eye200_ci": [
+    -12.78,
+    -11.79
+   ],
    "v2_placebo_reference": {
     "n": 837,
     "median_m": 8.132,
@@ -184,6 +200,22 @@
     -1.14,
     -0.6
    ],
+   "aimray_eye200_sensitivity": {
+    "n": 3274,
+    "median_m": 5.795,
+    "p80_m": 12.625,
+    "within_3m": 0.196,
+    "within_6m": 0.516,
+    "median_ci": [
+     5.59,
+     6.03
+    ]
+   },
+   "v2_minus_aimray_eye200_m": -0.13,
+   "v2_minus_aimray_eye200_ci": [
+    -0.42,
+    0.1
+   ],
    "v2_placebo_reference": {
     "n": 868,
     "median_m": 6.946,
@@ -210,5 +242,5 @@
    "posthoc_bar": "would pass (post hoc)"
   }
  },
- "ran_at": "2026-12-25 18:09"
+ "ran_at": "2026-12-25 18:14"
 }
