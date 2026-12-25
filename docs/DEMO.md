@@ -1,13 +1,13 @@
 # Judge fast path: `make demo`
 
-One command takes your own clone of the GRID data starter to the coach app on `http://127.0.0.1:3107`.
+One command takes your own clone of the GRID data starter to the coach app on `http://127.0.0.1:3107` by default.
 
 ```bash
 git clone https://github.com/edycutjong/landfall && cd landfall
 STL_DATA_DIR=/path/to/your/stl-hackathon-2026-grid-starter make demo
 ```
 
-You need Python 3.11+, [uv](https://docs.astral.sh/uv/) and your clone of the official GRID starter. You do **not**
+You need Python 3.11 or 3.12, [uv](https://docs.astral.sh/uv/) and your clone of the official GRID starter. You do **not**
 need Node: the built UI is committed in `web/dist`. Stop it with Ctrl-C.
 
 ## Measured
@@ -24,7 +24,7 @@ A clean clone from GitHub, run in a scratch folder with a fresh demo folder, on 
 | calibrate | throw-model calibration on the subset | 16.7 |
 | ellipse | 68/90% error-ellipse coverage on the subset | 7.4 |
 | serve | API + UI up, canned view V1 answering | 1.8 |
-| **total** | **`make demo` start to served** | **143.2** (budget 600) |
+| **total** | **pipeline start to served, excluding install** | **143.2** (budget 600) |
 
 Machine: Apple Silicon Mac, 10 CPUs, Python 3.11. The dependency install (`uv sync --frozen`) is timed separately and
 is not part of the budget: 1.0 s on that run, because uv's download cache on that machine was already warm. A first
@@ -37,13 +37,25 @@ single-process.
 
 ## Where it writes
 
-Everything goes to `LANDFALL_DEMO_DIR` (default `~/Data/landfall-derived/demo`), outside the repo. Your clone stays
-clean (`git status` shows nothing after a run), and the committed full-scope evidence in `evidence/` is never touched:
-the demo's own aggregates go to `$LANDFALL_DEMO_DIR/evidence/`. Delete that folder to start from scratch. A second run
-reuses its extract cache and is faster; the banner then says "not a clean run".
+Demo pipeline outputs go to `LANDFALL_DEMO_DIR` from the shell (default `~/Data/landfall-derived/demo`), which must be
+outside both the repo and the GRID starter. The demo ignores `LANDFALL_DERIVED_DIR` and `LANDFALL_DEMO_DIR` in `.env`.
+The committed full-scope evidence in `evidence/` is never touched by `make demo`: the demo's
+own aggregates and timings go to `$LANDFALL_DEMO_DIR/evidence/`. Dependency installation also writes to `.venv` and uv's
+cache; `.venv` is ignored by git. Delete the demo folder to start from scratch. A second run can reuse its extract cache;
+when that cache is nonempty the banner says "not a clean run".
 
-Port 3107 only. If something else is listening there, `make demo` stops and tells you; it never falls back to
-another port.
+The default port is 3107. To choose another, set `PORT` in the shell or on the make command line, for example
+`PORT=3108 make demo`. A `PORT` value in `.env` does not set the port for `make demo` or `make app-full`.
+After installing dependencies, the demo validates the starter path first: it requires `val/series.csv`,
+`val-ability-supplements` and `meta/games.csv`, and reports a configuration error if they are missing. If the path is
+valid but the chosen port is busy, it stops and names the port; an empty demo directory may already have been created.
+The Python CLI exits 2 for a configuration error or 3 for a busy port; make reports either recipe failure as exit 2.
+It never falls back to another port.
+
+Run `uv run python -m scripts.demo --help` for the CLI options. For example,
+`DEMO_ARGS="--workers 4 --exit-when-served" make demo` sets the worker count and stops the server as soon as the
+first canned view answers. `--install-started` is used by `make demo` for dependency timing; `--record` is the author
+step below. The 96-series cap is fixed in the demo; `DEMO_MAX_SERIES` is not an environment setting.
 
 ## The demo subset rule
 
@@ -54,11 +66,12 @@ rule after its recorded re-scope ([`docs/DAY0.md`](DAY0.md)), and the code is `s
    broadcast `teams` string.
 2. A series qualifies if it has an ability supplement, every game is `session_valid`, it belongs to a Game Changers
    event, and its supplement is 5 Hz.
-3. Every qualifying Cloud9 GC series enters first (9 on the starter as cloned for this event).
+3. Qualifying Cloud9 GC series enter first, most recent first, up to the cap (9 on the starter as cloned for this event).
 4. Cloud9 GC's opponents are ranked by qualifying series against Cloud9 GC (most first, then the most recent). The rule
-   takes all of each opponent's qualifying series, against anyone, one opponent at a time. It stops when >= 2 maps have
-   >= 30 casts of the scored abilities, an opponent has a post-plant group of >= 5 rounds, and one scored ability has
-   >= 100 damage-evidenced casts. The cap is 96 series.
+   takes each opponent's qualifying series, against anyone, most recent first, one opponent at a time up to the cap of
+   96 series. After each opponent it checks whether >= 2 maps have >= 30 casts across the five day-0 candidate abilities,
+   that opponent has a post-plant group of >= 5 rounds, and shock bolt or snake bite has >= 100 damage-evidenced casts.
+   It also stops if the cap or the list of opponents is exhausted.
 
 On the starter used here, the rule picks 62 series: 9 Cloud9 GC and 6 opponents. `make demo` reads the extract of a
 series only when the rule might pick it, so it decompresses those 62 and no others. We checked that this lazy
@@ -107,5 +120,8 @@ about it. `LANDFALL_NAMES=real make demo` shows the names from your clone's `met
 
 ## Author step (not needed to run)
 
-After a clean-clone run, `uv run python -m scripts.demo --record <that run's LANDFALL_DEMO_DIR>` writes
-`evidence/bench.json` and `evidence/demo_scope.json` (aggregates only; it refuses id-like strings).
+After a clean-clone run, export `STL_DATA_DIR` and `LANDFALL_DEMO_DIR` in your shell as the starter and finished demo
+directories, and build the full-scope stores via `make store` and `make setups`. Then run
+`uv run python -m scripts.demo --record "$LANDFALL_DEMO_DIR"`. It reads those stores and the finished demo's stores and
+timings, and writes `evidence/bench.json` and `evidence/demo_scope.json` in the repo (aggregates only; it refuses
+id-like strings).

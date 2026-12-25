@@ -88,16 +88,17 @@ never committed here:
 
 ## Run
 
-**Fast path (judges):** one command, no Node needed. Details, timings and the subset rule are in [`docs/DEMO.md`](docs/DEMO.md).
+**Fast path (judges):** one command, no Node needed. Requires Python 3.11 or 3.12, uv and your own GRID starter clone.
+Details, timings and the subset rule are in [`docs/DEMO.md`](docs/DEMO.md).
 
 ```bash
-STL_DATA_DIR=/path/to/your/stl-hackathon-2026-grid-starter make demo   # 143.2 s to served on a clean clone (evidence/bench.json)
+STL_DATA_DIR=/path/to/your/stl-hackathon-2026-grid-starter make demo   # 143.2 s after install on one clean run (evidence/bench.json)
 ```
 
 **Full scope** (every series with a supplement):
 
 ```bash
-cp .env.example .env      # set STL_DATA_DIR to your clone of the GRID starter
+cp .env.example .env      # if you don't already have .env; then set STL_DATA_DIR to your GRID clone
 make setup                # uv sync + pre-commit data guard
 make test                 # unit tests, synthetic fixtures
 make day0                 # day-0 checks on your clone (~20 min on first run); aggregates only, id-like strings are blocked
@@ -105,10 +106,10 @@ make store                # derived DuckDB store outside the repo (~1 min once t
 make calibrate            # pre-registered calibration + diagnostics + the post-hoc range curve (~1 min)
 make setups               # held-out setups test, league card, timing, setup tables outside the repo (~12-20 min: recorded part times sum to ~11.5 min; one earlier run took 19 min)
 make ellipse              # nested 68/90% error-ellipse coverage, aggregates to evidence/ (~1 min; recorded runs took 37 and 51 s)
-make app-full             # serve the full-scope store on http://127.0.0.1:3107 (make app also rebuilds the UI; needs Node)
+make app-full             # serve the full-scope store on http://127.0.0.1:3107 by default (make app also rebuilds the UI; needs Node)
 ```
 
-Tests: 242 Python tests (`make test`) and 20 UI tests (`cd web && npx vitest run`), all on synthetic fixtures.
+Tests: Python tests (`make test`) and UI tests (`cd web && npx vitest run`), all on synthetic fixtures.
 
 ## Licence
 
