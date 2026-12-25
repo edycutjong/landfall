@@ -33,6 +33,12 @@ OPPONENT_LIST = 14          # opponent chips offered per scope (most series firs
 CENTRE_TOL_CM = 1.0
 
 
+def _f(a: Any) -> np.ndarray:
+    """A float array where a NULL is NaN. DuckDB's ``fetchnumpy`` returns a MaskedArray for a column with NULLs, and
+    ``np.asarray(masked, dtype=float)`` would drop the mask and keep whatever sits under it."""
+    return np.ma.filled(np.ma.asarray(a).astype(float), np.nan)
+
+
 def _r(x: Any, nd: int = 3) -> float | None:
     if x is None:
         return None
@@ -181,8 +187,8 @@ def scope_card(store: Store, names: Names, ability: str, phase: str, mp: str, si
     rank_of = {sp: i for i, sp in enumerate(plan)}
     plan_rank = np.array([rank_of.get(int(la), -1) for la in lab.tolist()], dtype=int)
 
-    ref = np.asarray(d["plant_t"] if phase == "post" else d["t_start_ms"], dtype=float)
-    t_rel = (np.asarray(d["t_ms"], float) - ref) / 1000.0
+    ref = _f(d["plant_t"] if phase == "post" else d["t_start_ms"])
+    t_rel = (_f(d["t_ms"]) - ref) / 1000.0
     bx, by = np.asarray(d["bear_x"], float), np.asarray(d["bear_y"], float)
 
     spots = []
@@ -328,7 +334,7 @@ def plant_areas(cells: list[tuple[int, int, int]], *, cell_cm: int, min_n: int =
 
 def _scope_arrays(store: Store, ability: str, phase: str, mp: str, side: str) -> dict[str, Any]:
     d = store.numpy("scope_casts", {"ability": ability, "post_plant": phase == "post", "map": mp, "side": side})
-    ref = np.asarray(d["plant_t"] if phase == "post" else d["t_start_ms"], dtype=float)
+    ref = _f(d["plant_t"] if phase == "post" else d["t_start_ms"])
     return {"xy": np.column_stack((np.asarray(d["ox"], float), np.asarray(d["oy"], float))),
             "team": np.asarray(d["team_id"], dtype=object), "series": np.asarray(d["series_row"], dtype=int),
             "game": np.asarray(d["game_id"], dtype=object), "rnd": np.asarray(d["round_seq"], dtype=int),

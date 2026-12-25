@@ -340,3 +340,39 @@ def test_sql_rejects_names_outside_named_queries(name):
     with pytest.raises(KeyError):
         sql(name)
     assert "series_loaded" in sql("health")
+
+
+# ---- P1f hardening (found by the a2a arch panel, verified before accepting)
+def test_masked_null_columns_become_nan_not_garbage():
+    """fetchnumpy gives a MaskedArray for a column with NULLs; the card must read those as NaN."""
+    m = np.ma.masked_array([10, 20, 30], mask=[False, True, False], dtype="int64")
+    out = engine._f(m)
+    assert out.dtype == float and out[0] == 10 and out[2] == 30 and np.isnan(out[1])
+    assert np.array_equal(engine._f(np.array([1, 2])), np.array([1.0, 2.0]))
+
+
+def test_team_alias_match_ignores_case_and_separator_spacing(tmp_path):
+    from api.store import _norm
+
+    assert _norm("  Cloud9   GC ") == _norm("cloud9 gc")
+    aliases = ["cloud9 white;Cloud9  GC", "Cloud9 White ;  Cloud9 GC ", "Cloud9 GC"]
+    import re
+
+    for a in aliases:
+        assert _norm("Cloud9 GC") in [_norm(x) for x in re.split(r"\s*;\s*", a)]
+    assert _norm("Cloud9 GC") not in [_norm(x) for x in re.split(r"\s*;\s*", "Cloud9 GCx; Other")]
+
+
+def test_missing_evidence_file_is_a_503_that_names_the_file_not_a_500(client, monkeypatch):
+    def boom(name):
+        raise FileNotFoundError(2, "No such file", f"/x/evidence/{name}.json")
+
+    monkeypatch.setattr(engine, "evidence", boom)
+    api._card.cache_clear()
+    r = client.get("/api/scope", params={**SCOPE})
+    api._card.cache_clear()
+    assert r.status_code == 503 and "setups.json" in r.json()["detail"] and "make setups" in r.json()["detail"]
+
+
+def test_health_reports_how_many_cloud9_ids_resolved(client):
+    assert "cloud9_ids_resolved" in client.get("/api/health").json()

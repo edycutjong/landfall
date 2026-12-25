@@ -52,7 +52,7 @@ def health() -> dict:
     h = s.query("health")[0]
     return {"status": "ok", "store": "landfall.duckdb + setups.duckdb", "store_version": h["store_version"],
             "built_at": h["built_at"], "series_loaded": int(h["series_loaded"]), "names": _names().mode,
-            "scope": scope_name()}
+            "scope": scope_name(), "cloud9_ids_resolved": len(s.cloud9_ids())}
 
 
 @app.get("/api/scopes")
@@ -89,6 +89,9 @@ def scope(ability: str = Query(...), phase: str = Query(...), map: str = Query(.
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except FileNotFoundError as exc:
+        name = Path(str(exc.filename)).name
+        raise HTTPException(status_code=503, detail=f"evidence file missing: {name}; run make setups") from exc
     if not card["plan_matches_store"]:
         raise HTTPException(status_code=409, detail="recomputed plan differs from the stored product table; rerun make setups")
     return JSONResponse(card)

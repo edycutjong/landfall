@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import threading
 from functools import cache
 from pathlib import Path
@@ -33,6 +34,11 @@ def sql(name: str) -> str:
     if not path.is_file() or path.parent != SQL_DIR:
         raise KeyError(name)
     return path.read_text()
+
+
+def _norm(s: str | None) -> str:
+    """Team-name comparison key: case, runs of spaces and spaces around the list separator never decide a match."""
+    return " ".join((s or "").split()).casefold()
 
 
 def evidence(name: str) -> dict[str, Any]:
@@ -82,4 +88,5 @@ class Store:
             return set()
         with path.open(newline="") as fh:
             return {t["team_id"] for t in csv.DictReader(fh) if t.get("title", "val") == "val" and (
-                t.get("name") == CLOUD9_GC or CLOUD9_GC in (t.get("other_names") or "").split("; "))}
+                _norm(t.get("name")) == _norm(CLOUD9_GC)
+                or _norm(CLOUD9_GC) in [_norm(x) for x in re.split(r"\s*;\s*", t.get("other_names") or "")])}
