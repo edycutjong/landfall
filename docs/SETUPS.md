@@ -1,4 +1,4 @@
-# Setups: do a team's throw spots repeat from one series to the next?
+# Setups: do a team's throw spots carry over between series?
 
 A scouting report is only useful if what a team did in past series is what it will do in the next one. Day 0
 ([`DAY0.md`](DAY0.md), check 3) found that a clustering method finds "spots" in random data almost as often as in real
@@ -12,8 +12,8 @@ Everything on this page is an aggregate (counts, rates). No rows, coordinates, t
 **Result: team-specific setups are NOT supported** for Sova shock bolt or Viper snake bite, in either phase. On series
 held out from learning (folds are random, not in date order), a team's own spots from its other series were **not
 measurably better than the league's usual spots on that map and side**. Post-plant team histories are small (about 8
-and 6 test rounds per team scope), so this shows no usable team habit for these two abilities, not that teams have
-none. By the rule fixed below, the card the app will show for these two abilities is the league plan with its own
+and 6 test rounds per team scope), so this test found no usable team habit for these two abilities; it does not show
+that teams have none. By the rule fixed below, the card the app will show for these two abilities is the league plan with its own
 held-out hit rate, naming no team.
 
 ## Results (25 Dec 2026)
@@ -22,8 +22,10 @@ Commits, in order: protocol 1e033ca -> code 4ee24cb (first run, context step ski
 19:02 WIB, local file time) -> addendum A 8c64913 -> first run's results committed 3eacaa7 -> addendum code ae8e3d4 ->
 second run 04e1ff7 (verdict re-run identical; context, league card, product tables) -> QA fixes 33df91f (errata 2 and
 5) -> third run (verdict, sensitivity, context, league card at 33df91f). Each part's commit and time are under `runs`
-in [`../evidence/setups.json`](../evidence/setups.json); the product tables come from the second run (the fixes do not
-touch them). Timing: [`../evidence/timing.json`](../evidence/timing.json). Population: 1,160,087 casts with a known
+in [`../evidence/setups.json`](../evidence/setups.json) as the run's start time; the third run's parts also record their
+commit (33df91f). The product tables come from the second run (started 19:23:36 WIB, just after ae8e3d4 was committed
+at 19:23:27; its record predates the commit field); the fixes do not touch them. `runs[*].abilities` lists the verdict
+abilities passed with `--abilities`, not the abilities a part covered. Timing: [`../evidence/timing.json`](../evidence/timing.json). Population: 1,160,087 casts with a known
 side, 723 series, 157 teams, 13 maps. Intervals: 95%, 2,000 whole-series bootstrap draws.
 
 ### The verdict (pre-registered)
@@ -62,7 +64,7 @@ side).
 
 In no scope with >= 30 held-out units does the plan reach the 80% cover target, even on the units it was learned from
 (highest: 51.1%). At the 2.5 m spot radius, three spots cover about a quarter of post-plant shock-bolt team-rounds and
-under a fifth of snake-bite ones even in training. **These post-plant throws come from many places**, so a "clear
+under a fifth of post-plant snake-bite ones even in training. **These post-plant throws come from many places**, so a "clear
 these spots" sentence for them covers a minority of rounds, and the card must show that share, not hide it. The
 maximum scope (shock bolt pre-plant, 48.5% [44.5, 52.1], 1,497 units, 150 series) is named here only as the largest
 of 18; it was picked after the fact. Per-scope rows (map, side, n, interval) are in the evidence file.
@@ -70,13 +72,14 @@ of 18; it was picked after the fact. Per-scope rows (map, side, n, interval) are
 ### Context: every other ability (pre-registered as context, no verdict)
 
 Same test, every ability with >= 30 evaluable team scopes in at least one phase: 79 abilities, 158 ability-phase rows
-(some with very few rounds). **38 rows are supported, 36 of them pre-plant**; counting only phases with >= 30 evaluable
+(5 with no held-out rounds, some with very few). **38 rows are supported, 36 of them pre-plant**; counting only phases with >= 30 evaluable
 team scopes, 37 of 120 (36 pre-plant). Post-plant, team plans are often significantly *worse* than the league plan
 (e.g. dark cover -2.0 pp [-2.8, -1.2], recon bolt -2.5 pp [-3.5, -1.5]). The largest pre-plant gaps are on setup
 utility, for example Viper poison cloud 68.8% vs 52.6% (+16.2 pp [+14.5, +17.8], 14,071 rounds, 448 series), sonic
 sensor +14.7 pp [+11.2, +18.2], trapwire +11.7 pp [+10.3, +13.1], turret +11.6 pp [+9.6, +13.4], Viper toxic screen
-84.6% vs 76.8% (+7.8 pp [+6.4, +9.3]). Read with care: 158 comparisons were made, so a few small gaps are expected by
-chance (the large ones above are far outside sampling noise even after a Bonferroni correction); these abilities were
+84.6% vs 76.8% (+7.8 pp [+6.4, +9.3]). Read with care: 153 of the 158 rows had held-out rounds, so a few small gaps are
+expected by chance (the large ones above are far outside sampling noise even after a Bonferroni correction, by a normal
+approximation from the 95% intervals); these abilities were
 not the pre-registered verdict abilities; folds are not in date order; and for placed utility the cast origin is where
 the player stood, not where the device was placed.
 
@@ -89,8 +92,8 @@ the player stood, not where the device was placed.
 
 "Round start" is the time of the feed's `game-started-round` event (whether that includes the buy phase was not
 checked). First damage is gate-conditional (method-B attribution, the calibration's evidence): it covers only casts
-whose damage could be attributed, and the gate only accepts damage within 3 s (shock bolt) or 4 s (snake bite) of the
-cast, so the median is bounded by that window.
+whose damage could be attributed, and the gate requires a cast's first attributed damage within 3 s (shock bolt) or 4 s (snake
+bite) of the cast, so the median is bounded by that window.
 
 ### Product tables and the lineup fix
 
@@ -206,7 +209,7 @@ derived store outside this repo, never committed:
 - Code: `model/setups.py` (spots, cover, ladder), `scripts/setups.py` (test, sensitivity, product tables),
   `make setups`. Seed 20261225 everywhere.
 
-### Addendum A (committed 2026-12-25 19:21 WIB in 8c64913, after the first run finished, before any of the runs below)
+### Addendum A (committed 2026-12-25 19:21 WIB in 8c64913, after the first run finished (local file time, see Results), before any of the runs below)
 
 (This header first said "19:45", a mistake made when it was written; the commit time is the record.)
 
@@ -227,8 +230,8 @@ and this addendum does not change it. Three additions, fixed here before they ru
    other ability with >= 30 evaluable team scopes, 2,000 draws. Context only.
 3. **Aim spread needs >= 3 distinct rounds.** The verdict run's product tables computed a spot's aim spread from
    however many casts the team threw from it; for a spot with one cast the spread is 0 by definition, so 4,481 of
-   6,161 plan spots of the two verdict abilities had fewer than 3 casts (a query of the derived store; the committed
-   evidence gives 4,693 with casts from fewer than 3 distinct rounds) and most were labelled "lineup" for free. Fix:
+   6,161 plan spots of the two verdict abilities had fewer than 3 casts [added after the runs, 63bfd69: 4,481 is a derived-store
+   query; the later committed evidence gives 4,693 of 6,161 with casts from fewer than 3 distinct rounds] and most were labelled "lineup" for free. Fix:
    aim spread (and so "lineup") is computed only for a spot with casts from >= 3 distinct rounds (the spot rule's own
    minimum); below that the spot is an "origin spot". This only removes labels. Rounding noise in the circular
    spread of identical bearings (found by Junie task J3) is clamped to 0.
@@ -249,13 +252,18 @@ Spot radius r = 1.5 m and 4 m; cover target 70% and 90%. Verdict abilities only.
 
 1. **Not a forecast.** Folds are a seeded hash of the series, not date order, so a team's "other series" can be later
    ones. The test measures whether a team's spots carry over between its series, not whether past series predict the
-   next one (the wording at the top of this page). A date-ordered split would test forecasting; it was not run.
-2. **The other-team null was not always "forced to the same K".** Padding drew only from spots the other team itself
-   used, so a team with one spot gave a 1-spot null against a 3-spot team plan, which made the null too weak. Fixed in
-   33df91f (padding from the scope's spot list, as the league plan already could); third run. First run's null hit
-   rates were 11.7% / 21.9% / 5.9% / 15.1% (team minus null +4.2 / +11.0 / +2.8 / +8.5 pp; git 3eacaa7); after the fix
-   13.2% / 22.1% / 8.1% / 16.0%. Snake bite post-plant no longer beats the null. The verdict cannot change (it fails
-   on the league comparison) and no context row changed its supported flag.
+   next one (the wording at the top of this page, in the second bullet of "What could make this test look better than
+   it is", and the page title, which read "repeat from one series to the next" until this erratum). A date-ordered
+   split would test forecasting; it was not run.
+2. **The other-team null (and the league plan) were not always "forced to the same K".** Padding drew only from spots
+   the comparator's own training rounds used, so a one-spot comparator gave a 1-spot plan against a 3-spot team plan,
+   which made it too weak. Fixed in 33df91f: the null and the league plan now both pad from the scope's spot list,
+   ranked by training cast count (which includes the tested team's casts, so a padded spot can follow that team's own
+   habit; this favours the comparator, i.e. it is conservative for the verdict). Third run. First run's null hit rates
+   were 11.7% / 21.9% / 5.9% / 15.1% (team minus null +4.2 / +11.0 / +2.8 / +8.5 pp; git 3eacaa7); after the fix 13.2%
+   / 22.1% / 8.1% / 16.0%. Snake bite post-plant no longer beats the null. The verdict rows' league figures did not
+   move; in the context run 9 league rates moved (by at most 1.0 pp) and 8 team-minus-league differences, and no
+   supported flag changed.
 3. **"Each round is tested exactly once"** should read "at most once": a team's round is tested only in folds where
    the team is evaluable. A team whose plan has K = 0 scores 0 for both team and league plans and has no null.
 4. **Eligible rounds N** (product tables only, not in any result above) count games in which the team cast *this*
@@ -267,4 +275,6 @@ Spot radius r = 1.5 m and 4 m; cover target 70% and 90%. Verdict abilities only.
 7. Open: plants in rolled-back rounds are still in the store, so a few post-plant N values may count a false plant
    round; first-damage timing is matched to casts without an ability key (its counts equal the calibration's evidence
    counts in this data, which is not guaranteed by construction).
-
+8. **Addendum A's own wording:** it says the verdict run was "`make setups` at 4ee24cb"; it was `scripts.setups` at
+   4ee24cb with the context step skipped (the Makefile target cannot pass that flag). Its "reported below" now means
+   above, under Results.

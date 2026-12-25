@@ -12,11 +12,12 @@ day-0 data check, the first throw-model calibration and the held-out setups test
 **Setups test (25 Dec 2026): team-specific setups are NOT supported for Sova shock bolt or Viper snake bite.** On
 series held out from learning (random folds, not date order), counting the rounds in which a team threw a post-plant
 shock bolt, its own spots from its other series were the origin in 15.4%, and the other teams' usual spots on that map
-and side in 16.5% (difference -1.1 pp [-3.0, +0.9], 1,472 rounds, 374 series); snake bite and both pre-plant rows tie
-the league too. So for these abilities the card the app will show is where the ability is usually thrown from on that
+and side in 16.5% (difference -1.1 pp [-3.0, +0.9], 1,472 rounds, 374 series); snake bite and both pre-plant rows are
+not measurably better than the league either (at the pre-registered 2.5 m radius; at 1.5 m both pre-plant rows pass by
+about 1 pp). So for these abilities the card the app will show is where the ability is usually thrown from on that
 map and side, with its held-out hit rate (all teams, up to 3 spots: 18.1% of post-plant shock-bolt team-rounds, 12.3%
 for snake bite), naming no team. At a 2.5 m spot radius, three spots cover about a quarter of post-plant shock-bolt
-team-rounds and under a fifth of snake-bite ones even on the rounds they were learned from. A context run over 79
+team-rounds and under a fifth of post-plant snake-bite ones even on the rounds they were learned from. A context run over 79
 other abilities finds team-specific spots almost only before the plant (36 of 38 passing rows); the largest gaps are on
 setup utility (Viper poison cloud: team 68.8% vs league 52.6%, 14,071 rounds). Protocol (committed before the run),
 results, errata and caveats: [`docs/SETUPS.md`](docs/SETUPS.md); figures in [`evidence/setups.json`](evidence/setups.json)
@@ -64,10 +65,10 @@ make test                 # unit tests, synthetic fixtures
 make day0                 # day-0 checks on your clone (~20 min on first run); aggregates only, id-like strings are blocked
 make store                # derived DuckDB store outside the repo (~1 min once the day-0 extracts exist)
 make calibrate            # pre-registered calibration + diagnostics + the post-hoc range curve (~1 min)
-make setups               # held-out setups test, league card, timing, setup tables outside the repo (~25 min, estimated from partial runs of 19 and 10.5 min)
+make setups               # held-out setups test, league card, timing, setup tables outside the repo (~12-20 min: recorded part times sum to ~11.5 min; one earlier run took 19 min)
 ```
 
-Tests: 176, all on synthetic fixtures (`make test`).
+Tests: 178, all on synthetic fixtures (`make test`).
 
 ## Licence
 

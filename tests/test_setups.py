@@ -251,3 +251,65 @@ def test_league_fold_plan_ignores_its_test_fold():
     d2["ox"][folds == k] += 5e6
     _, after = run.evaluate_league_scope(d2, idx, folds)
     assert after[order.index(k)] == before[order.index(k)]
+
+
+def _spy_find_spots(monkeypatch):
+    seen = []
+    real = S.find_spots
+
+    def spy(xy, rounds, **kw):
+        seen.append({tuple(map(float, row)) for row in np.asarray(xy)})
+        return real(xy, rounds, **kw)
+
+    monkeypatch.setattr(S, "find_spots", spy)
+    return seen
+
+
+def _train_sets_by_fold(d, folds):
+    xy = np.column_stack((d["ox"], d["oy"]))
+    out = []
+    for k in range(run.N_FOLDS):
+        if (folds == k).any() and (folds != k).any():
+            out.append(({tuple(map(float, r)) for r in xy[folds != k]}, {tuple(map(float, r)) for r in xy[folds == k]}))
+    return out
+
+
+def test_spots_never_see_the_test_fold(monkeypatch):
+    """Spy on find_spots in both evaluators: each fold's spots are learned from exactly its training casts, and no
+    test-fold cast reaches them (catches any change that clusters train + test together)."""
+    d, folds = _synthetic_scope(habit=True)
+    idx = np.arange(len(d["ox"]))
+    expected = _train_sets_by_fold(d, folds)
+    for evaluate in (lambda: run.evaluate_scope(d, idx, folds, r_cm=250.0, target=0.8, seed=1),
+                     lambda: run.evaluate_league_scope(d, idx, folds)):
+        seen = _spy_find_spots(monkeypatch)
+        evaluate()
+        monkeypatch.undo()
+        assert len(seen) == len(expected)
+        for got, (train, test) in zip(seen, expected, strict=True):
+            assert got == train and not (got & test)
+
+
+def test_evaluate_scope_comparators_have_the_team_plan_length(monkeypatch):
+    """Every league and other-team null plan in evaluate_scope has exactly the team plan's K when the scope has that
+    many spots, even for comparators that used one spot (catches dropping pad_from at the call sites)."""
+    d, folds = _synthetic_scope(habit=True)
+    # team T0 throws from 3 spots, every other team from its own single spot
+    rng = np.random.default_rng(11)
+    for i in range(len(d["ox"])):
+        t = int(d["team_id"][i][1:])
+        centre = [[0.0, 0.0], [1500.0, 0.0], [3000.0, 0.0]][i % 3] if t == 0 else [t * 1500.0 + 6000.0, 0.0]
+        d["ox"][i], d["oy"][i] = rng.normal(centre, 30.0)
+    calls = []
+    real = S.greedy_cover
+
+    def spy(round_sets, **kw):
+        plan = real(round_sets, **kw)
+        if kw.get("k_fixed"):
+            calls.append((kw["k_fixed"], len(plan)))
+        return plan
+
+    monkeypatch.setattr(S, "greedy_cover", spy)
+    run.evaluate_scope(d, np.arange(len(d["ox"])), folds, r_cm=250.0, target=0.95, seed=1)
+    assert calls and any(k == 3 for k, _ in calls)
+    assert all(n == k for k, n in calls)
