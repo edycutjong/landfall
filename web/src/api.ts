@@ -39,6 +39,7 @@ export interface Spot {
   n_dmg: number;
   heading_deg: number | null;
   adds_rounds: number;
+  league_rank?: number | null;
 }
 
 export interface Interval {
@@ -102,6 +103,106 @@ export interface Card {
   timing: { reference: string; scope: (TimingStats & { map: string; side: string }) | null; pooled: TimingStats } | null;
   calibration: { verdict: string; abilities: Record<string, { model_median_m: number; medrange_median_m: number | null; n: number }> };
   names: "anon" | "real";
+  mode?: "scout";
+  scout?: Scout;
+}
+
+/** Self-scout block (Cloud9 GC): our plan's overlap with the league plan and the leave-one-series-out check. */
+export interface Scout {
+  team: string;
+  league_k: number;
+  m_league: number;
+  n_rounds: number;
+  shared_spots: number;
+  league_card: { k: number; m_rounds: number; n_rounds: number; heldout: { hit: number; lo: number; hi: number; n_rounds: number; n_series: number } };
+  heldout: {
+    method: string;
+    n_rounds: number;
+    n_series: number;
+    series_skipped: number;
+    m_team: number;
+    m_league: number;
+    team: { rate: number; lo: number | null; hi: number | null } | null;
+    league: { rate: number; lo: number | null; hi: number | null } | null;
+    diff: { point: number; lo: number | null; hi: number | null } | null;
+  };
+}
+
+export interface ScoutScope {
+  ability: string;
+  phase: Phase;
+  map: string;
+  side: Side;
+  k: number;
+  m_rounds: number;
+  n_rounds: number;
+  n_series: number;
+  cover: number;
+  ladder: "spots" | "one_area";
+}
+
+export interface ScoutScopesResponse {
+  team: { key: string; label: string } | null;
+  scopes: ScoutScope[];
+  default: ScoutScope | null;
+  floor: number;
+}
+
+export interface DemoView {
+  id: "V1" | "V2" | "V3";
+  kind: "scout-opponent" | "calibration" | "self-scout";
+  ability: string;
+  phase?: Phase;
+  map?: string;
+  side?: Side;
+  team?: string;
+  label?: string;
+  n_rounds?: number;
+  n_series?: number;
+}
+
+export interface ViewsResponse {
+  scope: "demo" | "full";
+  rule: string;
+  views: DemoView[];
+}
+
+export interface Health {
+  status: string;
+  series_loaded?: number;
+  scope?: "demo" | "full";
+  names?: "anon" | "real";
+}
+
+export interface ErrRow {
+  id: string;
+  label: string;
+  n: number;
+  median_m: number;
+  p80_m: number;
+  within_6m: number;
+  median_ci: [number, number] | null;
+  model_beats?: boolean;
+}
+
+export interface CovRow {
+  estimator: string;
+  rule: "gaussian" | "conformal";
+  nominal: number;
+  observed: number;
+  ci: number[];
+  n: number;
+  semi_major_m: number | null;
+  semi_minor_m: number | null;
+}
+
+export interface CalibrationResponse {
+  gate: string;
+  ran_at: string;
+  abilities: Record<
+    string,
+    { casts: number; series: number; evidenced: number; yield: number; noise_floor_m: number | null; errors: ErrRow[]; coverage: CovRow[]; gate: string; gate_rule: string }
+  >;
 }
 
 export interface MapBase {
@@ -141,4 +242,10 @@ export const api = {
     if (q.team) p.set("team", q.team);
     return get<Card>(`/api/scope?${p.toString()}`, s);
   },
+  scoutScopes: (s?: AbortSignal) => get<ScoutScopesResponse>("/api/scout/scopes", s),
+  scoutScope: (q: { ability: string; phase: Phase; map: string; side: Side }, s?: AbortSignal) =>
+    get<Card>(`/api/scout/scope?${new URLSearchParams({ ability: q.ability, phase: q.phase, map: q.map, side: q.side }).toString()}`, s),
+  views: (s?: AbortSignal) => get<ViewsResponse>("/api/demo/views", s),
+  health: (s?: AbortSignal) => get<Health>("/api/health", s),
+  calibration: (s?: AbortSignal) => get<CalibrationResponse>("/api/calibration", s),
 };

@@ -1,5 +1,5 @@
 // Pure wording + number helpers. Every figure comes from the API payload; nothing here invents a number.
-import type { Card, Focus } from "./api";
+import type { Card, Focus, Scout } from "./api";
 
 export const nf = new Intl.NumberFormat("en-US");
 
@@ -140,4 +140,55 @@ export function easeOutBack(x: number): number {
   const c = Math.max(0, Math.min(1, x));
   const s = 1.70158;
   return 1 + (s + 1) * (c - 1) ** 3 + s * (c - 1) ** 2;
+}
+
+// ---------------------------------------------------------------- self-scout (Cloud9 GC): "what we give away"
+
+/** Self-scout headline: what an opponent scouting our series would clear. */
+export function scoutHeadline(card: Card): { lead: string; k: number | null; tail: string } {
+  const { k, ladder } = card.plan;
+  if (ladder === "spots" && k >= 1 && k <= 3) return { lead: "We give away", k, tail: k === 1 ? "spot" : "spots" };
+  return { lead: "We give away one area", k: null, tail: "" };
+}
+
+/** How many of our spots are the league's own (opponents clear those anyway) and how many are ours alone (the tell). */
+export function scoutOverlap(card: Card, sc: Scout): string {
+  const k = card.spots.length;
+  const ours = k - sc.shared_spots;
+  if (k === 0) return "No spot of ours repeats often enough to name.";
+  if (ours === 0) return k === 1 ? "It is a league spot too: everyone throws from there." : `All ${k} are league spots too: we throw where everyone throws.`;
+  if (sc.shared_spots === 0) return k === 1 ? "It is ours alone: not in the league plan." : `All ${k} are ours alone: none is in the league plan.`;
+  return `${sc.shared_spots} of the ${k} ${sc.shared_spots === 1 ? "is a league spot" : "are league spots"} (everyone throws there); ${ours} ${ours === 1 ? "is" : "are"} ours alone.`;
+}
+
+/** The self-scout decision sentence: our rounds from our spots, in-sample, and what the league plan already catches. */
+export function scoutSentence(card: Card): string {
+  const s = card.scope;
+  const p = card.plan;
+  const sc = card.scout;
+  const from = p.ladder === "spots" ? `from ${p.k === 1 ? "this spot" : `these ${p.k} spots`}` : "from one area";
+  const rounds = `rounds with a ${s.ability_label.toLowerCase()} ${s.phase_label}`;
+  const league = sc ? ` The league's ${plural(sc.league_k, "spot")} already catch ${nf.format(sc.m_league)} of the same ${nf.format(sc.n_rounds)}.` : "";
+  return `We threw ${from} in ${nf.format(p.m_rounds)} of our ${nf.format(p.n_rounds)} ${rounds} (${pct(p.n_rounds ? p.m_rounds / p.n_rounds : 0, 0)}, ${plural(
+    p.n_series,
+    "series",
+    "series",
+  )}): an opponent scouting these series would clear them.${league}`;
+}
+
+/** Plain reading of the leave-one-series-out check; the interval decides, never the point estimate alone. */
+export function scoutReading(h: Scout["heldout"]): { tone: "tell" | "even" | "league"; text: string } {
+  const d = h.diff;
+  if (!d) return { tone: "even", text: "Not enough held-out rounds to compare." };
+  if (d.lo != null && d.lo > 0) return { tone: "tell", text: "Our own habit reads us better than the league's spots on series it never saw: a real tell. Vary these spots." };
+  if (d.hi != null && d.hi < 0) return { tone: "league", text: "The league's spots read us better than our own past: we throw where everyone throws." };
+  if (d.lo == null) return { tone: "even", text: `On ${plural(h.n_series, "series", "series")} the two can't be told apart (too few series for an interval). Read the spots, not the gap.` };
+  return { tone: "even", text: `Not separable on ${plural(h.n_series, "series", "series")}: an opponent learns about as much from the league's spots as from our own past.` };
+}
+
+/** "29" when both quartiles round to the same second, else "4–18". */
+export function halfRange(q1: number, q3: number): string {
+  const a = q1.toFixed(0);
+  const b = q3.toFixed(0);
+  return a === b ? a : `${a}–${b}`;
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Card, MapBase } from "./api";
-import { appearAt, clockMax, easeOutBack, easeOutCubic, nf } from "./format";
+import { appearAt, clockMax, easeOutBack, easeOutCubic, halfRange, nf } from "./format";
 
 // The settling fix (design.md §5, origin version, no landing drawn): the plant clock runs and every cast appears where
 // the caster stood, in the order it was thrown; the casts outside the plan fade, red rings ink in around the spots,
@@ -556,7 +556,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
           const w = sp.aim_spread_deg != null ? (Math.min(sp.aim_spread_deg, 60) * Math.PI) / 180 : 0;
           const L = R * 0.92;
           const cell = base.cell_cm * k;
-          const timeShort = sp.t_q1 != null && sp.t_q3 != null ? `half: ${sp.t_q1.toFixed(0)}–${sp.t_q3.toFixed(0)} s` : "";
+          const timeShort = sp.t_q1 != null && sp.t_q3 != null ? `half: ${halfRange(sp.t_q1, sp.t_q3)} s` : "";
           const timeTxt = timeShort ? `${timeShort} ${refShort}` : "";
           const aimTxt = sp.lineup ? `lineup ±${sp.aim_spread_deg?.toFixed(0)}°` : sp.aim_spread_deg != null ? `aim ±${sp.aim_spread_deg.toFixed(0)}°` : `spread ${sp.spread_m?.toFixed(1)} m`;
           return (
@@ -679,7 +679,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             </text>
           ) : (
             <text className="clock-t settled">
-              {nf.format(card.n_casts)} casts <tspan className="clock-sub">· {nf.format(card.plan.n_series)} series · every team</tspan>
+              {nf.format(card.n_casts)} casts <tspan className="clock-sub">· {nf.format(card.plan.n_series)} series · {card.mode === "scout" ? "Cloud9 GC only" : "every team"}</tspan>
             </text>
           )}
         </g>
@@ -690,7 +690,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             <circle cx={5} cy={-5} r={4.5} fill={C.before} />
             <text x={16}>where the caster stood</text>
             <circle cx={214} cy={-5} r={7} fill="none" stroke={C.after} strokeWidth={2.2} />
-            <text x={228}>spot to clear, {card.plan.radius_m} m</text>
+            <text x={228}>{card.mode === "scout" ? "our spot" : "spot to clear"}, {card.plan.radius_m} m</text>
             <path d="M398,0 L408,-12 M398,0 L414,-4" stroke={C.ink} strokeDasharray="2 2" />
             <text x={420}>aim spread</text>
             <text x={520} className="kx">×</text>

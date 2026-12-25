@@ -1,8 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ApiError, api, type Card, type MapBase, type Phase, type ScopesResponse, type Side } from "./api";
+import { ApiError, api, type Card, type DemoView, type Health, type MapBase, type Phase, type ScopesResponse, type ScoutScope, type ScoutScopesResponse, type Side, type ViewsResponse } from "./api";
+import { CalibrationPage } from "./Calibration";
 import { CLOCK_MS, Chart } from "./Chart";
 import {
   decisionSentence,
+  halfRange,
+  pp,
+  scoutHeadline,
+  scoutOverlap,
+  scoutReading,
+  scoutSentence,
   elsewhereSentence,
   headline,
   heldoutSentence,
@@ -17,6 +24,8 @@ import {
   verdictSentence,
   verdictShort,
 } from "./format";
+
+type View = "opponent" | "scout" | "calibration";
 
 interface Sel {
   ability: string;
@@ -39,9 +48,10 @@ function usePrefersReducedMotion(): boolean {
   return r;
 }
 
-function readHash(): Partial<Sel> {
+function readHash(): Partial<Sel> & { view?: View } {
   const p = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-  const out: Partial<Sel> = {};
+  const out: Partial<Sel> & { view?: View } = {};
+  if (p.get("view") === "scout" || p.get("view") === "calibration") out.view = p.get("view") as View;
   if (p.get("ability")) out.ability = p.get("ability")!;
   if (p.get("phase") === "post" || p.get("phase") === "pre") out.phase = p.get("phase") as Phase;
   if (p.get("map")) out.map = p.get("map")!;
@@ -53,29 +63,65 @@ function readHash(): Partial<Sel> {
 export function App() {
   const reduced = usePrefersReducedMotion();
   const [scopes, setScopes] = useState<ScopesResponse | null>(null);
+  const [scout, setScout] = useState<ScoutScopesResponse | null>(null);
+  const [views, setViews] = useState<ViewsResponse | null>(null);
+  const [health, setHealth] = useState<Health | null>(null);
+  const [view, setView] = useState<View>("opponent");
   const [sel, setSel] = useState<Sel | null>(null);
   const [card, setCard] = useState<Card | null>(null);
   const [base, setBase] = useState<MapBase | null>(null);
+  const [calAbility, setCalAbility] = useState<string | null>(null);
   const [error, setError] = useState<{ status: number; detail: unknown } | null>(null);
   const [loading, setLoading] = useState(true);
   const [hovered, setHovered] = useState<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [replay, setReplay] = useState(0);
   const [settled, setSettled] = useState(false);
+  // canned view V1 opens with the clearing plan already settled (spec: decision + n on the first screen); Replay plays it
+  const [instant, setInstant] = useState(false);
+  const lastOpp = useRef<Sel | null>(null);
   const active = hovered ?? selected;
 
   useEffect(() => {
     const ac = new AbortController();
-    api
-      .scopes(ac.signal)
-      .then((s) => {
+    Promise.all([
+      api.scopes(ac.signal),
+      api.views(ac.signal).catch(() => null),
+      api.health(ac.signal).catch(() => null),
+      api.scoutScopes(ac.signal).catch(() => null),
+    ])
+      .then(([s, v, h, sc]) => {
         setScopes(s);
+        setViews(v);
+        setHealth(h);
+        setScout(sc && sc.scopes.length ? sc : null);
         const d = s.default;
         if (!d) return;
-        const h = readHash();
-        const want: Sel = { ability: h.ability ?? d.ability, phase: h.phase ?? d.phase, map: h.map ?? d.map, side: h.side ?? d.side, team: h.team ?? null };
-        const ok = s.scopes.some((x) => x.ability === want.ability && x.phase === want.phase && x.map === want.map && x.side === want.side);
-        setSel(ok ? want : { ability: d.ability, phase: d.phase, map: d.map, side: d.side, team: null });
+        const hh = readHash();
+        const inList = (w: Partial<Sel>, list: { ability: string; phase: Phase; map: string; side: Side }[]) =>
+          list.some((x) => x.ability === w.ability && x.phase === w.phase && x.map === w.map && x.side === w.side);
+        if (hh.view === "calibration") {
+          setView("calibration");
+          setCalAbility(hh.ability ?? v?.views.find((x) => x.id === "V2")?.ability ?? d.ability);
+          setSel({ ability: d.ability, phase: d.phase, map: d.map, side: d.side, team: null });
+          setLoading(false);
+          return;
+        }
+        if (hh.view === "scout" && sc?.default) {
+          const want = { ability: hh.ability, phase: hh.phase, map: hh.map, side: hh.side };
+          const sd = sc.default;
+          setView("scout");
+          setSel(inList(want, sc.scopes) ? ({ ...(want as Sel), team: null }) : { ability: sd.ability, phase: sd.phase, map: sd.map, side: sd.side, team: null });
+          return;
+        }
+        const want: Sel = { ability: hh.ability ?? d.ability, phase: hh.phase ?? d.phase, map: hh.map ?? d.map, side: hh.side ?? d.side, team: hh.team ?? null };
+        if (hh.ability && inList(want, s.scopes)) return setSel(want);
+        const v1 = v?.views.find((x) => x.id === "V1");
+        if (v1 && v1.phase && v1.map && v1.side && inList(v1, s.scopes)) {
+          setInstant(true);
+          return setSel({ ability: v1.ability, phase: v1.phase, map: v1.map, side: v1.side, team: v1.team ?? null });
+        }
+        setSel({ ability: d.ability, phase: d.phase, map: d.map, side: d.side, team: null });
       })
       .catch((e: unknown) => {
         if (e instanceof ApiError) setError({ status: e.status, detail: e.detail });
@@ -86,10 +132,11 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (!sel) return;
+    if (!sel || view === "calibration") return;
     const ac = new AbortController();
     setLoading(true);
-    Promise.all([api.scope(sel, ac.signal), api.map(sel.map, ac.signal)])
+    const req = view === "scout" ? api.scoutScope(sel, ac.signal) : api.scope(sel, ac.signal);
+    Promise.all([req, api.map(sel.map, ac.signal)])
       .then(([c, b]) => {
         setCard(c);
         setBase(b);
@@ -105,41 +152,86 @@ export function App() {
         setLoading(false);
       });
     const p = new URLSearchParams({ ability: sel.ability, phase: sel.phase, map: sel.map, side: sel.side });
-    if (sel.team) p.set("team", sel.team);
+    if (view === "scout") p.set("view", "scout");
+    else if (sel.team) p.set("team", sel.team);
     window.history.replaceState(null, "", `#${p.toString()}`);
     return () => ac.abort();
-  }, [sel]);
+  }, [sel, view]);
+
+  useEffect(() => {
+    if (view !== "calibration" || !calAbility) return;
+    window.history.replaceState(null, "", `#${new URLSearchParams({ view: "calibration", ability: calAbility }).toString()}`);
+  }, [view, calAbility]);
+
+  const list = useMemo(() => (view === "scout" && scout ? scout.scopes : scopes?.scopes ?? []), [view, scout, scopes]);
 
   const has = useCallback(
     (q: Partial<Sel>) => {
-      if (!scopes || !sel) return false;
+      if (!sel) return false;
       const w = { ...sel, ...q };
-      return scopes.scopes.some((x) => x.ability === w.ability && x.phase === w.phase && x.map === w.map && x.side === w.side);
+      return list.some((x) => x.ability === w.ability && x.phase === w.phase && x.map === w.map && x.side === w.side);
     },
-    [scopes, sel],
+    [list, sel],
   );
 
-  // changing ability/phase/side keeps the map if a card exists there, else jumps to the scope with the most held-out rounds
+  // changing ability/phase/side keeps the map if a card exists there, else jumps to the scope with the most rounds
   const choose = (q: Partial<Sel>) => {
-    if (!scopes || !sel) return;
+    if (!sel) return;
+    setInstant(false);
     const scopeChange = q.map !== undefined || q.ability !== undefined || q.phase !== undefined || q.side !== undefined;
     const w: Sel = { ...sel, ...q, team: q.team !== undefined ? q.team : scopeChange ? null : sel.team };
     if (has(w)) return setSel(w);
-    const alt = scopes.scopes
+    const n = (x: (typeof list)[number]) => ("heldout_units" in x ? x.heldout_units : x.n_rounds);
+    const alt = list
       .filter((x) => x.ability === w.ability && x.phase === w.phase && (q.map ? x.map === w.map : x.side === w.side))
-      .sort((a, b) => b.heldout_units - a.heldout_units)[0];
+      .sort((a, b) => n(b) - n(a))[0];
     if (alt) setSel({ ...w, map: alt.map, side: alt.side, team: null });
   };
 
-  const maps = useMemo(() => (scopes ? Array.from(new Set(scopes.scopes.map((s) => s.map))).sort() : []), [scopes]);
-  // an opponent change re-colours the marks without replaying the clock (comparing teams stays fast)
-  const revealKey = card ? `${card.scope.ability}|${card.scope.phase}|${card.scope.map}|${card.scope.side}|${replay}` : "";
-  const stale = !!card && !!sel && (card.scope.map !== sel.map || card.scope.ability !== sel.ability || card.scope.phase !== sel.phase || card.scope.side !== sel.side);
+  const goView = (v: View, target?: Partial<Sel> & { ability?: string }) => {
+    setInstant(false);
+    setError(null);
+    if (v === "calibration") {
+      setCalAbility(target?.ability ?? card?.scope.ability ?? sel?.ability ?? null);
+      setView("calibration");
+      return;
+    }
+    if (v === "scout") {
+      if (!scout?.default) return;
+      if (view === "opponent" && sel) lastOpp.current = sel;
+      const d = scout.default;
+      const want = target?.map ? { ...d, ...target } : sel && scout.scopes.some((x) => x.ability === sel.ability && x.phase === sel.phase && x.map === sel.map && x.side === sel.side) && view !== "opponent" ? sel : d;
+      setView("scout");
+      setSel({ ability: want.ability, phase: want.phase, map: want.map, side: want.side, team: null });
+      return;
+    }
+    setView("opponent");
+    const back = target?.map ? ({ ...(lastOpp.current ?? sel), ...target } as Sel) : lastOpp.current ?? sel;
+    if (back) setSel({ ...back, team: target?.team ?? back.team ?? null });
+  };
 
-  if (error && !card) return <ErrorState error={error} />;
+  const openCanned = (v: DemoView) => {
+    if (v.kind === "calibration") return goView("calibration", { ability: v.ability });
+    if (!v.phase || !v.map || !v.side) return;
+    const t = { ability: v.ability, phase: v.phase, map: v.map, side: v.side, team: v.team ?? null };
+    if (v.kind === "self-scout") goView("scout", t);
+    else {
+      setView("opponent");
+      setInstant(false);
+      setSel(t);
+    }
+  };
+
+  const maps = useMemo(() => Array.from(new Set(list.map((s) => s.map))).sort(), [list]);
+  // an opponent change re-colours the marks without replaying the clock (comparing teams stays fast)
+  const revealKey = card ? `${card.mode ?? "league"}|${card.scope.ability}|${card.scope.phase}|${card.scope.map}|${card.scope.side}|${replay}` : "";
+  const stale = !!card && !!sel && (card.scope.map !== sel.map || card.scope.ability !== sel.ability || card.scope.phase !== sel.phase || card.scope.side !== sel.side || (view === "scout") !== (card.mode === "scout"));
+  const demo = health?.scope === "demo";
+
+  if (error && !card && view !== "calibration") return <ErrorState error={error} />;
 
   return (
-    <div className="app" data-settled={settled ? "true" : "false"}>
+    <div className="app" data-settled={settled ? "true" : "false"} data-view={view}>
       <header className="masthead">
         <div className="brand">
           <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
@@ -149,82 +241,160 @@ export function App() {
           <span className="wordmark">landfall</span>
           <span className="tagline">where the utility is thrown from · checked on series it never saw</span>
         </div>
-        <span className="names-note" title="Team names are hidden unless LANDFALL_NAMES=real">
-          {card?.names === "real" ? "team names shown" : "teams anonymised"}
+        <nav className="tabs" role="tablist" aria-label="View">
+          <button type="button" role="tab" aria-selected={view === "opponent"} className="tab" onClick={() => goView("opponent")}>
+            Scout an opponent
+          </button>
+          <button type="button" role="tab" aria-selected={view === "scout"} className="tab tab-c9" disabled={!scout} title={scout ? undefined : "No Cloud9 GC rounds in this store"} onClick={() => goView("scout")}>
+            Self-scout <span className="tab-team">Cloud9 GC</span>
+          </button>
+          <button type="button" role="tab" aria-selected={view === "calibration"} className="tab" onClick={() => goView("calibration")}>
+            Calibration
+          </button>
+        </nav>
+        <span className="names-note" title="Team names are hidden unless LANDFALL_NAMES=real; Cloud9 GC is named because the self-scout tab is about it">
+          {card?.names === "real" ? "team names shown" : "opponents anonymised"}
         </span>
       </header>
 
-      {scopes && sel && (
-        <nav className="controls" aria-label="Scope">
-          <ChipGroup
-            label="Ability"
-            value={sel.ability}
-            options={Object.entries(scopes.abilities).map(([k, v]) => ({ value: k, label: v.label, hint: v.agent, enabled: scopes.scopes.some((s) => s.ability === k) }))}
-            onChange={(v) => choose({ ability: v })}
-          />
-          <ChipGroup
-            label="Phase"
-            value={sel.phase}
-            options={(Object.keys(scopes.phases) as Phase[]).map((k) => ({ value: k, label: k === "post" ? "After the plant" : "Before the plant", enabled: true }))}
-            onChange={(v) => choose({ phase: v as Phase })}
-          />
-          <ChipGroup
-            label="Thrown by"
-            value={sel.side}
-            options={(Object.keys(scopes.sides) as Side[]).map((k) => ({ value: k, label: SIDE_LABEL[k], enabled: true }))}
-            onChange={(v) => choose({ side: v as Side })}
-          />
-          <ChipGroup
-            label="Map"
-            value={sel.map}
-            options={maps.map((m) => ({ value: m, label: titleCase(m), enabled: has({ map: m }) }))}
-            onChange={(v) => choose({ map: v })}
-            note="dashed: under 30 held-out rounds for this choice, so no card"
-          />
-        </nav>
-      )}
-
-      {error && card && (
-        <div className="banner" role="alert">
-          Could not load that view (API {error.status}). {stale ? "The card below is the previous view." : ""}
+      {(demo || (views && views.views.length > 0)) && (
+        <div className={`scopebar${demo ? " is-demo" : ""}`}>
+          {demo ? (
+            <span className="scopebar-label">
+              <strong>Demo scope</strong> · {health?.series_loaded ?? "?"} series picked by rule from your clone (docs/DEMO.md), not the full data
+            </span>
+          ) : (
+            <span className="scopebar-label">
+              <strong>Full scope</strong> · {health?.series_loaded != null ? nf.format(health.series_loaded) : "?"} series
+            </span>
+          )}
+          {views && views.views.length > 0 && (
+            <span className="canned" role="group" aria-label="Canned views, picked by rule">
+              <span className="canned-h" title={views.rule}>
+                Canned views
+              </span>
+              {views.views.map((v) => (
+                <button key={v.id} type="button" className="canned-btn" title={cannedTitle(v)} onClick={() => openCanned(v)} aria-current={isCurrent(v, view, sel, calAbility) ? "true" : undefined}>
+                  <span className="canned-id">{v.id}</span> {v.kind === "scout-opponent" ? "Opponent plan" : v.kind === "calibration" ? "Calibration" : "Self-scout"}
+                </button>
+              ))}
+            </span>
+          )}
         </div>
       )}
 
-      <main className="stage">
-        <section className="chart-pane" aria-busy={loading} data-stale={stale ? "true" : "false"}>
-          {card && base ? (
-            <>
-              <Chart
+      {view === "calibration" ? (
+        <CalibrationPage ability={calAbility} onAbility={setCalAbility} abilities={scopes?.abilities ?? {}} demo={demo} />
+      ) : (
+        <>
+          {scopes && sel && (
+            <nav className="controls" aria-label="Scope">
+              <ChipGroup
+                label="Ability"
+                value={sel.ability}
+                options={Object.entries(scopes.abilities).map(([k, v]) => ({ value: k, label: v.label, hint: v.agent, enabled: list.some((s) => s.ability === k) }))}
+                onChange={(v) => choose({ ability: v })}
+              />
+              <ChipGroup
+                label="Phase"
+                value={sel.phase}
+                options={(Object.keys(scopes.phases) as Phase[]).map((k) => ({ value: k, label: k === "post" ? "After the plant" : "Before the plant", enabled: list.some((s) => s.ability === sel.ability && s.phase === k) }))}
+                onChange={(v) => choose({ phase: v as Phase })}
+              />
+              <ChipGroup
+                label="Thrown by"
+                value={sel.side}
+                options={(Object.keys(scopes.sides) as Side[]).map((k) => ({ value: k, label: view === "scout" ? (k === "attacker" ? "Us, attacking" : "Us, defending") : SIDE_LABEL[k], enabled: list.some((s) => s.ability === sel.ability && s.phase === sel.phase && s.side === k) }))}
+                onChange={(v) => choose({ side: v as Side })}
+              />
+              <ChipGroup
+                label="Map"
+                value={sel.map}
+                options={maps.map((m) => ({ value: m, label: titleCase(m), enabled: has({ map: m }) }))}
+                onChange={(v) => choose({ map: v })}
+                note={view === "scout" ? "dashed: no Cloud9 GC plan here (fewer than 3 of our rounds, or no league card)" : "dashed: under 30 held-out rounds for this choice, so no card"}
+              />
+            </nav>
+          )}
+
+          {error && card && (
+            <div className="banner" role="alert">
+              Could not load that view (API {error.status}). {stale ? "The card below is the previous view." : ""}
+            </div>
+          )}
+
+          <main className="stage">
+            <section className="chart-pane" aria-busy={loading} data-stale={stale ? "true" : "false"}>
+              {card && base ? (
+                <>
+                  <Chart
+                    card={card}
+                    base={base}
+                    revealKey={revealKey}
+                    reduced={reduced || instant}
+                    active={active}
+                    selected={selected}
+                    onHover={setHovered}
+                    onSelect={(r) => setSelected((cur) => (cur === r ? null : r))}
+                    onSettled={() => setSettled(true)}
+                  />
+                  <button
+                    type="button"
+                    className="replay"
+                    onClick={() => {
+                      setInstant(false);
+                      setReplay((r) => r + 1);
+                    }}
+                  >
+                    <span aria-hidden="true">↻</span> {instant ? "Play" : "Replay"} the {card.scope.phase === "post" ? "plant" : "round"} clock
+                  </button>
+                </>
+              ) : (
+                <div className="skeleton" aria-label="Loading chart">
+                  <span>Loading the derived store…</span>
+                </div>
+              )}
+              {loading && card && <div className="busy" aria-hidden="true" />}
+            </section>
+
+            {card && base && sel && (
+              <Log
                 card={card}
                 base={base}
+                reduced={reduced || instant}
                 revealKey={revealKey}
-                reduced={reduced}
                 active={active}
                 selected={selected}
                 onHover={setHovered}
                 onSelect={(r) => setSelected((cur) => (cur === r ? null : r))}
-                onSettled={() => setSettled(true)}
+                sel={sel}
+                choose={choose}
+                scoutList={view === "scout" ? scout?.scopes ?? [] : null}
+                scoutFloor={scout?.floor ?? 5}
+                abilities={scopes?.abilities ?? {}}
+                onCalibration={() => goView("calibration", { ability: card.scope.ability })}
               />
-              <button type="button" className="replay" onClick={() => setReplay((r) => r + 1)}>
-                <span aria-hidden="true">↻</span> Replay the {card.scope.phase === "post" ? "plant" : "round"} clock
-              </button>
-            </>
-          ) : (
-            <div className="skeleton" aria-label="Loading chart">
-              <span>Loading the derived store…</span>
-            </div>
-          )}
-          {loading && card && <div className="busy" aria-hidden="true" />}
-        </section>
+            )}
+          </main>
 
-        {card && base && sel && (
-          <Log card={card} base={base} reduced={reduced} revealKey={revealKey} active={active} selected={selected} onHover={setHovered} onSelect={(r) => setSelected((cur) => (cur === r ? null : r))} sel={sel} choose={choose} />
-        )}
-      </main>
-
-      {card && <Footer card={card} />}
+          {card && <Footer card={card} onCalibration={() => goView("calibration", { ability: card.scope.ability })} />}
+        </>
+      )}
     </div>
   );
+}
+
+function cannedTitle(v: DemoView): string {
+  if (v.kind === "calibration") return "The throw model's held-out error and the error-ellipse coverage for V1's ability";
+  const where = `${titleCase(v.map ?? "")}, ${v.phase === "post" ? "after the plant" : "before the plant"}, ${v.side === "attacker" ? "attackers" : "defenders"}`;
+  return v.kind === "self-scout" ? `Cloud9 GC's scope with the most of its own rounds: ${where} (${v.n_rounds} rounds, ${v.n_series} series)` : `${v.label}: the opponent and post-plant scope with the most rounds: ${where} (${v.n_rounds} rounds, ${v.n_series} series)`;
+}
+
+function isCurrent(v: DemoView, view: View, sel: Sel | null, calAbility: string | null): boolean {
+  if (v.kind === "calibration") return view === "calibration" && calAbility === v.ability;
+  if (!sel) return false;
+  const same = sel.ability === v.ability && sel.phase === v.phase && sel.map === v.map && sel.side === v.side;
+  return v.kind === "self-scout" ? view === "scout" && same : view === "opponent" && same && sel.team === (v.team ?? null);
 }
 
 function ChipGroup(props: {
@@ -290,19 +460,26 @@ function Log(props: {
   onSelect: (r: number) => void;
   sel: Sel;
   choose: (q: Partial<Sel>) => void;
+  scoutList: ScoutScope[] | null;
+  scoutFloor: number;
+  abilities: Record<string, { label: string; agent: string }>;
+  onCalibration: () => void;
 }) {
-  const { card, base, reduced, revealKey, active, selected, onHover, onSelect, sel, choose } = props;
-  const h = headline(card);
+  const { card, base, reduced, revealKey, active, selected, onHover, onSelect, sel, choose, scoutList, scoutFloor, abilities } = props;
+  const sc = card.mode === "scout" ? card.scout ?? null : null;
+  const h = sc ? scoutHeadline(card) : headline(card);
   const train = card.plan.m_rounds / card.plan.n_rounds;
   const s = card.scope;
   // real values fade in once the plant clock has run; nothing counts through values it is not
   const delay = reduced ? 0 : CLOCK_MS * 0.6;
 
   return (
-    <aside className="log" aria-label="Clearing plan and evidence">
+    <aside className="log" aria-label={sc ? "What we give away" : "Clearing plan and evidence"}>
       <div className="plan-block fade-in" key={revealKey} style={{ animationDelay: `${delay}ms` }}>
         <p className="eyebrow">
-          {titleCase(s.map)} · thrown by {s.side === "attacker" ? "attackers" : "defenders"} · {s.ability_label} ({s.agent}) · {s.phase_label}
+          {sc && <span className="eyebrow-team">Self-scout · Cloud9 GC · </span>}
+          {titleCase(s.map)} · thrown by {sc ? (s.side === "attacker" ? "us, attacking" : "us, defending") : s.side === "attacker" ? "attackers" : "defenders"} · {s.ability_label} ({s.agent}) ·{" "}
+          {s.phase_label}
         </p>
         <h1 className="headline">
           {h.k != null ? (
@@ -313,23 +490,33 @@ function Log(props: {
             h.lead
           )}
         </h1>
-        <p className="verdict-short">{verdictShort(card)}</p>
-        <p className="decision">{decisionSentence(card)}</p>
+        {sc ? (
+          <>
+            <p className="verdict-short">{scoutOverlap(card, sc)}</p>
+            <p className="decision">{scoutSentence(card)}</p>
+            <ScoutHeldout card={card} sc={sc} />
+          </>
+        ) : (
+          <>
+            <p className="verdict-short">{verdictShort(card)}</p>
+            <p className="decision">{decisionSentence(card)}</p>
 
-        <section className="heldout" aria-label="Held-out check" title={heldoutSentence(card)}>
-          <div className="heldout-big">
-            <span className="sounding-big">{pct(card.heldout.hit, 1)}</span>
-            <span className="heldout-cap">of held-out rounds had a throw from these spots</span>
-          </div>
-          <CoverBars train={train} held={card.heldout.hit} lo={card.heldout.lo} hi={card.heldout.hi} />
-          <p className="small">
-            95% interval {interval(card.heldout.lo, card.heldout.hi)} · {nf.format(card.heldout.n_rounds)} rounds · {nf.format(card.heldout.n_series)} series, each scored on spots picked
-            without it. {elsewhereSentence(card)}
-          </p>
-        </section>
+            <section className="heldout" aria-label="Held-out check" title={heldoutSentence(card)}>
+              <div className="heldout-big">
+                <span className="sounding-big">{pct(card.heldout.hit, 1)}</span>
+                <span className="heldout-cap">of held-out rounds had a throw from these spots</span>
+              </div>
+              <CoverBars train={train} held={card.heldout.hit} lo={card.heldout.lo} hi={card.heldout.hi} />
+              <p className="small">
+                95% interval {interval(card.heldout.lo, card.heldout.hi)} · {nf.format(card.heldout.n_rounds)} rounds · {nf.format(card.heldout.n_series)} series, each scored on spots picked
+                without it. {elsewhereSentence(card)}
+              </p>
+            </section>
+          </>
+        )}
       </div>
 
-      {card.opponents.length > 0 && (
+      {!sc && card.opponents.length > 0 && (
         <section className="opponents" aria-label="Opponent">
           <h2 className="section-h">Check an opponent against these spots</h2>
           <div className="chips chips-wrap" role="radiogroup" aria-label="Opponent">
@@ -348,7 +535,7 @@ function Log(props: {
         </section>
       )}
       <section className="ledger" aria-label="Spots">
-        <h2 className="section-h">The log</h2>
+        <h2 className="section-h">{sc ? "Our spots" : "The log"}</h2>
         <ol className="ledger-rows">
           {card.spots.map((sp, i) => {
             const near = nearestArea(sp.x, sp.y, base.plant_areas);
@@ -366,13 +553,18 @@ function Log(props: {
                       {near && <span className="ledger-near"> · {near.m.toFixed(0)} m from plant area {near.id}</span>}
                     </span>
                     <span className="ledger-n">
-                      <em>{card.focus ? `${card.focus.per_spot[i]} of ${card.focus.n_rounds}` : nf.format(sp.n_rounds)}</em> rds
+                      <em>{card.focus ? `${card.focus.per_spot[i]} of ${card.focus.n_rounds}` : sc ? `${sp.n_rounds} of ${card.plan.n_rounds}` : nf.format(sp.n_rounds)}</em> rds
                     </span>
                   </div>
+                  {sc && (
+                    <div className={`ledger-tag ${sp.league_rank != null ? "is-league" : "is-ours"}`}>
+                      {sp.league_rank != null ? `League spot ${sp.league_rank + 1}: everyone throws here, so opponents clear it anyway` : "Ours alone: not in the league plan. This is the tell"}
+                    </div>
+                  )}
                   <div className="ledger-meta mono">
                     {sp.t_q1 != null && sp.t_q3 != null && (
                       <span>
-                        half: {sp.t_q1.toFixed(0)}–{sp.t_q3.toFixed(0)} s {card.scope.phase === "post" ? "after plant" : "after start"}
+                        half: {halfRange(sp.t_q1, sp.t_q3)} s {card.scope.phase === "post" ? "after plant" : "after start"}
                       </span>
                     )}
                     {sp.aim_spread_deg != null && <span>aim ±{sp.aim_spread_deg.toFixed(0)}°</span>}
@@ -391,7 +583,84 @@ function Log(props: {
         </ol>
       </section>
 
+      {sc && scoutList && scoutList.length > 1 && (
+        <section className="readable" aria-label="Where else we are readable">
+          <h2 className="section-h">Where else we are readable</h2>
+          <ol className="readable-rows">
+            {scoutList.map((x) => {
+              const cur = x.ability === s.ability && x.phase === s.phase && x.map === s.map && x.side === s.side;
+              const few = x.n_rounds < scoutFloor;
+              return (
+                <li key={`${x.ability}|${x.phase}|${x.map}|${x.side}`}>
+                  <button type="button" className="readable-btn" aria-current={cur ? "true" : undefined} onClick={() => choose({ ability: x.ability, phase: x.phase, map: x.map, side: x.side })}>
+                    <span className="readable-what">
+                      {abilities[x.ability]?.label ?? x.ability} · {titleCase(x.map)} · {x.side === "attacker" ? "attacking" : "defending"} · {x.phase === "post" ? "after plant" : "before plant"}
+                    </span>
+                    <span className="readable-n mono">
+                      {few ? (
+                        <span className="muted">{x.n_rounds} rds: too few</span>
+                      ) : (
+                        <>
+                          <em>{x.m_rounds}</em> of {x.n_rounds} rds · {plural(x.n_series, "series", "series")}
+                        </>
+                      )}
+                    </span>
+                    {!few && (
+                      <span className="readable-bar" aria-hidden="true">
+                        <span style={{ width: `${(x.m_rounds / x.n_rounds) * 100}%` }} />
+                      </span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="small muted">Most of our rounds first. A share is never given under {scoutFloor} rounds.</p>
+        </section>
+      )}
     </aside>
+  );
+}
+
+function ScoutHeldout({ card, sc }: { card: Card; sc: NonNullable<Card["scout"]> }) {
+  const h = sc.heldout;
+  if (!h.team || !h.league || !h.diff || h.n_rounds === 0) {
+    return (
+      <section className="heldout scout-held" aria-label="Held-out check">
+        <p className="small">Too few of our series in this scope to hold one out and still build a plan ({h.series_skipped} skipped).</p>
+      </section>
+    );
+  }
+  const ci = h.diff.lo != null && h.diff.hi != null;
+  const reading = scoutReading(h);
+  return (
+    <section className="heldout scout-held" aria-label="Does our past give away our next series?">
+      <h2 className="section-h">Does our past give away our next series?</h2>
+      <div className="duel" role="img" aria-label={`Our own past spots caught ${h.m_team} of ${h.n_rounds} rounds; the league's spots caught ${h.m_league}`}>
+        <DuelRow label="Our own past spots" m={h.m_team} n={h.n_rounds} rate={h.team.rate} lo={h.team.lo} hi={h.team.hi} tone="after" />
+        <DuelRow label={`League's ${plural(card.plan.k, "spot")}`} m={h.m_league} n={h.n_rounds} rate={h.league.rate} lo={h.league.lo} hi={h.league.hi} tone="before" />
+      </div>
+      <p className={`duel-read is-${reading.tone}`}>{reading.text}</p>
+      <p className="small">
+        Each of our {plural(h.n_series, "series", "series")} was held out in turn and scored with spots and plans built without it
+        {ci ? ` · difference ${pp(h.diff.point)} [${pp(h.diff.lo!)}, ${pp(h.diff.hi!)}], 95% series bootstrap` : ` · under 5 series, so no interval`}.
+      </p>
+    </section>
+  );
+}
+
+function DuelRow({ label, m, n, rate, lo, hi, tone }: { label: string; m: number; n: number; rate: number; lo: number | null; hi: number | null; tone: "after" | "before" }) {
+  return (
+    <div className="bar-row">
+      <span className="bar-label">{label}</span>
+      <div className="bar-track">
+        {lo != null && hi != null && <div className="bar-ci" style={{ left: `${lo * 100}%`, width: `${(hi - lo) * 100}%` }} />}
+        <div className={`bar-fill ${tone === "after" ? "held" : "train"}`} style={{ width: `${rate * 100}%` }} />
+      </div>
+      <span className="bar-val mono">
+        {m}/{n}
+      </span>
+    </div>
   );
 }
 
@@ -417,7 +686,7 @@ function CoverBars({ train, held, lo, hi }: { train: number; held: number; lo: n
   );
 }
 
-function Footer({ card }: { card: Card }) {
+function Footer({ card, onCalibration }: { card: Card; onCalibration: () => void }) {
   const cal = card.calibration.abilities[card.scope.ability];
   return (
     <footer className="footer">
@@ -430,7 +699,10 @@ function Footer({ card }: { card: Card }) {
           {cal && cal.medrange_median_m != null ? ` (${cal.model_median_m.toFixed(2)} m vs ${cal.medrange_median_m.toFixed(2)} m median error, ${nf.format(cal.n)} casts)` : ""}, so
           this card shows only measured origins. Spots: discs of {card.plan.radius_m} m found in every team's casts; the plan is a greedy round cover (stop at{" "}
           {pct(card.plan.cover_target, 0)} or 3 spots). Held-out: each series scored by a plan built on the others. &ldquo;Covers&rdquo; means &ldquo;was the origin in&rdquo;; no causal
-          claim.
+          claim.{" "}
+          <button type="button" className="linkish" onClick={onCalibration}>
+            See the calibration page
+          </button>
         </p>
       </details>
       <p className="excerpt">Excerpt of licensed GRID-derived analysis, computed on this machine; not for redistribution.</p>
