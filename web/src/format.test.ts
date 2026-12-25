@@ -1,0 +1,121 @@
+import { describe, expect, it } from "vitest";
+import type { Card, Focus } from "./api";
+import { placePins } from "./Chart";
+import { appearAt, decisionSentence, headline, interval, opponentSentence, pct, pp, verdictSentence } from "./format";
+
+// Synthetic card: every number below is made up for the test, not taken from GRID data.
+function card(over: Partial<Card> = {}): Card {
+  return {
+    scope: { ability: "shock-bolt", phase: "post", map: "synthmap", side: "attacker", ability_label: "Shock bolt", agent: "Sova", phase_label: "after the plant", side_label: "Attack" },
+    plan: { k: 2, m_rounds: 30, n_rounds: 120, n_series: 40, ladder: "spots", radius_m: 2.5, cover_target: 0.8 },
+    heldout: { hit: 0.2, lo: 0.15, hi: 0.25, n_rounds: 120, n_series: 40 },
+    plan_matches_store: true,
+    spots: [],
+    casts: { x: [], y: [], t: [], spot: [], team: [] },
+    n_casts: 150,
+    n_in_plan_casts: 40,
+    opponents: [],
+    focus: null,
+    verdict: {
+      reading: "same_as_league",
+      n_test_rounds: 1000,
+      n_test_series: 300,
+      team_minus_league: { point: -0.011, lo: -0.03, hi: 0.009 },
+      team_minus_null: { point: 0.026, lo: 0.01, hi: 0.042 },
+      hit_team: 0.15,
+      hit_league: 0.16,
+    },
+    timing: { reference: "plant", scope: { map: "synthmap", side: "attacker", n_casts: 150, n_series: 40, q1_s: 5.45, median_s: 12.95, q3_s: 21.61 }, pooled: { n_casts: 1, n_series: 1, q1_s: 1, median_s: 1, q3_s: 1 } },
+    calibration: { verdict: "FAIL", abilities: {} },
+    names: "anon",
+    ...over,
+  };
+}
+
+describe("number formatting", () => {
+  it("formats shares, intervals and signed points", () => {
+    expect(pct(0.15)).toBe("15.0%");
+    expect(pct(null)).toBe("–");
+    expect(interval(0.123, 0.178)).toBe("12.3–17.8%");
+    expect(pp(-0.011)).toBe("−1.1 pp");
+    expect(pp(0.026)).toBe("+2.6 pp");
+    expect(pp(0)).toBe("0.0 pp");
+  });
+});
+
+describe("naming ladder", () => {
+  it("says 'Clear these K spots' only for K 1-3 with separated spots", () => {
+    expect(headline(card())).toEqual({ lead: "Clear", k: 2, tail: "spots" });
+    expect(headline(card({ plan: { ...card().plan, k: 1 } })).tail).toBe("spot");
+    expect(headline(card({ plan: { ...card().plan, ladder: "one_area" } })).k).toBeNull();
+    expect(headline(card({ plan: { ...card().plan, k: 0 } })).k).toBeNull();
+  });
+});
+
+describe("decision sentence", () => {
+  it("uses only payload numbers, one unit on the time range, and the cover share", () => {
+    const s = decisionSentence(card());
+    expect(s).toContain("thrown 5.5–21.6 s after the plant");
+    expect(s).toContain("in 30 of 120 rounds across 40 series (25% of this scope's rounds): clear them.");
+    expect(s).not.toMatch(/s–\d/);
+  });
+  it("drops the instruction when the ladder says one area", () => {
+    const s = decisionSentence(card({ plan: { ...card().plan, ladder: "one_area" } }));
+    expect(s).toContain("Thrown from one area");
+    expect(s).not.toContain("clear them");
+  });
+  it("references round start before the plant", () => {
+    expect(decisionSentence(card({ scope: { ...card().scope, phase: "pre" } }))).toContain("after round start");
+  });
+});
+
+describe("verdict + opponent wording", () => {
+  it("reads 'throws where everyone throws' when a team beats the null but not the league", () => {
+    expect(verdictSentence(card())).toContain("Teams throw where everyone throws.");
+  });
+  it("never gives a share below the evidence floor", () => {
+    const f: Focus = { key: "k", label: "Opponent A", n_rounds: 3, n_series: 2, m_rounds: 1, n_casts: 4, per_spot: [1, 0], enough: false, floor: 5 };
+    expect(opponentSentence(f)).toContain("too few to give a share");
+    expect(opponentSentence(f)).not.toMatch(/%/);
+    expect(opponentSentence({ ...f, n_rounds: 20, m_rounds: 5, enough: true })).toContain("5 of 20 rounds (25%");
+  });
+});
+
+describe("plant clock", () => {
+  it("maps throw time to reveal time and sends unknown times last", () => {
+    expect(appearAt(0, 40, 1600)).toBe(0);
+    expect(appearAt(20, 40, 1600)).toBe(800);
+    expect(appearAt(99, 40, 1600)).toBe(1600);
+    expect(appearAt(null, 40, 1600)).toBe(1600);
+    expect(appearAt(-3, 40, 1600)).toBe(0);
+  });
+});
+
+describe("pin layout", () => {
+  const boxOf = (c: { x: number; y: number }, p: { dx: number; dy: number; left: boolean }, w: number) => {
+    const x = c.x + p.dx;
+    return p.left ? { x0: x - 16 - w, x1: x + 16, y0: c.y + p.dy - 16, y1: c.y + p.dy + 16 } : { x0: x - 16, x1: x + 16 + w, y0: c.y + p.dy - 16, y1: c.y + p.dy + 16 };
+  };
+  it("keeps labels of nearby spots from overlapping", () => {
+    const centres = [
+      { x: 400, y: 300 },
+      { x: 430, y: 310 },
+      { x: 415, y: 335 },
+    ];
+    const w = [100, 100, 100];
+    const pins = placePins(centres, w, 18);
+    const boxes = pins.map((p, i) => boxOf(centres[i], p, w[i]));
+    for (let i = 0; i < boxes.length; i++)
+      for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i];
+        const b = boxes[j];
+        expect(a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1).toBe(false);
+      }
+  });
+  it("puts a lone spot's pin up and to the right", () => {
+    const [p] = placePins([{ x: 100, y: 100 }], [80], 18);
+    expect(p.dx).toBeGreaterThan(0);
+    expect(p.dy).toBeLessThan(0);
+    expect(p.left).toBe(false);
+  });
+});

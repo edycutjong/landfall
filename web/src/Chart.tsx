@@ -29,7 +29,12 @@ const hit = (a: Box, b: Box) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y
 
 /** Place each spot's pin + sounding so no two labels overlap each other or another spot's ring (first free candidate,
  * in plan order). Returns the pin offset from the ring centre and which side the sounding sits on. */
-export function placePins(centres: { x: number; y: number }[], labelW: number[], ringR: number): { dx: number; dy: number; left: boolean }[] {
+export function placePins(
+  centres: { x: number; y: number }[],
+  labelW: number[],
+  ringR: number,
+  frame: Box = { x0: -1e9, y0: -1e9, x1: 1e9, y1: 1e9 },
+): { dx: number; dy: number; left: boolean }[] {
   const placed: Box[] = [];
   const rings: Box[] = centres.map((c) => ({ x0: c.x - ringR, y0: c.y - ringR, x1: c.x + ringR, y1: c.y + ringR }));
   const out: { dx: number; dy: number; left: boolean }[] = [];
@@ -46,7 +51,8 @@ export function placePins(centres: { x: number; y: number }[], labelW: number[],
         const box: Box = left
           ? { x0: px0 - 16 - labelW[i], y0: c.y + dy - 16, x1: px0 + 16, y1: c.y + dy + 16 }
           : { x0: px0 - 16, y0: c.y + dy - 16, x1: px0 + 16 + labelW[i], y1: c.y + dy + 16 };
-        if (placed.some((b) => hit(b, box)) || rings.some((b, j) => j !== i && hit(b, box)) || hit(rings[i], box)) continue;
+        const inside = box.x0 >= frame.x0 && box.x1 <= frame.x1 && box.y0 >= frame.y0 && box.y1 <= frame.y1;
+        if (!inside || placed.some((b) => hit(b, box)) || rings.some((b, j) => j !== i && hit(b, box)) || hit(rings[i], box)) continue;
         best = { dx, dy, left };
         placed.push(box);
         break;
@@ -295,6 +301,7 @@ export function Chart({ card, base, revealKey, reduced, hovered, onHover, onSett
       return 22 + String(n).length * 12 + 58;
     }),
     ringR,
+    { x0: 18, y0: 18, x1: size.w - 18, y1: size.h - 18 },
   );
 
   // scale bar: 10 m, or 20 m when 10 m would be too short to label

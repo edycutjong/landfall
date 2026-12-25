@@ -209,9 +209,7 @@ export function App() {
           {loading && card && <div className="busy" aria-hidden="true" />}
         </section>
 
-        <aside className="log" aria-label="Clearing plan and evidence">
-          {card && scopeRef && <Log card={card} reduced={reduced} revealKey={revealKey} hovered={hovered} onHover={setHovered} sel={sel!} choose={choose} />}
-        </aside>
+        {card && scopeRef && <Log card={card} reduced={reduced} revealKey={revealKey} hovered={hovered} onHover={setHovered} sel={sel!} choose={choose} />}
       </main>
 
       {card && <Footer card={card} />}
@@ -275,7 +273,8 @@ function Log(props: { card: Card; reduced: boolean; revealKey: string; hovered: 
   const showMore = card.opponents.length > 0;
 
   return (
-    <div className="log-inner">
+    <>
+    <aside className="log log-plan" aria-label="Clearing plan">
       <p className="eyebrow">
         {titleCase(s.map)} · {s.side_label} · {s.ability_label} ({s.agent}) · {s.phase_label}
       </p>
@@ -306,7 +305,8 @@ function Log(props: { card: Card; reduced: boolean; revealKey: string; hovered: 
           Most throws here come from elsewhere. That share is printed, never hidden.
         </p>
       </section>
-
+    </aside>
+    <aside className="log log-rest" aria-label="Evidence">
       <section className="ledger" aria-label="Spots">
         <h2 className="section-h">The log</h2>
         <ol className="ledger-rows">
@@ -373,7 +373,8 @@ function Log(props: { card: Card; reduced: boolean; revealKey: string; hovered: 
           <p className="small verdict">{verdictSentence(card)}</p>
         </section>
       )}
-    </div>
+    </aside>
+    </>
   );
 }
 
