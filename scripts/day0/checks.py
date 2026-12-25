@@ -129,6 +129,7 @@ class Cast:
     team: str
     round_seq: Any
     post_plant: bool
+    gid: str = ""  # supplement grid_event_id (added in P1b to join the cast's velocity; unused by the day-0 checks)
 
 
 def round_of(rounds_by_game: dict[str, list[tuple[int, Any]]], game: str, t: int) -> Any:
@@ -174,7 +175,7 @@ def casts_in_scope(i: int, ex: Extract, games: dict[str, dict[str, str]], abilit
         side, team = ex.cast_side.get(gid, ("None", "None"))
         seq = round_of(rounds_by_game, g, t)
         pt = plant_t.get((g, seq))
-        out.append(Cast(i, g, t, p, a, ox, oy, dx / h, dy / h, side, team, seq, pt is not None and t >= pt))
+        out.append(Cast(i, g, t, p, a, ox, oy, dx / h, dy / h, side, team, seq, pt is not None and t >= pt, gid))
     return out
 
 
