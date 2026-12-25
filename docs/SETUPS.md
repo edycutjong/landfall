@@ -103,6 +103,17 @@ derived store outside this repo, never committed:
   "clear these K spots" sentence only when K is 1-3 and the spots are separated by more than twice their own spread,
   else "thrown from one area" plus the timing.
 
+### Implementation details fixed before the run (written with the code, still before any run on GRID data)
+
+- A disc with >= 5 casts but fewer than 3 distinct rounds is skipped as a seed; its casts stay available to other
+  discs. Spot finding stops at the first best disc with fewer than 5 casts.
+- If no other team in the scope has an evaluable training set, that test round has no null value; the team-minus-null
+  difference is computed on the rounds that have one (their count is published).
+- The bootstrap gives every test series a multinomial weight per draw (whole series drawn with replacement, the same
+  scheme as `model.scoring.cluster_bootstrap`, vectorised for speed; a unit test checks the two agree).
+- Code: `model/setups.py` (spots, cover, ladder), `scripts/setups.py` (test, sensitivity, product tables),
+  `make setups`. Seed 20261225 everywhere.
+
 ### Sensitivity (reported, never changes the verdict)
 
 Spot radius r = 1.5 m and 4 m; cover target 70% and 90%. Verdict abilities only.
