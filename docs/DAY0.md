@@ -74,8 +74,8 @@ back. Method B (the corridor, comparison only) finds 490 to 3,786 evidenced cast
   shock bolt) of the prior's predicted landing, so on this evidence the prior is never more than r off, by
   construction. The next milestone's error bar (<= 6 m and better than both baselines) therefore cannot be scored on
   method-A evidence alone. It will be scored, for the fitted model and for the nominal-range prior, on evidence not
-  selected by the disc (the method-B corridor, held out by series). That evaluation will be fixed in writing before
-  the first fit.
+  selected by the disc (the method-B corridor, held out by series). That evaluation is fixed in writing before
+  the first fit: [`CALIBRATION.md`](CALIBRATION.md) ("Protocol").
 - **A passing placebo still means some chance hits.** A time-placebo ratio of 0.161 (shock bolt) or 0.187 (snake
   bite) suggests that roughly one attribution in six can be chance. Snake bite's is close to the 0.20 bar. Its pool
   damages over several seconds, and the 3-8 s shift does not fully clear that window (expected before the run; the
