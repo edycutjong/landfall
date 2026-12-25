@@ -30,6 +30,7 @@ import time
 import urllib.request
 from collections.abc import Iterator, Mapping
 from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
 from typing import Any
 
 from ingest.config import REPO_ROOT, ConfigError, Paths, _resolve, load_paths, read_dotenv
@@ -116,7 +117,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--workers", type=int, default=min(8, os.cpu_count() or 1))
     ap.add_argument("--exit-when-served", action="store_true", help="stop the server once V1 answers (timing runs)")
     ap.add_argument("--install-started", type=float, default=None, help="epoch seconds when `uv sync` began")
+    ap.add_argument("--record", metavar="DEMO_DIR", default=None,
+                    help="author step: write evidence/bench.json + evidence/demo_scope.json from a finished demo run")
     a = ap.parse_args(argv)
+    if a.record:
+        return record(_resolve(a.record))
     t0 = time.time()
     port = int(os.environ.get("PORT", "3107"))
     demo_dir = _resolve(os.environ.get("LANDFALL_DEMO_DIR") or DEFAULT_DEMO_DIR)
@@ -214,6 +219,69 @@ def main(argv: list[str] | None = None) -> int:
         if server.poll() is None:
             server.terminate()
             server.wait(timeout=10)
+    return 0
+
+
+def record(demo_dir: Path) -> int:
+    """Author step after a clean-clone run: copy that run's bench.json to evidence/ and write evidence/demo_scope.json
+    (the canned views at demo scope beside the same scopes at full scope). Aggregates only; refuses id-like strings."""
+    import api.store as store_mod
+    from api import engine
+    from api.store import Store
+    from scripts.day0.run import id_like_paths
+
+    full_paths = load_paths(require_data=True, create_derived=False)
+    demo_paths = Paths(data_dir=full_paths.data_dir, derived_dir=demo_dir)
+    out: dict[str, Any] = {"note": "V1/V3 at demo scope (make demo's rule-picked subset) beside the same scope at full "
+                                   "scope. Team labels and ids are omitted; every number is a count, rate or interval."}
+
+    def cards(paths: Paths, ev: Path, views: list[dict[str, Any]] | None) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+        store_mod.EVIDENCE_DIR = ev
+        st = Store(paths=paths)
+        names = engine.Names(st)
+        vs = views or engine.demo_views(st, names)["views"]
+        res: dict[str, Any] = {"series_loaded": int(st.query("health")[0]["series_loaded"])}
+        for v in vs:
+            try:
+                if v["kind"] == "scout-opponent":
+                    c = engine.scope_card(st, names, v["ability"], v["phase"], v["map"], v["side"], None)
+                    team = next((o for o in c["opponents"] if o["key"] == v["team"]), None)
+                    tc = engine.scope_card(st, names, v["ability"], v["phase"], v["map"], v["side"], v["team"]) if team else None
+                    res["V1"] = {"plan": {k: c["plan"][k] for k in ("k", "m_rounds", "n_rounds", "n_series", "ladder")},
+                                 "heldout": c["heldout"], "plan_matches_store": c["plan_matches_store"],
+                                 "opponent": ({k: tc["focus"][k] for k in ("m_rounds", "n_rounds", "n_series", "enough")}
+                                              if tc else None)}
+                elif v["kind"] == "self-scout":
+                    c = engine.scout_card(st, names, v["ability"], v["phase"], v["map"], v["side"])
+                    h = c["scout"]["heldout"]
+                    res["V3"] = {"plan": {k: c["plan"][k] for k in ("k", "m_rounds", "n_rounds", "n_series", "ladder")},
+                                 "shared_spots": c["scout"]["shared_spots"], "m_league_in_sample": c["scout"]["m_league"],
+                                 "plan_matches_store": c["plan_matches_store"],
+                                 "heldout": {**{k: h[k] for k in ("n_rounds", "n_series", "m_team", "m_league")},
+                                             "diff": {k: (None if x is None else round(x, 3))
+                                                      for k, x in (h["diff"] or {}).items()}}}
+                elif v["kind"] == "calibration":
+                    a = engine.calibration_page()["abilities"][v["ability"]]
+                    res["V2"] = {"evidenced": a["evidenced"], "gate": a["gate"],
+                                 "median_m": {e["id"]: e["median_m"] for e in a["errors"]}}
+            except LookupError:
+                res[v["id"]] = {"missing": "no card for this scope at this scope size"}
+        st.con.close()
+        return res, vs
+
+    demo, views = cards(demo_paths, demo_dir / "evidence", None)
+    full, _ = cards(full_paths, REPO_ROOT / "evidence", views)
+    out["views"] = [{k: v.get(k) for k in ("id", "kind", "ability", "phase", "map", "side", "n_rounds", "n_series")}
+                    for v in views]
+    out["demo"], out["full"] = demo, full
+    bench = json.loads((demo_dir / "evidence" / "bench.json").read_text())
+    for obj in (out, {k: v for k, v in bench.items() if k != "ran_at"}):   # a timestamp is digits, not an id
+        if bad := id_like_paths(obj):
+            print(f"refused: id-like strings at {bad[:5]}", file=sys.stderr)
+            return 5
+    (REPO_ROOT / "evidence" / "demo_scope.json").write_text(json.dumps(out, indent=1) + "\n")
+    (REPO_ROOT / "evidence" / "bench.json").write_text(json.dumps(bench, indent=1) + "\n")
+    print("wrote evidence/demo_scope.json and evidence/bench.json")
     return 0
 
 

@@ -37,6 +37,7 @@ describe("self-scout wording", () => {
     expect(scoutReading(held({ point: -0.2, lo: -0.3, hi: -0.05 })).tone).toBe("league");
     expect(scoutReading(held({ point: 0.09, lo: -0.03, hi: 0.17 })).tone).toBe("even");
     expect(scoutReading(held({ point: 0.3, lo: null, hi: null }, 3)).text).toContain("too few series");
+    expect(scoutReading(held({ point: 0, lo: 0, hi: 0 })).text).toContain("exactly the same rounds");
   });
   it("half range collapses equal quartiles", () => {
     expect(halfRange(29.2, 29.4)).toBe("29");

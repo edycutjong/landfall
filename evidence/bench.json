@@ -1,0 +1,69 @@
+{
+ "scope": "demo",
+ "served_seconds": 143.2,
+ "budget_seconds": 600,
+ "within_budget": true,
+ "install_seconds": 1.0,
+ "stages_seconds": {
+  "select": 65.6,
+  "store": 6.6,
+  "setups": 43.2,
+  "timing": 1.5,
+  "calibrate": 16.7,
+  "ellipse": 7.4,
+  "serve": 1.8
+ },
+ "workers": 8,
+ "clean_run": true,
+ "subset": {
+  "rows": 62,
+  "opponents": 6,
+  "cloud9_gc_series": 9,
+  "series_with_supplement": 856,
+  "series_decompressed": 62
+ },
+ "store_rows": {
+  "series": 62,
+  "games": 2081,
+  "casts": 103928,
+  "damage": 85462,
+  "rounds": 3065,
+  "wins": 3064,
+  "plants": 2102,
+  "footprint": 35675
+ },
+ "views": [
+  {
+   "id": "V1",
+   "kind": "scout-opponent",
+   "ability": "shock-bolt",
+   "phase": "post",
+   "map": "haven",
+   "side": "defender",
+   "n_rounds": 21,
+   "n_series": 12
+  },
+  {
+   "id": "V2",
+   "kind": "calibration",
+   "ability": "shock-bolt"
+  },
+  {
+   "id": "V3",
+   "kind": "self-scout",
+   "ability": "snake-bite",
+   "phase": "pre",
+   "map": "lotus",
+   "side": "attacker",
+   "n_rounds": 35,
+   "n_series": 7
+  }
+ ],
+ "machine": {
+  "os": "Darwin",
+  "arch": "arm64",
+  "cpus": 10,
+  "python": "3.11.15"
+ },
+ "ran_at": "2026-12-26 03:30"
+}

@@ -180,6 +180,8 @@ export function scoutSentence(card: Card): string {
 export function scoutReading(h: Scout["heldout"]): { tone: "tell" | "even" | "league"; text: string } {
   const d = h.diff;
   if (!d) return { tone: "even", text: "Not enough held-out rounds to compare." };
+  if (d.point === 0 && d.lo === 0 && d.hi === 0)
+    return { tone: "even", text: "In every held-out series our own past spots and the league's caught exactly the same rounds: nothing here is ours alone." };
   if (d.lo != null && d.lo > 0) return { tone: "tell", text: "Our own habit reads us better than the league's spots on series it never saw: a real tell. Vary these spots." };
   if (d.hi != null && d.hi < 0) return { tone: "league", text: "The league's spots read us better than our own past: we throw where everyone throws." };
   if (d.lo == null) return { tone: "even", text: `On ${plural(h.n_series, "series", "series")} the two can't be told apart (too few series for an interval). Read the spots, not the gap.` };

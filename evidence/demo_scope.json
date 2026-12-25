@@ -1,0 +1,155 @@
+{
+ "note": "V1/V3 at demo scope (make demo's rule-picked subset) beside the same scope at full scope. Team labels and ids are omitted; every number is a count, rate or interval.",
+ "views": [
+  {
+   "id": "V1",
+   "kind": "scout-opponent",
+   "ability": "shock-bolt",
+   "phase": "post",
+   "map": "haven",
+   "side": "defender",
+   "n_rounds": 21,
+   "n_series": 12
+  },
+  {
+   "id": "V2",
+   "kind": "calibration",
+   "ability": "shock-bolt",
+   "phase": null,
+   "map": null,
+   "side": null,
+   "n_rounds": null,
+   "n_series": null
+  },
+  {
+   "id": "V3",
+   "kind": "self-scout",
+   "ability": "snake-bite",
+   "phase": "pre",
+   "map": "lotus",
+   "side": "attacker",
+   "n_rounds": 35,
+   "n_series": 7
+  }
+ ],
+ "demo": {
+  "series_loaded": 62,
+  "V1": {
+   "plan": {
+    "k": 3,
+    "m_rounds": 24,
+    "n_rounds": 57,
+    "n_series": 26,
+    "ladder": "spots"
+   },
+   "heldout": {
+    "hit": 0.333,
+    "lo": 0.222,
+    "hi": 0.439,
+    "n_rounds": 57,
+    "n_series": 26
+   },
+   "plan_matches_store": true,
+   "opponent": {
+    "m_rounds": 7,
+    "n_rounds": 21,
+    "n_series": 12,
+    "enough": true
+   }
+  },
+  "V2": {
+   "evidenced": 442,
+   "gate": "FAIL",
+   "median_m": {
+    "model": 7.2,
+    "medrange": 6.8,
+    "prior": 6.5,
+    "aimray": 19.09,
+    "placebo": 10.34
+   }
+  },
+  "V3": {
+   "plan": {
+    "k": 3,
+    "m_rounds": 18,
+    "n_rounds": 35,
+    "n_series": 7,
+    "ladder": "spots"
+   },
+   "shared_spots": 3,
+   "m_league_in_sample": 18,
+   "plan_matches_store": true,
+   "heldout": {
+    "n_rounds": 35,
+    "n_series": 7,
+    "m_team": 13,
+    "m_league": 13,
+    "diff": {
+     "point": 0.0,
+     "lo": 0.0,
+     "hi": 0.0
+    }
+   }
+  }
+ },
+ "full": {
+  "series_loaded": 856,
+  "V1": {
+   "plan": {
+    "k": 3,
+    "m_rounds": 173,
+    "n_rounds": 654,
+    "n_series": 282,
+    "ladder": "spots"
+   },
+   "heldout": {
+    "hit": 0.231,
+    "lo": 0.2,
+    "hi": 0.263,
+    "n_rounds": 654,
+    "n_series": 282
+   },
+   "plan_matches_store": true,
+   "opponent": {
+    "m_rounds": 7,
+    "n_rounds": 21,
+    "n_series": 12,
+    "enough": true
+   }
+  },
+  "V2": {
+   "evidenced": 3786,
+   "gate": "FAIL",
+   "median_m": {
+    "model": 7.22,
+    "medrange": 7.07,
+    "prior": 6.8,
+    "aimray": 18.19,
+    "placebo": 8.86
+   }
+  },
+  "V3": {
+   "plan": {
+    "k": 3,
+    "m_rounds": 19,
+    "n_rounds": 35,
+    "n_series": 7,
+    "ladder": "one_area"
+   },
+   "shared_spots": 2,
+   "m_league_in_sample": 15,
+   "plan_matches_store": true,
+   "heldout": {
+    "n_rounds": 35,
+    "n_series": 7,
+    "m_team": 15,
+    "m_league": 12,
+    "diff": {
+     "point": 0.086,
+     "lo": -0.03,
+     "hi": 0.171
+    }
+   }
+  }
+ }
+}
