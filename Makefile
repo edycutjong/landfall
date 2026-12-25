@@ -3,7 +3,7 @@
 # (see .env.example) by the Python code itself.
 PORT ?= 3107
 
-.PHONY: setup hooks test lint guard day0 demo clean help
+.PHONY: setup hooks test lint guard day0 store calibrate demo clean help
 
 help:
 	@echo "make setup  - install Python deps into .venv (uv)"
@@ -11,6 +11,8 @@ help:
 	@echo "make lint   - ruff"
 	@echo "make guard  - check staged files for licensed data"
 	@echo "make day0   - day-0 data checks on your GRID clone (aggregates only)"
+	@echo "make store  - derived DuckDB store outside the repo (needs the day-0 extracts)"
+	@echo "make calibrate - throw-model calibration (docs/CALIBRATION.md), aggregates to evidence/"
 	@echo "make demo   - judge fast path (lands in a later milestone)"
 
 setup: hooks
@@ -32,6 +34,15 @@ guard:
 day0:  ## both day-0 stages; the second extracts every series once (~20 min on 8 cores), cached outside the repo
 	uv run python -m scripts.day0.run --damage-series 40
 	uv run python -m scripts.day0.checks --checks 1b,2,3,3b,3c,3c-rescope
+
+store:
+	uv run python -m ingest.store
+	uv run python -m scripts.store_summary
+
+calibrate:
+	uv run python -m scripts.calibrate
+	uv run python -m scripts.diagnose_calibration
+	uv run python -m scripts.calibrate_v2_posthoc
 
 demo:
 	@echo "make demo is not built yet: it lands with the coach app milestone (see docs/DAY0.md for current status)." && exit 1

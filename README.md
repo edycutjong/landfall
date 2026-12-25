@@ -5,9 +5,17 @@
 GRID's ability supplement says **where an ability was cast from** and where the caster was aiming, but never **where it landed**.
 landfall is being built to infer the landing with a per-ability throw model calibrated on damage events, draw the error
 ellipse, and turn recurring setups into a short "clear these spots" plan, each claim shown with its sample size. The
-throw model, setups and coach app do not exist yet; the day-0 data check below has run.
+day-0 data check and the first throw-model calibration have run; setups and the coach app do not exist yet.
 
 ## Status
+
+**First calibration (25 Dec 2026): the pre-registered throw model FAILS its bar.** On series it never saw, the
+3-parameter ballistic model misses the damage-evidenced landing proxy by a median of 8.05 m (Sova shock bolt) and
+7.54 m (Viper snake bite), worse than a constant "median distance along the aim" (7.10 m, 6.69 m); the bar was
+<= 6 m and better than both baselines. Real throws level off near 25 m (walls; no map geometry in the data) while an
+arc keeps going. One post-hoc range curve that levels off scores 5.67 m for snake bite (would pass, post hoc) and
+6.41 m for shock bolt. Protocol (committed before the fit), results and caveats:
+[`docs/CALIBRATION.md`](docs/CALIBRATION.md); figures in [`evidence/calibration.json`](evidence/calibration.json).
 
 **Day 0's three kill checks passed on the full GRID data (25 Dec 2026).** The pass rules were committed before any
 attribution or clustering result existed ([`docs/DAY0.md`](docs/DAY0.md); figures in
@@ -37,7 +45,11 @@ cp .env.example .env      # set STL_DATA_DIR to your clone of the GRID starter
 make setup                # uv sync + pre-commit data guard
 make test                 # unit tests, synthetic fixtures
 make day0                 # day-0 checks on your clone (~20 min on first run); aggregates only, id-like strings are blocked
+make store                # derived DuckDB store outside the repo (~1 min once the day-0 extracts exist)
+make calibrate            # pre-registered calibration + diagnostics + the post-hoc range curve (~1 min)
 ```
+
+Tests: 140, all on synthetic fixtures (`make test`).
 
 ## Licence
 
