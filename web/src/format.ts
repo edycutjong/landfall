@@ -53,10 +53,11 @@ export function decisionSentence(card: Card): string {
   const t = card.timing?.scope;
   const when = t ? ` (${plural(t.n_casts, "cast")}): half thrown ${t.q1_s.toFixed(1)}–${secs(t.q3_s)} after ${ref}, median ${secs(t.median_s)}` : "";
   const p = card.plan;
-  const from = p.ladder === "spots" ? `From ${p.k === 1 ? "this spot" : `these ${p.k} spots`}` : "From one area";
-  return `${s.ability_label}${when}. ${from} in ${nf.format(p.m_rounds)} of the ${nf.format(p.n_rounds)} ${roundSet(card)}, across ${nf.format(
+  const from = p.ladder === "spots" ? `Thrown from ${p.k === 1 ? "this spot" : `these ${p.k} spots`}` : "Thrown from one area";
+  const share = p.n_rounds > 0 ? `${pct(p.m_rounds / p.n_rounds, 0)}, on the series used to pick them` : "on the series used to pick them";
+  return `${s.ability_label}${when}. ${from} in ${nf.format(p.m_rounds)} of the ${nf.format(p.n_rounds)} ${roundSet(card)} (${share}; ${nf.format(
     p.n_series,
-  )} series${p.ladder === "spots" ? ": clear them." : "."}`;
+  )} series)${p.ladder === "spots" ? ". Clear them." : "."}`;
 }
 
 export function heldoutSentence(card: Card): string {

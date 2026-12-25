@@ -372,7 +372,7 @@ function Log(props: {
                   <div className="ledger-meta mono">
                     {sp.t_q1 != null && sp.t_q3 != null && (
                       <span>
-                        mid-half +{sp.t_q1.toFixed(0)}–{sp.t_q3.toFixed(0)} s
+                        half: {sp.t_q1.toFixed(0)}–{sp.t_q3.toFixed(0)} s {card.scope.phase === "post" ? "after plant" : "after start"}
                       </span>
                     )}
                     {sp.aim_spread_deg != null && <span>aim ±{sp.aim_spread_deg.toFixed(0)}°</span>}

@@ -8,7 +8,7 @@ import { appearAt, clockMax, easeOutBack, easeOutCubic, nf } from "./format";
 export const CLOCK_MS = 1600;
 export const SETTLE_MS = 900;
 export const LOUPE_MS = 700;
-export const REVEAL_MS = CLOCK_MS + SETTLE_MS + LOUPE_MS + 300;
+export const REVEAL_MS = CLOCK_MS + SETTLE_MS + LOUPE_MS + 700; // leaders finish fading at loupeEnd + 500
 const LOUPE_RADIUS_CM = 600;
 
 const C = {
@@ -40,8 +40,15 @@ export function segHitsCircle(x0: number, y0: number, x1: number, y1: number, cx
   return Math.hypot(x0 + t * dx - cx, y0 + t * dy - cy) < r;
 }
 
-/** Place each spot's pin + sounding so no two labels overlap each other or another spot's ring (first free candidate,
- * in plan order), inside ``frame``. Returns the pin offset from the ring centre and which side the sounding sits on. */
+function overlap(a: Box, b: Box): number {
+  const w = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
+  const h = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+  return w > 0 && h > 0 ? w * h : 0;
+}
+
+/** Place each spot's pin + sounding (in plan order) at the candidate with the least collision: overlap area with labels
+ * already placed, with other spots' rings and with its own ring, plus a heavy cost for a leader through another ring.
+ * A candidate outside ``frame`` is used only if nothing fits inside. Returns the pin offset and the sounding side. */
 export function placePins(
   centres: { x: number; y: number }[],
   labelW: number[],
@@ -52,12 +59,11 @@ export function placePins(
   const placed: Box[] = [...obstacles];
   const rings: Box[] = centres.map((c) => ({ x0: c.x - ringR, y0: c.y - ringR, x1: c.x + ringR, y1: c.y + ringR }));
   const out: { dx: number; dy: number; left: boolean }[] = [];
-  const angles = [-45, -135, 45, 135, -90, 90, 0, 180, -20, -160, 20, 160];
+  const angles = [-45, -135, 45, 135, -90, 90, 0, 180, -20, -160, 20, 160, -65, -115, 65, 115];
   centres.forEach((c, i) => {
-    let best: { dx: number; dy: number; left: boolean } | null = null;
-    // pass 0: free of every overlap; pass 1 (crowded or narrow charts): only stay inside the frame
-    for (let pass = 0; pass < 2 && !best; pass++)
-    for (const dist of [ringR + 26, ringR + 48, ringR + 74]) {
+    let best: { dx: number; dy: number; left: boolean; box: Box; cost: number } | null = null;
+    [26, 48, 74, 104, 140].forEach((gap, gi) => {
+      const dist = ringR + gap;
       for (const a of angles) {
         const r = (a * Math.PI) / 180;
         const dx = Math.cos(r) * dist;
@@ -68,20 +74,16 @@ export function placePins(
           ? { x0: px0 - 16 - labelW[i], y0: c.y + dy - 16, x1: px0 + 16, y1: c.y + dy + 16 }
           : { x0: px0 - 16, y0: c.y + dy - 16, x1: px0 + 16 + labelW[i], y1: c.y + dy + 16 };
         const inside = box.x0 >= frame.x0 && box.x1 <= frame.x1 && box.y0 >= frame.y0 && box.y1 <= frame.y1;
-        const crosses = centres.some((o, j) => j !== i && segHitsCircle(c.x, c.y, c.x + dx, c.y + dy, o.x, o.y, ringR + 3));
-        if (!inside) continue;
-        if (pass === 0 && (crosses || placed.some((b) => hit(b, box)) || rings.some((b, j) => j !== i && hit(b, box)) || hit(rings[i], box))) continue;
-        best = { dx, dy, left };
-        placed.push(box);
-        break;
+        const crosses = centres.filter((o, j) => j !== i && segHitsCircle(c.x, c.y, c.x + dx, c.y + dy, o.x, o.y, ringR + 3)).length;
+        let cost = crosses * 1e6 + gi * 10 + (inside ? 0 : 1e9);
+        for (const b of placed) cost += overlap(b, box) * 20;
+        rings.forEach((b, j) => { cost += overlap(b, box) * (j === i ? 4 : 8); });
+        if (!best || cost < best.cost) best = { dx, dy, left, box, cost };
       }
-      if (best) break;
-    }
-    if (!best) {
-      best = { dx: ringR + 26, dy: -(ringR + 26) - i * 34, left: false };
-      placed.push({ x0: c.x + best.dx - 16, y0: c.y + best.dy - 16, x1: c.x + best.dx + 16 + labelW[i], y1: c.y + best.dy + 16 });
-    }
-    out.push(best);
+    });
+    const b = best!;
+    placed.push(b.box);
+    out.push({ dx: b.dx, dy: b.dy, left: b.left });
   });
   return out;
 }
@@ -130,12 +132,16 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
 
   // margin column for the loupes on wide charts; a key strip along the bottom
   const K = card.spots.length;
-  const wideL = size.w >= 860 && K > 0;
-  const loupeW = wideL ? 300 : 0;
-  const keyH = size.w >= 640 ? 40 : 0;
+  // wide: loupe column with text beside it; col (700-859 px): narrower column, text under each loupe; row: band under map
+  const mode: "wide" | "col" | "row" = size.w >= 860 ? "wide" : size.w >= 700 ? "col" : "row";
+  const wideL = mode !== "row" && K > 0;
+  const loupeW = !wideL ? 0 : mode === "wide" ? 300 : 210;
+  const keyTwo = size.w < 900; // the opponent key entry wraps to its own row (reserved always, so the map never jumps)
+  const keyH = size.w >= 640 ? (keyTwo ? 64 : 40) : 0;
   const top = 74;
   const Rn = Math.max(34, Math.min(62, (size.w - 40) / Math.max(1, K) / 2 - 14));
-  const bandH = !wideL && K > 0 ? 2 * Rn + 78 : 0;
+  const rowAim = (size.w - 40) / Math.max(1, K) >= 150;
+  const bandH = !wideL && K > 0 ? 2 * Rn + 24 + 6 + 26 + 22 + (rowAim ? 22 : 0) + 12 : 0;
 
   const fit = useMemo(() => {
     const [x0, y0, x1, y1] = base.bounds_cm;
@@ -343,14 +349,27 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
   const settleP = easeOutCubic((elapsed - CLOCK_MS) / SETTLE_MS);
   const ringR = Math.max(9, card.plan.radius_m * 100 * s);
   const refWord = card.scope.phase === "post" ? "after the plant" : "after round start";
+  const refShort = card.scope.phase === "post" ? "after plant" : "after start";
   const soundingFor = (i: number) => (card.focus ? `${card.focus.per_spot[i]} of ${card.focus.n_rounds}` : nf.format(card.spots[i].n_rounds));
 
+  const areaLabels: { id: number; x: number; y: number; box: Box }[] = [];
+  for (const a of base.plant_areas) {
+    const x = px(a.x);
+    for (const dy of [34, -26, 58, -50, 82]) {
+      const y = py(a.y) + dy;
+      const box = { x0: x - 62, y0: y - 18, x1: x + 62, y1: y + 6 };
+      if (dy === 82 || !areaLabels.some((o) => hit(o.box, box))) {
+        areaLabels.push({ id: a.id, x, y, box });
+        break;
+      }
+    }
+  }
   const pins = placePins(
     card.spots.map((sp) => ({ x: px(sp.x), y: py(sp.y) })),
     card.spots.map((_, i) => soundingFor(i).length * 12 + 70),
     ringR,
     { x0: 18, y0: top - 8, x1: size.w - loupeW - 14, y1: size.h - keyH - bandH - 14 },
-    base.plant_areas.map((a) => ({ x0: px(a.x) - 62, y0: py(a.y) + 34 - 18, x1: px(a.x) + 62, y1: py(a.y) + 34 + 6 })),
+    areaLabels.map((a) => a.box),
   );
 
   const barM = s * 1000 >= 70 ? 10 : s * 2000 >= 70 ? 20 : 50;
@@ -360,10 +379,13 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
   const slotTop = top + 18;
   const slotH = K ? (size.h - keyH - 20 - slotTop) / K : 0;
   const Rw = Math.max(34, Math.min(74, slotH / 2 - 10));
+  const Rc = Math.max(28, Math.min(64, (slotH - 92) / 2, loupeW / 2 - 14)); // room for the pin badge above + 2 text lines below (aim is in the ledger)
   const loupeAt = (i: number) =>
-    wideL
+    mode === "wide" && wideL
       ? { cx: size.w - 24 - Rw, cy: slotTop + slotH * (i + 0.5), R: Rw, below: false }
-      : { cx: 20 + ((size.w - 40) / Math.max(1, K)) * (i + 0.5), cy: size.h - keyH - 16 - bandH + Rn + 10, R: Rn, below: true };
+      : wideL
+        ? { cx: size.w - 12 - loupeW / 2, cy: slotTop + slotH * i + Rc + 22, R: Rc, below: true }
+        : { cx: 20 + ((size.w - 40) / Math.max(1, K)) * (i + 0.5), cy: size.h - keyH - bandH + 24 + 6 + Rn, R: Rn, below: true };
   const loupeEnd = CLOCK_MS + SETTLE_MS * 0.55 + (K - 1) * 160 + LOUPE_MS;
 
   return (
@@ -411,13 +433,6 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
         <rect x={13} y={13} width={size.w - 26} height={size.h - 26} fill="none" stroke={C.rule} strokeWidth={0.8} />
         {loupeW > 0 && <line x1={size.w - loupeW} y1={top - 6} x2={size.w - loupeW} y2={size.h - keyH - 16} stroke={C.rule} strokeWidth={0.8} strokeDasharray="2 4" />}
 
-        {/* data-derived landmarks: groups of spike plants, numbered by plant count (no site letters are guessed) */}
-        {base.plant_areas.map((a) => (
-          <text key={`pa${a.id}`} className="area-label" x={px(a.x)} y={py(a.y) + 34} textAnchor="middle">
-            plant area {a.id}
-          </text>
-        ))}
-
         {/* aim wedges: measured aim spread at the spot (a heading, not a landing) */}
         {card.spots.map((sp) => {
           if (sp.heading_deg == null || sp.aim_spread_deg == null || active !== sp.rank) return null;
@@ -439,6 +454,14 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             </g>
           );
         })}
+
+        {/* data-derived landmarks: groups of spike plants, numbered by plant count (no site letters are guessed);
+            drawn over the wedges, nudged apart when two groups sit close */}
+        {areaLabels.map((a) => (
+          <text key={`pa${a.id}`} className="area-label" x={a.x} y={a.y} textAnchor="middle">
+            plant area {a.id}
+          </text>
+        ))}
 
         {/* spots: red rings at the true 2.5 m radius, numbered pins, n as italic soundings (faded in at their real value) */}
         {card.spots.map((sp, i) => {
@@ -526,14 +549,15 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
           const ex = lx - (dx / d) * (R + 4);
           const ey = ly - (dy / d) * (R + 4);
           const lead = Math.hypot(ex - sx, ey - sy);
-          // leaders: drawn once during the reveal, then only for the active spot (no permanent wiring across the map)
+          // leaders: drawn once during the reveal, then gone (no permanent wiring across the map)
           const after = elapsed - loupeEnd;
-          const leadOp = on ? 0.9 : reduced ? 0 : after < 0 ? 0.55 : Math.max(0, 0.55 * (1 - after / 500));
+          const leadOp = reduced ? 0 : after < 0 ? 0.55 : Math.max(0, 0.55 * (1 - after / 500)); // none once settled: number + highlight link ring and loupe
           const heading = sp.heading_deg != null && sp.aim_spread_deg != null ? (sp.heading_deg * Math.PI) / 180 : null;
           const w = sp.aim_spread_deg != null ? (Math.min(sp.aim_spread_deg, 60) * Math.PI) / 180 : 0;
           const L = R * 0.92;
           const cell = base.cell_cm * k;
-          const timeTxt = sp.t_q1 != null && sp.t_q3 != null ? `mid-half +${sp.t_q1.toFixed(0)}–${sp.t_q3.toFixed(0)} s` : "";
+          const timeShort = sp.t_q1 != null && sp.t_q3 != null ? `half: ${sp.t_q1.toFixed(0)}–${sp.t_q3.toFixed(0)} s` : "";
+          const timeTxt = timeShort ? `${timeShort} ${refShort}` : "";
           const aimTxt = sp.lineup ? `lineup ±${sp.aim_spread_deg?.toFixed(0)}°` : sp.aim_spread_deg != null ? `aim ±${sp.aim_spread_deg.toFixed(0)}°` : `spread ${sp.spread_m?.toFixed(1)} m`;
           return (
             <g
@@ -557,7 +581,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
               }}
             >
               {leadOp > 0 && (
-                <line x1={sx} y1={sy} x2={ex} y2={ey} stroke={C.after} strokeWidth={on ? 1.6 : 1.1} strokeDasharray={lead} strokeDashoffset={lead * (1 - p)} opacity={leadOp} />
+                <line x1={sx} y1={sy} x2={ex} y2={ey} stroke={C.after} strokeWidth={1.1} strokeDasharray={lead} strokeDashoffset={lead * (1 - p)} opacity={leadOp} />
               )}
               <g transform={`translate(${lx} ${ly}) scale(${0.6 + 0.4 * p}) translate(${-lx} ${-ly})`}>
                 <circle cx={lx} cy={ly} r={R} fill="#CFC7AE" />
@@ -603,8 +627,13 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
                     <tspan className="sounding-unit"> rds</tspan>
                   </text>
                   <text className="loupe-meta" textAnchor="middle" y={22}>
-                    {timeTxt.replace("mid-half ", "")}
+                    {timeShort}
                   </text>
+                  {!wideL && rowAim && (
+                    <text className="loupe-meta" textAnchor="middle" y={44}>
+                      {aimTxt}
+                    </text>
+                  )}
                 </g>
               ) : (
                 <g className="loupe-text" transform={`translate(${lx - R - 16} ${ly})`}>
@@ -613,9 +642,12 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
                     <tspan className="sounding-unit"> rds</tspan>
                   </text>
                   <text className="loupe-meta" textAnchor="end" y={12}>
-                    {timeTxt}
+                    {timeShort}
                   </text>
                   <text className="loupe-meta" textAnchor="end" y={34}>
+                    {timeShort ? refShort : ""}
+                  </text>
+                  <text className="loupe-meta" textAnchor="end" y={56}>
                     {aimTxt}
                   </text>
                 </g>
@@ -627,11 +659,11 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
           <text
             className="loupe-cap"
             x={wideL ? size.w - 24 : size.w / 2}
-            y={wideL ? slotTop - 12 : size.h - keyH - bandH - 4}
+            y={wideL ? slotTop - 12 : size.h - keyH - bandH + 18}
             textAnchor={wideL ? "end" : "middle"}
             style={{ opacity: reduced ? 1 : clamp01((elapsed - CLOCK_MS - SETTLE_MS * 0.55) / LOUPE_MS) }}
           >
-            close-ups: 6 m radius · pale = walkable
+            {mode === "wide" ? "close-ups: 6 m radius · pale = walkable" : wideL ? "close-ups · 6 m radius" : `close-ups 6 m · half = middle 50% of throws, s ${refShort}`}
           </text>
         )}
 
@@ -665,8 +697,10 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             <text x={534}>spike plants</text>
             {card.focus && (
               <>
-                <circle cx={672} cy={-5} r={5.5} fill={C.before} fillOpacity={0.6} stroke={C.ink} strokeWidth={1.3} />
-                <text x={684}>{card.focus.label}&rsquo;s throws</text>
+                <circle cx={keyTwo ? 5 : 672} cy={keyTwo ? -29 : -5} r={5.5} fill={C.before} fillOpacity={0.6} stroke={C.ink} strokeWidth={1.3} />
+                <text x={keyTwo ? 16 : 684} y={keyTwo ? -24 : 0}>
+                  {card.focus.label}&rsquo;s throws
+                </text>
               </>
             )}
           </g>
@@ -681,7 +715,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
         </g>
       </svg>
 
-      <div className="zoom" role="group" aria-label="Zoom (or ctrl/cmd + scroll)" style={{ right: loupeW + 26, display: size.w < 640 ? "none" : undefined }}>
+      <div className="zoom" role="group" aria-label="Zoom (or ctrl/cmd + scroll)" style={{ right: loupeW + 26, top: size.w < 900 ? 84 : undefined, display: size.w < 640 ? "none" : undefined }}>
         <button type="button" onClick={() => zoomAt(1.5, (size.w - loupeW) / 2, size.h / 2)} aria-label="Zoom in">
           +
         </button>
