@@ -244,9 +244,20 @@ export function App() {
     <div className="app" data-settled={settled ? "true" : "false"} data-view={view}>
       <header className="masthead">
         <div className="brand">
+          {/* the mark (assets/icon.svg at 1/16): a red ring around the knot of casts it calls, strays left outside */}
           <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
-            <circle cx="16" cy="16" r="11" fill="none" stroke="var(--after)" strokeWidth="3" />
-            <circle cx="16" cy="16" r="4.5" fill="var(--before)" />
+            <circle cx="8" cy="24.62" r="1.2" fill="#8FA3B0" />
+            <circle cx="11.62" cy="27" r="1.2" fill="#8FA3B0" />
+            <circle cx="24.88" cy="22.62" r="1.2" fill="#8FA3B0" />
+            <circle cx="16.38" cy="12.38" r="1.4" fill="var(--before)" />
+            <circle cx="19.12" cy="11.62" r="1.4" fill="var(--before)" />
+            <circle cx="20.88" cy="14.38" r="1.4" fill="var(--before)" />
+            <circle cx="17.88" cy="14.12" r="1.4" fill="var(--before)" />
+            <circle cx="15.38" cy="15.62" r="1.4" fill="var(--before)" />
+            <circle cx="18.88" cy="16.88" r="1.4" fill="var(--before)" />
+            <circle cx="14" cy="13" r="1.4" fill="var(--before)" />
+            <circle cx="21.5" cy="11.88" r="1.4" fill="var(--before)" />
+            <circle cx="17.75" cy="14.5" r="7.4" fill="none" stroke="var(--after)" strokeWidth="2.2" />
           </svg>
           <span className="wordmark">landfall</span>
           <span className="tagline">where the utility is thrown from · checked on series it never saw</span>

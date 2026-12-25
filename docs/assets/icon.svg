@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="landfall — a red ring around the knot of blue cast points it tells you to clear, two faded strays outside">
+  <defs><clipPath id="lf-plate"><rect x="16" y="16" width="480" height="480" rx="108"/></clipPath></defs>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="var(--paper-hi, #F6F1E3)"/>
+  <g clip-path="url(#lf-plate)" stroke="var(--rule, #BDB49B)" stroke-width="4" opacity="0.6">
+    <line x1="136" y1="16" x2="136" y2="496"/><line x1="256" y1="16" x2="256" y2="496"/><line x1="376" y1="16" x2="376" y2="496"/>
+    <line x1="16" y1="136" x2="496" y2="136"/><line x1="16" y1="256" x2="496" y2="256"/><line x1="16" y1="376" x2="496" y2="376"/>
+  </g>
+  <g fill="var(--stray, #8FA3B0)"><circle cx="128" cy="394" r="19"/><circle cx="186" cy="432" r="19"/><circle cx="398" cy="362" r="19"/></g>
+  <circle cx="284" cy="232" r="118" fill="var(--after, #B2321B)" fill-opacity="0.08"/>
+  <g fill="var(--before, #2B5C7E)"><circle cx="262" cy="198" r="22"/><circle cx="306" cy="186" r="22"/><circle cx="334" cy="230" r="22"/><circle cx="286" cy="226" r="22"/><circle cx="246" cy="250" r="22"/><circle cx="302" cy="270" r="22"/><circle cx="224" cy="208" r="22"/><circle cx="344" cy="190" r="22"/></g>
+  <circle cx="284" cy="232" r="118" fill="none" stroke="var(--after, #B2321B)" stroke-width="34"/>
+  <rect x="19" y="19" width="474" height="474" rx="105" fill="none" stroke="var(--rule, #BDB49B)" stroke-width="6"/>
+</svg>

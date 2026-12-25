@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/readme-hero-animated.svg" alt="landfall — Blue cast points pile up; red rings ink in around the fewest spots to clear; the strays fade." width="100%">
+</p>
+
 # landfall: Where It Lands
 
 > Work in progress for Sky's The Limit 2026 (Cloud9 x JetBrains), Category 1: VALORANT tactical scouting.
