@@ -1,0 +1,170 @@
+{
+ "label": "POST HOC: written after the pre-registered gate failed; never changes the P1b verdict",
+ "abilities": {
+  "sova_shock_bolt": {
+   "ability": "shock-bolt",
+   "evidenced_B": 3786,
+   "v2_range_curve": {
+    "overall": {
+     "n": 3786,
+     "median_m": 6.412,
+     "p80_m": 10.692,
+     "within_3m": 0.155,
+     "within_6m": 0.463,
+     "median_ci": [
+      6.23,
+      6.55
+     ]
+    },
+    "<10": {
+     "n": 14,
+     "median_m": 2.037,
+     "p80_m": 3.473,
+     "within_3m": 0.714,
+     "within_6m": 1.0,
+     "median_ci": [
+      1.69,
+      3.45
+     ]
+    },
+    "10-20": {
+     "n": 1040,
+     "median_m": 5.044,
+     "p80_m": 7.762,
+     "within_3m": 0.216,
+     "within_6m": 0.613,
+     "median_ci": [
+      4.8,
+      5.28
+     ]
+    },
+    "20-30": {
+     "n": 2732,
+     "median_m": 7.142,
+     "p80_m": 11.584,
+     "within_3m": 0.129,
+     "within_6m": 0.403,
+     "median_ci": [
+      6.87,
+      7.4
+     ]
+    },
+    ">=30": {
+     "n": 0
+    }
+   },
+   "median_range_baseline": {
+    "n": 3786,
+    "median_m": 7.095,
+    "p80_m": 11.416,
+    "within_3m": 0.127,
+    "within_6m": 0.4,
+    "median_ci": [
+     6.89,
+     7.26
+    ]
+   },
+   "v2_placebo_reference": {
+    "n": 837,
+    "median_m": 8.095,
+    "p80_m": 13.422,
+    "within_3m": 0.119,
+    "within_6m": 0.343,
+    "median_ci": [
+     7.55,
+     8.54
+    ]
+   },
+   "v2_minus_median_range_m": -0.68,
+   "diff_ci": [
+    -0.83,
+    -0.5
+   ],
+   "aimray_median_m_from_calibration_json": 18.193,
+   "posthoc_bar": "would not pass (post hoc)"
+  },
+  "viper_snake_bite": {
+   "ability": "snake-bite",
+   "evidenced_B": 3274,
+   "v2_range_curve": {
+    "overall": {
+     "n": 3274,
+     "median_m": 5.673,
+     "p80_m": 9.035,
+     "within_3m": 0.182,
+     "within_6m": 0.535,
+     "median_ci": [
+      5.51,
+      5.86
+     ]
+    },
+    "<10": {
+     "n": 7,
+     "median_m": 2.233,
+     "p80_m": 5.288,
+     "within_3m": 0.714,
+     "within_6m": 0.857,
+     "median_ci": [
+      1.66,
+      5.88
+     ]
+    },
+    "10-20": {
+     "n": 1575,
+     "median_m": 5.326,
+     "p80_m": 8.65,
+     "within_3m": 0.186,
+     "within_6m": 0.582,
+     "median_ci": [
+      5.13,
+      5.52
+     ]
+    },
+    "20-30": {
+     "n": 1692,
+     "median_m": 6.065,
+     "p80_m": 9.238,
+     "within_3m": 0.176,
+     "within_6m": 0.489,
+     "median_ci": [
+      5.9,
+      6.27
+     ]
+    },
+    ">=30": {
+     "n": 0
+    }
+   },
+   "median_range_baseline": {
+    "n": 3274,
+    "median_m": 6.691,
+    "p80_m": 10.28,
+    "within_3m": 0.141,
+    "within_6m": 0.432,
+    "median_ci": [
+     6.51,
+     6.84
+    ]
+   },
+   "v2_placebo_reference": {
+    "n": 868,
+    "median_m": 6.887,
+    "p80_m": 10.83,
+    "within_3m": 0.105,
+    "within_6m": 0.407,
+    "median_ci": [
+     6.62,
+     7.15
+    ]
+   },
+   "v2_minus_median_range_m": -1.02,
+   "diff_ci": [
+    -1.17,
+    -0.85
+   ],
+   "aimray_median_m_from_calibration_json": 6.528,
+   "posthoc_bar": "would pass (post hoc)"
+  }
+ },
+ "ran_at": "2026-12-25 18:01"
+}

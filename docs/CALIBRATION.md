@@ -176,3 +176,20 @@ so no untouched hold-out exists; the attempt is scored by the same series-held-o
   below both baselines, point estimates) is reported as "would pass (post hoc)" or "would not pass (post hoc)".
 - Written to `evidence/calibration_v2_posthoc.json`.
 
+### Post-hoc v2 result (25 Dec 2026; [`evidence/calibration_v2_posthoc.json`](../evidence/calibration_v2_posthoc.json))
+
+| Post hoc, method-B held-out | Sova shock bolt | Viper snake bite |
+|---|---|---|
+| v2 range curve, median [95%] | 6.41 m [6.23, 6.55] | **5.67 m [5.51, 5.86]** |
+| v2 p80 / within 6 m | 10.69 m / 46.3% | 9.04 m / 53.5% |
+| v2 minus median range [95%] | -0.68 m [-0.83, -0.50] | -1.02 m [-1.17, -0.85] |
+| Aim-ray / median range (same casts) | 18.19 m / 7.10 m | 6.53 m / 6.69 m |
+| v2 against time-shifted placebo proxies | 8.10 m [7.55, 8.54] | 6.89 m [6.62, 7.15] |
+| Bar (<= 6 m, below both baselines) | would not pass (post hoc) | would pass (post hoc) |
+
+The curve respects the levelling-off and beats the constant range for both abilities, with intervals that exclude 0.
+It also beats its own placebo reference, so it is not only learning where enemies stand relative to the aim. For snake
+bite it would clear the bar, but **post hoc**: it was chosen after the pre-registered model failed, on series the
+first scoring had already used. Contamination (c = 0.265) and the proxy (centroid of victims, not a landing) still
+apply, and it has no ellipse yet. The P1b verdict stays FAIL; this is input to the human's call.
+
