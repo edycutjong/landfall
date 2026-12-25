@@ -139,10 +139,20 @@ def round_of(rounds_by_game: dict[str, list[tuple[int, Any]]], game: str, t: int
     return rs[k][1] if k >= 0 else None
 
 
+def voided(ex: Extract):
+    """Predicate: does (game, t) fall inside a rolled-back round's window (reversed start .. reversal)?"""
+    by: dict[str, list[tuple[int, int]]] = defaultdict(list)
+    for g, a, b in getattr(ex, "void", []):
+        by[g].append((a, b))
+    return lambda g, t: any(a <= t <= b for a, b in by.get(g, ()))
+
+
 def casts_in_scope(i: int, ex: Extract, games: dict[str, dict[str, str]], abilities: set[str]) -> list[Cast]:
-    """5 Hz series, session-valid games, quality ok + full state, the given abilities, horizontal aim defined."""
+    """5 Hz series, session-valid games, quality ok + full state, the given abilities, horizontal aim defined,
+    outside rolled-back rounds."""
     if ex.rate != "5hz":
         return []
+    in_void = voided(ex)
     rounds_by_game: dict[str, list[tuple[int, Any]]] = defaultdict(list)
     for g, seq, t, _seg in ex.rounds:
         rounds_by_game[g].append((t, seq))
@@ -150,11 +160,13 @@ def casts_in_scope(i: int, ex: Extract, games: dict[str, dict[str, str]], abilit
         v.sort(key=lambda r: r[0])
     plant_t: dict[tuple[str, Any], int] = {}
     for g, t, _x, _y in ex.plants:
+        if in_void(g, t):
+            continue
         seq = round_of(rounds_by_game, g, t)
         plant_t.setdefault((g, seq), t)
     out = []
     for (g, t, p, a, ok, _ig, ox, oy, _oz, dx, dy, _dz, gid) in ex.casts:
-        if a not in abilities or not ok or games.get(g, {}).get("session_valid") != "True":
+        if a not in abilities or not ok or games.get(g, {}).get("session_valid") != "True" or in_void(g, t):
             continue
         h = math.hypot(dx, dy)
         if h < 1e-6:
@@ -166,10 +178,24 @@ def casts_in_scope(i: int, ex: Extract, games: dict[str, dict[str, str]], abilit
     return out
 
 
-def damage_by_actor(ex: Extract) -> dict[tuple[str, str], tuple[list[int], list[tuple[float, float]]]]:
+def damage_by_actor(ex: Extract, stats: Counter | None = None) -> dict[tuple[str, str], tuple[list[int], list]]:
+    """Damage the actor dealt to an ENEMY with a known victim x,y, outside rolled-back rounds. Self damage (actor ==
+    target) and same-side damage are dropped and counted in ``stats`` (added after QA review, 2026-12-25)."""
     by: dict[tuple[str, str], list[tuple[int, float, float]]] = defaultdict(list)
-    for g, t, a, _tg, _ax, _ay, tx, ty in ex.damage:
-        if tx is not None and ty is not None:
+    in_void = voided(ex)
+    stats = stats if stats is not None else Counter()
+    for g, t, a, tg, _ax, _ay, tx, ty, *sides in ex.damage:
+        a_side, t_side = (sides + ["None", "None"])[:2]
+        if tx is None or ty is None:
+            stats["no_victim_xy"] += 1
+        elif a == tg:
+            stats["self"] += 1
+        elif a_side == t_side and a_side not in ("None", ""):
+            stats["same_side"] += 1
+        elif in_void(g, t):
+            stats["rolled_back_round"] += 1
+        else:
+            stats["kept"] += 1
             by[(g, a)].append((t, tx, ty))
     out = {}
     for k, v in by.items():
@@ -183,13 +209,17 @@ def check_round_integrity(exs: dict[int, Extract], games: dict[str, dict[str, st
     wins_by_game: dict[str, list[tuple[Any, str]]] = defaultdict(list)
     rounds_by_game: dict[str, list[Any]] = defaultdict(list)
     rev_r = rev_w = 0
+    round_starts = round_starts_known = 0
     for ex in exs.values():
+        round_starts += len(ex.rounds)
+        round_starts_known += sum(r[0] in games for r in ex.rounds)
         rev_r += ex.reversed_rounds
         rev_w += ex.reversed_wins
         for g, seq, team, _side in ex.wins:
             wins_by_game[g].append((seq, team))
         for g, seq, _t, _s in ex.rounds:
             rounds_by_game[g].append(seq)
+    valid_all = {gid for gid, g in games.items() if g.get("session_valid") == "True"}
     valid = {gid: g for gid, g in games.items() if g.get("session_valid") == "True" and gid in wins_by_game}
     match = dup_conflict = dup_start = 0
     for gid, g in valid.items():
@@ -207,6 +237,9 @@ def check_round_integrity(exs: dict[int, Extract], games: dict[str, dict[str, st
     share = match / len(valid) if valid else 0.0
     return {
         "valid_games_with_feed": len(valid),
+        "valid_games_without_round_wins_in_feed": len(valid_all - set(valid)),
+        "round_starts": round_starts,
+        "round_starts_joining_games_csv_share": round(round_starts_known / round_starts, 4) if round_starts else None,
         "games_matching_scores": match,
         "share_matching": round(share, 4),
         "games_with_conflicting_round_winner": dup_conflict,
@@ -308,11 +341,12 @@ def check_attribution(exs: dict[int, Extract], games: dict[str, dict[str, str]])
     needed = {g.ability for g in GATES.values()} | {p for g in GATES.values() for p in g.placebo}
     casts_by_series: dict[int, list[Cast]] = {}
     dmg_by_series: dict[int, dict] = {}
+    dstats: Counter = Counter()
     for i, ex in exs.items():
         cl = casts_in_scope(i, ex, games, needed)
         if cl:
             casts_by_series[i] = cl
-            dmg_by_series[i] = damage_by_actor(ex)
+            dmg_by_series[i] = damage_by_actor(ex, dstats)
     for name, gate in GATES.items():
         totals = Counter()
         att_all: dict[tuple[int, int], list] = {}
@@ -366,6 +400,7 @@ def check_attribution(exs: dict[int, Extract], games: dict[str, dict[str, str]])
     any_q = any(v["qualifies"] for v in per.values())
     return {
         "candidates": per,
+        "damage_events_in_scope_series": dict(dstats),
         "verdict_2b": "PASS" if any_2b else "FAIL",
         "verdict_2b_placebo": "PASS" if any(v["pass_2b"] and v["pass_placebo"] for v in per.values()) else "FAIL",
         "verdict_2c": "PASS" if any_q else "FAIL",
@@ -466,11 +501,13 @@ def check_self_scout(exs: dict[int, Extract], games: dict[str, dict[str, str]], 
 
 def demo_subset(exs: dict[int, Extract], games: dict[str, dict[str, str]], c9: set[str],
                 rows: dict[int, dict[str, str]], max_series: int = DEMO_MAX_SERIES,
-                include_c9: bool = False) -> dict[str, Any]:
+                include_c9: bool = False, calib_gates: list[Gate] | None = None) -> dict[str, Any]:
     """seed-data.md rule; returns the chosen row numbers (never printed) plus anonymised aggregates.
 
     ``include_c9`` is the P1a re-scope (docs/DAY0.md, after 3c failed on V3): every qualifying Cloud9 GC series
-    enters the subset first (most recent first), then the opponent-depth rule fills the rest of the cap."""
+    enters the subset first (most recent first), then the opponent-depth rule fills the rest of the cap.
+    ``calib_gates`` adds seed-data.md's other target: >= 100 damage-evidenced casts for >= 1 of these abilities,
+    raising the cap within the ingest budget (applied in the re-scope after QA review, 2026-12-25)."""
     sg: dict[str, list[dict[str, str]]] = defaultdict(list)
     for g in games.values():
         sg[g["series_id"]].append(g)
@@ -504,9 +541,28 @@ def demo_subset(exs: dict[int, Extract], games: dict[str, dict[str, str]], c9: s
             break
         chosen += add[:room]
         opponents.append(opp)
-        if _demo_targets_met(chosen, exs, games, abilities, opp):
+        if _demo_targets_met(chosen, exs, games, abilities, opp) and _evidence_met(chosen, exs, games, calib_gates):
             break
     return {"rows": chosen, "opponents": opponents, "c9_qualifying_series": len(c9_series)}
+
+
+def _evidence_met(chosen: list[int], exs: dict[int, Extract], games: dict[str, dict[str, str]],
+                  calib_gates: list[Gate] | None) -> bool:
+    if not calib_gates:
+        return True
+    for gate in calib_gates:
+        n = sum(len(_attribute(casts_in_scope(i, exs[i], games, {gate.ability}), damage_by_actor(exs[i]), gate))
+                for i in chosen)
+        if n >= EVIDENCED_PASS_N:
+            return True
+    return False
+
+
+def _fresh_job(args: tuple[Paths, int, dict[str, str]]) -> tuple[int, Extract]:
+    from scripts.day0.extract import extract_series
+
+    paths, i, row = args
+    return i, extract_series(paths, row, label=f"demo #{i}")
 
 
 def _neg(s: str) -> str:
@@ -528,14 +584,16 @@ def _demo_targets_met(chosen: list[int], exs: dict[int, Extract], games: dict[st
 
 def check_demo(paths: Paths, exs: dict[int, Extract], games: dict[str, dict[str, str]], c9: set[str],
                rows: dict[int, dict[str, str]], *, max_series: int = DEMO_MAX_SERIES,
-               include_c9: bool = False) -> dict[str, Any]:
-    from scripts.day0.extract import extract_series
-
-    pick = demo_subset(exs, games, c9, rows, max_series=max_series, include_c9=include_c9)
+               include_c9: bool = False, calib_gates: list[Gate] | None = None, workers: int = 1) -> dict[str, Any]:
+    pick = demo_subset(exs, games, c9, rows, max_series=max_series, include_c9=include_c9, calib_gates=calib_gates)
     chosen = pick["rows"]
     # check 5: fresh ingest of exactly this subset (decompress + parse + filter), no cache
     t0 = time.perf_counter()
-    fresh = {i: extract_series(paths, rows[i], label=f"demo #{k}") for k, i in enumerate(chosen, 1)}
+    if workers > 1:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            fresh = dict(pool.map(_fresh_job, [(paths, i, rows[i]) for i in chosen]))
+    else:
+        fresh = dict(_fresh_job((paths, i, rows[i])) for i in chosen)
     ingest_s = time.perf_counter() - t0
     sub = {i: fresh[i] for i in chosen}
     abilities = {g.ability for g in GATES.values()}
@@ -582,6 +640,7 @@ def check_demo(paths: Paths, exs: dict[int, Extract], games: dict[str, dict[str,
         "v3_candidate_exists": v3,
         "verdict": "PASS" if v1 and v3 else "FAIL",
         "ingest_seconds": round(ingest_s, 1),
+        "ingest_workers": workers,
         "verdict_5": "PASS" if ingest_s <= INGEST_PASS_S else "FAIL",
         "rule": "3c PASS if the seed-data.md subset rule yields an opponent post-plant group (V1) and a Cloud9 GC "
                 "group (V3) with >= 1 origin spot of >= 3 rounds and n >= 5 rounds; 5 PASS if the fresh ingest "
@@ -593,7 +652,7 @@ def _footprint(sub: dict[int, Extract], games: dict[str, dict[str, str]]) -> dic
     cells: dict[str, set[tuple[int, int]]] = defaultdict(set)
     plants = plants_xy = 0
     for ex in sub.values():
-        for g, _t, _a, _tg, ax, ay, tx, ty in ex.damage:
+        for g, _t, _a, _tg, ax, ay, tx, ty, *_sides in ex.damage:
             m = term(games.get(g, {}).get("map") or "<none>")
             for x, y in ((ax, ay), (tx, ty)):
                 if x is not None and y is not None:
@@ -621,7 +680,7 @@ def _footprint(sub: dict[int, Extract], games: dict[str, dict[str, str]]) -> dic
 
 # ---------------------------------------------------------------- main
 CHECKS = ("1b", "2", "3", "3b", "3c")
-RESCOPE_MAX_SERIES = 24  # P1a re-scope: within the 300 s ingest bar at the measured ~8 s per series
+RESCOPE_MAX_SERIES = 96  # P1a re-scope: cap raised within the 300 s ingest bar (parallel ingest), seed-data.md step 2
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -651,7 +710,9 @@ def main(argv: list[str] | None = None) -> int:
         "3": lambda: check_clusters(exs, games),
         "3b": lambda: check_self_scout(exs, games, c9, rmap),
         "3c": lambda: check_demo(paths, exs, games, c9, rmap),
-        "3c-rescope": lambda: check_demo(paths, exs, games, c9, rmap, max_series=RESCOPE_MAX_SERIES, include_c9=True),
+        "3c-rescope": lambda: check_demo(
+            paths, exs, games, c9, rmap, max_series=RESCOPE_MAX_SERIES, include_c9=True, workers=args.workers,
+            calib_gates=[GATES[k] for k in results.get("2", {}).get("qualifying_candidates", [])] or None),
     }
     failed = False
     for name in [c.strip() for c in args.checks.split(",") if c.strip()]:

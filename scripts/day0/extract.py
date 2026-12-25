@@ -29,7 +29,7 @@ from ingest.config import Paths
 from ingest.stream import iter_jsonl_zst
 from scripts.day0.probes import LOW_RATE_SPACING_MS, _full_state, _ms, _num, _spacing_ms, _xy
 
-EXTRACT_VERSION = 2  # v2: game id from the stream's current round start (v1 joined on a per-player state id)
+EXTRACT_VERSION = 3  # v2: game id from the current round start; v3: damage sides + rolled-back round windows
 
 
 @dataclass
@@ -41,7 +41,9 @@ class Extract:
     rounds: list[tuple] = field(default_factory=list)    # (game_id, seq, t_start_ms, segment_id)
     wins: list[tuple] = field(default_factory=list)      # (game_id, seq, team_id, side)
     plants: list[tuple] = field(default_factory=list)    # (game_id, t_ms, x, y)  x/y None if absent
-    damage: list[tuple] = field(default_factory=list)    # (game_id, t_ms, actor_id, target_id, ax, ay, tx, ty)
+    # damage: (game_id, t_ms, actor_id, target_id, ax, ay, tx, ty, actor_side, target_side)
+    damage: list[tuple] = field(default_factory=list)
+    void: list[tuple] = field(default_factory=list)      # (game_id, t_from, t_to): a rolled-back round's window
     reversed_rounds: int = 0
     reversed_wins: int = 0
     feed_seconds: float = 0.0
@@ -105,6 +107,8 @@ def extract_series(paths: Paths, row: dict[str, str], *, label: str) -> Extract:
                 seg = str(_get(ev, "target", "id"))
                 for k in range(len(ex.rounds) - 1, -1, -1):
                     if ex.rounds[k][3] == seg:
+                        if t is not None:  # everything recorded since the reversed start belongs to no round
+                            ex.void.append((ex.rounds[k][0], ex.rounds[k][2], t))
                         del ex.rounds[k]
                         ex.reversed_rounds += 1
                         break
@@ -125,7 +129,8 @@ def extract_series(paths: Paths, row: dict[str, str], *, label: str) -> Extract:
             elif et == "player-damaged-player" and t is not None:
                 ax, ay = _pos(ev.get("actor"))
                 tx, ty = _pos(ev.get("target"))
-                ex.damage.append((cur_game, t, str(_get(ev, "actor", "id")), str(_get(ev, "target", "id")), ax, ay, tx, ty))
+                ex.damage.append((cur_game, t, str(_get(ev, "actor", "id")), str(_get(ev, "target", "id")), ax, ay, tx, ty,
+                                  str(_get(ev, "actor", "state", "side")), str(_get(ev, "target", "state", "side"))))
     ex.feed_seconds = time.perf_counter() - t0
     return ex
 

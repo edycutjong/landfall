@@ -3,6 +3,7 @@
 import json
 import math
 import random
+from collections import Counter
 
 import zstandard
 
@@ -172,7 +173,8 @@ def test_extract_reads_real_shaped_feed_and_reversals(tmp_path):
     assert ex.rate == "5hz"
     assert [r[3] for r in ex.rounds] == ["r1"] and ex.reversed_rounds == 1
     assert ex.cast_side == {"ev-1": ("attacker", "t-1")}
-    assert len(ex.damage) == 1 and ex.damage[0][6:] == (100.0, 200.0)
+    assert len(ex.damage) == 1 and ex.damage[0][6:8] == (100.0, 200.0)
+    assert ex.void == [(GAME, ex.void[0][1], ex.void[0][2])] and ex.void[0][1] < ex.void[0][2]
     assert ex.plants == [(GAME, ex.plants[0][1], 100.0, 200.0)]
     assert ex.wins == [(GAME, 1, "t-1", "attacker")]
     assert ex.casts[0][3] == "snake-bite" and ex.casts[0][4] is True
@@ -189,3 +191,30 @@ def test_first_damage_must_come_within_flight_window():
     assert checks._attribute(cl, checks.damage_by_actor(ex), pool) == {}
     ex.damage.insert(0, (GAME, 1_000 + 2_000, "p-1", "v", 0, 0, 1500.0, 0.0))
     assert len(checks._attribute(cl, checks.damage_by_actor(ex), pool)[0]) == 2
+
+
+def test_self_and_same_side_damage_is_not_evidence():
+    ex = Extract(rate="5hz")
+    ex.casts = [_cast(1_000)]
+    hit = (GAME, 2_000, "p-1")
+    ex.damage = [hit + ("p-1", 0, 0, 2000.0, 0.0, "attacker", "attacker"),      # self
+                 hit + ("mate", 0, 0, 2000.0, 0.0, "attacker", "attacker"),     # same side
+                 hit + ("enemy", 0, 0, 2000.0, 0.0, "attacker", "defender")]    # counts
+    stats = Counter()
+    dmg = checks.damage_by_actor(ex, stats)
+    assert stats == {"self": 1, "same_side": 1, "kept": 1}
+    att = checks._attribute(checks.casts_in_scope(0, ex, _games(), {AB}), dmg, GATE)
+    assert len(att[0]) == 1
+
+
+def test_rolled_back_round_window_is_dropped():
+    ex = Extract(rate="5hz")
+    ex.rounds = [(GAME, 1, 0, "r1")]
+    ex.void = [(GAME, 500, 5_000)]   # a reversed round start at 500 ms, reversed at 5 s
+    ex.casts = [_cast(1_000, gid="in-void"), _cast(6_000, gid="after")]
+    ex.damage = [(GAME, 2_000, "p-1", "v", 0, 0, 2000.0, 0.0, "attacker", "defender")]
+    cl = checks.casts_in_scope(0, ex, _games(), {AB})
+    assert [c.t for c in cl] == [6_000]
+    stats = Counter()
+    checks.damage_by_actor(ex, stats)
+    assert stats == {"rolled_back_round": 1}
