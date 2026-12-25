@@ -114,6 +114,30 @@ derived store outside this repo, never committed:
 - Code: `model/setups.py` (spots, cover, ladder), `scripts/setups.py` (test, sensitivity, product tables),
   `make setups`. Seed 20261225 everywhere.
 
+### Addendum A (written 2026-12-25 19:45 WIB, after the verdict run, before any of the runs below)
+
+The verdict run (`make setups` at 4ee24cb, run with the context step skipped) finished; its result is reported below
+and this addendum does not change it. Three additions, fixed here before they run:
+
+1. **League card, held out.** The verdict says what the card shows when team-specific setups are not supported: the
+   league plan with its own hit rate. That hit rate is measured the same way as the test above: per scope, spots
+   learned team-blind on 4 folds; the plan is the greedy round cover (80%, at most 3 spots) over **all teams'**
+   training rounds, where a unit is one team's round (team, series, game, round); the hit rate is the share of the
+   held-out fold's units with at least one cast from a plan spot; 95% interval from 2,000 whole-series bootstrap draws.
+   Reported per ability and phase (pooled over scopes), and per scope (map, side) for scopes with >= 30 held-out
+   units: the distribution over scopes (count, quartiles, maximum) and each scope's rate with its interval. The
+   training-fold cover share is printed beside it, so the gap between "covers 80% of the rounds it learned from" and
+   "covers x% of new rounds" is visible. A scope picked for having the highest rate is reported as picked after the
+   fact; its interval does not account for that choice.
+2. **Context run** (pre-registered above, skipped in the verdict run): the same team / league / null test for every
+   other ability with >= 30 evaluable team scopes, 2,000 draws. Context only.
+3. **Aim spread needs >= 3 distinct rounds.** The verdict run's product tables computed a spot's aim spread from
+   however many casts the team threw from it; for a spot with one cast the spread is 0 by definition, so 4,481 of
+   6,161 plan spots of the two verdict abilities had fewer than 3 casts and most were labelled "lineup" for free. Fix:
+   aim spread (and so "lineup") is computed only for a spot with casts from >= 3 distinct rounds (the spot rule's own
+   minimum); below that the spot is an "origin spot". This only removes labels. Rounding noise in the circular
+   spread of identical bearings (found by Junie task J3) is clamped to 0.
+
 ### Sensitivity (reported, never changes the verdict)
 
 Spot radius r = 1.5 m and 4 m; cover target 70% and 90%. Verdict abilities only.
