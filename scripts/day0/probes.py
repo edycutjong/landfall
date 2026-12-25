@@ -29,7 +29,9 @@ CANDIDATES: dict[str, tuple[str, ...]] = {
     "brimstone_incendiary": ("incendiary",),
     "kayo_frag": ("frag",),
     "raze_paint_shells": ("paint", "shell"),
-    "sova_shock_bolt": ("shock",),
+    # was ("shock",), which also matched Breach's aftershock; fixed 2026-12-25 from the matched-id list,
+    # before any attribution run (docs/DAY0.md)
+    "sova_shock_bolt": ("shock-bolt",),
 }
 LOW_RATE_SPACING_MS = 700   # median frame spacing above this marks a ~1 Hz series (supplement README)
 SCHEMA_PASS_SHARE = 0.80    # check 1: share of a candidate's 5 Hz casts with quality ok + full numeric state
@@ -388,4 +390,120 @@ def probe_footprint(paths: Paths) -> dict[str, Any]:
         "events": len({r.get("event", "") for r in index}),
         "games_per_map": dict(maps.most_common()),
         "sessions_invalid": invalid_sessions,
+    }
+
+
+EVENT_TYPES_OF_INTEREST = (
+    "player-damaged-player", "player-killed-player", "player-used-ability", "game-started-round",
+    "game-ended-round", "team-won-round", "player-completed-plantBomb", "round-ended-freezetime",
+)
+_ENUM_HINT = re.compile(r"abilit|weapon|type|source|cause|item|side|name|damage|amount|mitigated|code", re.I)
+
+
+def probe_events(paths: Paths, *, max_series: int = 4) -> dict[str, Any]:
+    """Schema discovery for the feed events the later checks join on (key NAMES only, plus non-null shares).
+
+    For each event type of interest: count, the sanitised key paths outside ``seriesState``/``seriesStateDelta``
+    with their non-null share, and for enum-like leaves (name matches ``_ENUM_HINT``) the most common validated
+    game terms or, for numbers, only the share that is numeric. Also the key names under a full state's
+    ``games[].segments[]`` (VALORANT rounds) and ``games[].map``. Never values that could be ids or coordinates.
+    """
+    index = sample_series(read_series_index(paths), max_series)
+    type_counts: Counter[str] = Counter()
+    paths_nonnull: dict[str, Counter[str]] = defaultdict(Counter)
+    enum_terms: dict[str, Counter[str]] = defaultdict(Counter)
+    numeric_leaf: dict[str, Counter[str]] = defaultdict(Counter)
+    segment_keys: Counter[str] = Counter()
+    map_keys: Counter[str] = Counter()
+    full_states = 0
+    for i, row in enumerate(index, start=1):
+        for env in iter_jsonl_zst(paths.data_dir / row["file"], label=f"feed #{i}"):
+            for ev in env.get("events") or []:
+                et = term(ev.get("type"))
+                type_counts[et] += 1
+                st = ev.get("seriesState")
+                if isinstance(st, dict) and full_states < 6 and env.get("includesFullState") is not False:
+                    for g in st.get("games") or []:
+                        if isinstance(g, dict) and g.get("segments"):
+                            full_states += 1
+                            segment_keys.update(set(key_paths({"segments": g.get("segments")}, max_depth=5)))
+                            map_keys.update(set(key_paths({"map": g.get("map")}, max_depth=3)))
+                            break
+                if et not in EVENT_TYPES_OF_INTEREST:
+                    continue
+                light = {k: v for k, v in ev.items() if k not in ("seriesState", "seriesStateDelta")}
+                paths_nonnull[et].update(set(_scalar_paths(light, depth=6)))
+                for p, v in _leaves(light):
+                    if not _ENUM_HINT.search(p.rsplit(".", 1)[-1]):
+                        continue
+                    if isinstance(v, bool):
+                        enum_terms[f"{et}:{p}"][str(v)] += 1
+                    elif isinstance(v, int | float):
+                        numeric_leaf[et][p] += 1
+                    elif isinstance(v, str):
+                        enum_terms[f"{et}:{p}"][term(v)] += 1
+
+    return {
+        "feeds_sampled": len(index),
+        "event_type_counts": dict(type_counts.most_common(60)),
+        "nonnull_share_by_type": {
+            et: {p: round(c / type_counts[et], 3) for p, c in sorted(cs.items())} for et, cs in paths_nonnull.items()
+        },
+        "enum_terms": {k: dict(c.most_common(12)) for k, c in sorted(enum_terms.items())},
+        "numeric_enumlike_leaves": {et: sorted(c) for et, c in numeric_leaf.items()},
+        "segment_key_names": sorted(segment_keys),
+        "map_key_names": sorted(map_keys),
+        "full_states_inspected": full_states,
+    }
+
+
+def _leaves(obj: Any, prefix: str = "", depth: int = 6) -> Iterator[tuple[str, Any]]:
+    if depth < 0 or not isinstance(obj, dict):
+        return
+    for k, v in obj.items():
+        p = f"{prefix}.{safe_key(k)}" if prefix else safe_key(k)
+        if isinstance(v, dict):
+            yield from _leaves(v, p, depth - 1)
+        elif not isinstance(v, list) and v is not None:
+            yield p, v
+
+
+def probe_killsource(paths: Paths, *, max_series: int = 60) -> dict[str, Any]:
+    """Which kill-source names appear under ``stateDelta.round.weaponKills`` of player-killed-player events
+    (game terms: weapon or ability names), and the damage-per-event histogram of player-damaged-player
+    (from the delta of ``actor.stateDelta.round.damageDealt``). Aggregates only."""
+    index = sample_series(read_series_index(paths), max_series)
+    kill_src: Counter[str] = Counter()
+    kills = 0
+    dmg_hist: Counter[str] = Counter()
+    edges = (1, 5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 150, 1000)
+    for i, row in enumerate(index, start=1):
+        prev: dict[tuple[str, str], float] = {}
+        for env in iter_jsonl_zst(paths.data_dir / row["file"], label=f"feed #{i}"):
+            for ev in env.get("events") or []:
+                et = ev.get("type")
+                if et == "player-killed-player":
+                    kills += 1
+                    wk = (((ev.get("actor") or {}).get("stateDelta") or {}).get("round") or {}).get("weaponKills")
+                    if isinstance(wk, dict):
+                        kill_src.update(term(k) for k in wk)
+                    else:
+                        kill_src["<none>"] += 1
+                elif et == "player-damaged-player":
+                    a = ev.get("actor") or {}
+                    rnd = ((a.get("state") or {}).get("round") or {})
+                    key = (str(a.get("id")), str(rnd.get("id")))
+                    tot = rnd.get("damageDealt")
+                    if not _num(tot):
+                        dmg_hist["<none>"] += 1
+                        continue
+                    d = float(tot) - prev.get(key, 0.0)
+                    prev[key] = float(tot)
+                    lab = next((f"<={e}" if e < 1000 else "<=1k" for e in edges if d <= e), ">1k")
+                    dmg_hist[lab if d > 0 else "<=0"] += 1
+    return {
+        "feeds_sampled": len(index),
+        "kills": kills,
+        "kill_source_names": dict(kill_src.most_common()),
+        "damage_per_event_hist": dict(dmg_hist),
     }

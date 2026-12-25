@@ -27,6 +27,8 @@ CHECKS = {  # order matters: ingest runs before damage so the OS page cache does
     "ingest": lambda p, a: probes.probe_ingest(p, max_series=a.ingest_series),
     "schema": lambda p, a: probes.probe_schema(p, max_series=a.max_series),
     "damage": lambda p, a: probes.probe_damage(p, max_series=a.damage_series),
+    "events": lambda p, a: probes.probe_events(p),
+    "killsource": lambda p, a: probes.probe_killsource(p),
 }
 
 
