@@ -146,6 +146,8 @@ By predicted range (model median, n): shock bolt 4.75 m under 10 m (317), 7.12 m
 The model beats the placebo reference for both abilities (intervals exclude 0), so it carries some signal, but not
 enough to beat a constant range. The ellipses under-cover at both levels; the cause was not tested (their covariance
 is taken about the residuals' mean while they are centred on the prediction, so systematic bias is left out).
+*Update (25 Dec 2026, P1c):* replaced by the nested ellipses of [`ELLIPSE.md`](ELLIPSE.md), which fix both faults
+and pass coverage at 68% and 90% for both abilities with a conformal radius.
 
 Method A (truncated: within r of the prior by construction): the prior scores 3.04 m (shock bolt) and 2.23 m (snake
 bite) there, as truncation predicts; the model scores 5.67 m [5.48, 5.92] and 5.42 m [5.11, 5.65]. At 1.5r and 2r

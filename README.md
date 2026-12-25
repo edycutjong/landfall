@@ -5,9 +5,20 @@
 GRID's ability supplement says **where an ability was cast from** and where the caster was aiming, but never **where it landed**.
 landfall is being built to infer the landing with a per-ability throw model calibrated on damage events, draw the error
 ellipse, and turn recurring setups into a short "clear these spots" plan, each claim shown with its sample size. The
-day-0 data check, the first throw-model calibration and the held-out setups test have run; the coach app does not exist yet.
+day-0 data check, the first throw-model calibration, the held-out setups test and the error-ellipse check have run; the
+coach app does not exist yet.
 
 ## Status
+
+**Error ellipses (25 Dec 2026): honest, but long and thin.** Each ellipse is built only from series the scored ones
+never touched (nested folds), with a radius taken from those residuals rather than assumed Gaussian. On held-out series
+the 68% and 90% ellipses contain the damage evidence at their nominal rates for both abilities: shock bolt with the
+throw model 0.686 [0.668, 0.704] and 0.900 [0.889, 0.912] (3,786 casts, 578 series), snake bite 0.666 [0.648, 0.684]
+and 0.888 [0.875, 0.902] (3,274, 535); the same holds for the median-range baseline and the post-hoc range curve. A
+Gaussian radius misses in 5 of 6 cases. Direction is known far better than distance: the 68% ellipse reaches about
+5-6 m either side of the aim but 9-14 m along it, so it marks a lane, not a spot, and it does not make the throw model's
+point estimate any better (still FAIL, below). Protocol (committed before the code), results and caveats:
+[`docs/ELLIPSE.md`](docs/ELLIPSE.md); figures in [`evidence/ellipse.json`](evidence/ellipse.json).
 
 **Setups test (25 Dec 2026): team-specific setups are NOT supported for Sova shock bolt or Viper snake bite.** On
 series held out from learning (random folds, not date order), counting the rounds in which a team threw a post-plant
@@ -66,9 +77,10 @@ make day0                 # day-0 checks on your clone (~20 min on first run); a
 make store                # derived DuckDB store outside the repo (~1 min once the day-0 extracts exist)
 make calibrate            # pre-registered calibration + diagnostics + the post-hoc range curve (~1 min)
 make setups               # held-out setups test, league card, timing, setup tables outside the repo (~12-20 min: recorded part times sum to ~11.5 min; one earlier run took 19 min)
+make ellipse              # nested 68/90% error-ellipse coverage, aggregates to evidence/ (~30 s)
 ```
 
-Tests: 178, all on synthetic fixtures (`make test`).
+Tests: 214, all on synthetic fixtures (`make test`).
 
 ## Licence
 

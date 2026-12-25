@@ -74,3 +74,65 @@ residuals are slightly larger than the scored ones (this errs toward over-covera
 - `scripts/ellipse.py` -> `evidence/ellipse.json`: aggregates only (coverage, intervals, sizes, counts); no fitted
   parameters, no matrices, no per-cast rows (licence 3(d), as for `evidence/calibration.json`).
 - `make ellipse` runs it against the derived store.
+
+---
+
+## Results (first run 25 Dec 2026 22:37 WIB at 2c75f93, 32 s; re-run 22:39 at c3a7b66 with intervals printed to 4 decimals, same figures)
+
+Figures from [`evidence/ellipse.json`](../evidence/ellipse.json). Held-out casts scored against the damage-evidenced
+proxy; brackets are 95% series-bootstrap intervals (2,000 resamples). Sova shock bolt: 3,786 casts in 578 series;
+Viper snake bite: 3,274 casts in 535 series (the P1b method-B sets). Each estimator's held-out median point error
+matches `evidence/calibration*.json` (7.22 / 7.07 / 6.44 m and 7.70 / 6.70 / 5.66 m), so the folds and fits are the
+P1b ones.
+
+**Coverage, conformal radius (passes at both levels for every row):**
+
+| Ability · estimator | 68% observed | 90% observed | 68% ellipse, half-length along x across the aim | 90% ellipse | 90% area |
+|---|---|---|---|---|---|
+| shock bolt · ballistic | 0.686 [0.668, 0.704] | 0.900 [0.889, 0.912] | 14.4 m x 5.5 m | 22.6 m x 8.6 m | 607 m² |
+| shock bolt · median range | 0.680 [0.662, 0.697] | 0.900 [0.888, 0.911] | 11.9 m x 5.6 m | 17.7 m x 8.4 m | 469 m² |
+| shock bolt · range curve (post hoc) | 0.681 [0.665, 0.697] | 0.901 [0.891, 0.911] | 11.7 m x 6.3 m | 16.6 m x 8.9 m | 466 m² |
+| snake bite · ballistic | 0.666 [0.648, 0.684] | 0.888 [0.875, 0.902] | 12.2 m x 4.8 m | 16.7 m x 6.6 m | 379 m² |
+| snake bite · median range | 0.679 [0.661, 0.696] | 0.900 [0.889, 0.910] | 10.9 m x 5.4 m | 14.4 m x 7.0 m | 317 m² |
+| snake bite · range curve (post hoc) | 0.680 [0.664, 0.696] | 0.899 [0.888, 0.909] | 9.3 m x 5.9 m | 13.1 m x 8.3 m | 342 m² |
+
+Sizes are medians over held-out casts: half-extent along the aim and across it (the major axis lies along the aim in
+every row: median semi-major and median along half-extent agree within 0.1 m).
+
+**Coverage, Gaussian radius (fails in 5 of 6 rows):** shock bolt ballistic 0.719 [0.702, 0.736] at 68% and
+0.887 [0.875, 0.899] at 90%; median range 0.716 / 0.902; range curve 0.692 / 0.910; snake bite ballistic 0.679 / 0.913;
+median range 0.663 / 0.929. Only the post-hoc range curve for snake bite passes (0.677 [0.662, 0.694] / 0.904
+[0.893, 0.915]). The errors are not Gaussian, and the chi-square radius misses in both directions: it over-covers at 68% for
+shock bolt (ballistic 0.719, median range 0.716) and at 90% for the shock-bolt range curve (0.910 [0.9001, 0.9194])
+and snake bite (ballistic 0.913, median range 0.929); it under-covers at 90% for the shock-bolt ballistic model
+(0.887) and at 68% for the snake-bite median range (0.663 [0.6444, 0.6799]).
+
+**Per predicted-range bin (descriptive):** the conformal radius is one per fold, so bins differ; e.g. shock bolt
+ballistic at 90%: 0.902 under 10 m (317), 0.890 at 10-20 m (2,517), 0.914 at 20-30 m (615), 0.947 at 30 m or more
+(337); snake bite ballistic 0.869 under 10 m (823). The median-range baseline puts every cast in the 20-30 m bin (one
+range per fold).
+
+### What this means
+
+- **The ellipses are honest.** Built only from series the scored fold never saw, the conformal 68% and 90% ellipses
+  contain the damage evidence at their nominal rates for both abilities and all three estimators. This is the spec's
+  ellipse metric (nominal inside the interval at both levels): **PASS** for shock bolt and snake bite.
+- **They are long and thin.** Direction is known far better than distance: across the aim the 68% ellipse reaches
+  4.8-6.3 m either side, along it 9.3-14.4 m. A 68% ellipse 19-29 m long reads as "somewhere down this lane", not a spot.
+- **Passing coverage does not rescue the point estimate.** The ballistic model's ellipse is the largest of the three
+  for both abilities; the P1b verdict stays FAIL. Which estimator the product draws landings with is the human's call.
+- Per the protocol, the product may draw the conformal ellipse as calibrated for every row above (the post-hoc range
+  curve labelled post hoc); the Gaussian rule is not used.
+
+### Caveats
+
+- Scored against the damage-evidenced proxy, which carries its own noise and contamination (c = 0.221 / 0.265), not
+  the true landing. With proxy noise in the residuals, the ellipses are probably wider than the true landing error
+  requires; how much is not measured.
+- The shape and the conformal radius are estimated on the same inner residuals, so the exact finite-sample
+  split-conformal guarantee does not strictly apply (pointed out by Junie in J4; with 2,500+ inner residuals per fold
+  and 3 numbers per bin shape the effect is expected to be small, not measured).
+- Exchangeability is assumed at the series level with random folds (not date order): this is carry-over between
+  series, not a forecast for future matches.
+- Coverage is marginal over casts; a single cast's ellipse can be wrong in a way the average hides (the per-bin
+  figures above show spread from 0.87 to 0.95 at 90%).

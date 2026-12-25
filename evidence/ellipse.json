@@ -1,0 +1,852 @@
+{
+ "protocol": "docs/ELLIPSE.md (bc7e970, before any run)",
+ "scored_against": "damage-evidenced proxy (method B), held-out series; not the unobserved true landing",
+ "code_commit": "c3a7b66",
+ "n_boot": 2000,
+ "abilities": {
+  "sova_shock_bolt": {
+   "ability": "shock-bolt",
+   "evidenced_B": 3786,
+   "estimators": {
+    "ballistic": {
+     "scored_casts": 3786,
+     "series": 578,
+     "inner_residuals_per_outer_fold": [
+      2969,
+      3061,
+      3013,
+      3049,
+      3052
+     ],
+     "point_median_error_m": 7.22,
+     "rules": {
+      "gaussian": {
+       "levels": {
+        "68": {
+         "nominal": 0.68,
+         "observed": 0.719,
+         "ci": [
+          0.7018,
+          0.7363
+         ],
+         "nominal_inside_ci": false,
+         "radius_sq_median": 2.28,
+         "half_extent_along_m_median": 15.3,
+         "half_extent_cross_m_median": 5.8,
+         "semi_major_m_median": 15.3,
+         "semi_minor_m_median": 5.8,
+         "area_m2_median": 276.0,
+         "by_predicted_range": {
+          "<10": {
+           "n": 317,
+           "observed": 0.773
+          },
+          "10-20": {
+           "n": 2517,
+           "observed": 0.708
+          },
+          "20-30": {
+           "n": 615,
+           "observed": 0.737
+          },
+          ">=30": {
+           "n": 337,
+           "observed": 0.721
+          }
+         }
+        },
+        "90": {
+         "nominal": 0.9,
+         "observed": 0.8867,
+         "ci": [
+          0.8746,
+          0.8987
+         ],
+         "nominal_inside_ci": false,
+         "radius_sq_median": 4.61,
+         "half_extent_along_m_median": 21.8,
+         "half_extent_cross_m_median": 8.3,
+         "semi_major_m_median": 21.8,
+         "semi_minor_m_median": 8.2,
+         "area_m2_median": 558.0,
+         "by_predicted_range": {
+          "<10": {
+           "n": 317,
+           "observed": 0.883
+          },
+          "10-20": {
+           "n": 2517,
+           "observed": 0.874
+          },
+          "20-30": {
+           "n": 615,
+           "observed": 0.907
+          },
+          ">=30": {
+           "n": 337,
+           "observed": 0.944
+          }
+         }
+        }
+       },
+       "passes_both_levels": false
+      },
+      "conformal": {
+       "levels": {
+        "68": {
+         "nominal": 0.68,
+         "observed": 0.6862,
+         "ci": [
+          0.6681,
+          0.7041
+         ],
+         "nominal_inside_ci": true,
+         "radius_sq_median": 2.02,
+         "half_extent_along_m_median": 14.4,
+         "half_extent_cross_m_median": 5.5,
+         "semi_major_m_median": 14.4,
+         "semi_minor_m_median": 5.4,
+         "area_m2_median": 246.0,
+         "by_predicted_range": {
+          "<10": {
+           "n": 317,
+           "observed": 0.729
+          },
+          "10-20": {
+           "n": 2517,
+           "observed": 0.681
+          },
+          "20-30": {
+           "n": 615,
+           "observed": 0.693
+          },
+          ">=30": {
+           "n": 337,
+           "observed": 0.671
+          }
+         }
+        },
+        "90": {
+         "nominal": 0.9,
+         "observed": 0.9002,
+         "ci": [
+          0.8886,
+          0.9122
+         ],
+         "nominal_inside_ci": true,
+         "radius_sq_median": 5.0,
+         "half_extent_along_m_median": 22.6,
+         "half_extent_cross_m_median": 8.6,
+         "semi_major_m_median": 22.7,
+         "semi_minor_m_median": 8.5,
+         "area_m2_median": 607.0,
+         "by_predicted_range": {
+          "<10": {
+           "n": 317,
+           "observed": 0.902
+          },
+          "10-20": {
+           "n": 2517,
+           "observed": 0.89
+          },
+          "20-30": {
+           "n": 615,
+           "observed": 0.914
+          },
+          ">=30": {
+           "n": 337,
+           "observed": 0.947
+          }
+         }
+        }
+       },
+       "passes_both_levels": true
+      }
+     },
+     "label": "pre-registered ballistic throw model (P1b point gate FAILED)",
+     "seconds": 17.5
+    },
+    "median_range": {
+     "scored_casts": 3786,
+     "series": 578,
+     "inner_residuals_per_outer_fold": [
+      2969,
+      3061,
+      3013,
+      3049,
+      3052
+     ],
+     "point_median_error_m": 7.07,
+     "rules": {
+      "gaussian": {
+       "levels": {
+        "68": {
+         "nominal": 0.68,
+         "observed": 0.7155,
+         "ci": [
+          0.6981,
+          0.732
+         ],
+         "nominal_inside_ci": false,
+         "radius_sq_median": 2.28,
+         "half_extent_along_m_median": 12.6,
+         "half_extent_cross_m_median": 5.9,
+         "semi_major_m_median": 12.6,
+         "semi_minor_m_median": 5.9,
+         "area_m2_median": 234.0,
+         "by_predicted_range": {
+          "20-30": {
+           "n": 3786,
+           "observed": 0.716
+          }
+         }
+        },
+        "90": {
+         "nominal": 0.9,
+         "observed": 0.9017,
+         "ci": [
+          0.8902,
+          0.9125
+         ],
+         "nominal_inside_ci": true,
+         "radius_sq_median": 4.61,
+         "half_extent_along_m_median": 17.9,
+         "half_extent_cross_m_median": 8.4,
+         "semi_major_m_median": 17.9,
+         "semi_minor_m_median": 8.4,
+         "area_m2_median": 472.0,
+         "by_predicted_range": {
+          "20-30": {
+           "n": 3786,
+           "observed": 0.902
+          }
+         }
+        }
+       },
+       "passes_both_levels": false
+      },
+      "conformal": {
+       "levels": {
+        "68": {
+         "nominal": 0.68,
+         "observed": 0.6799,
+         "ci": [
+          0.6623,
+          0.6973
+         ],
+         "nominal_inside_ci": true,
+         "radius_sq_median": 2.05,
+         "half_extent_along_m_median": 11.9,
+         "half_extent_cross_m_median": 5.6,
+         "semi_major_m_median": 11.9,
+         "semi_minor_m_median": 5.6,
+         "area_m2_median": 210.0,
+         "by_predicted_range": {
+          "20-30": {
+           "n": 3786,
+           "observed": 0.68
+          }
+         }
+        },
+        "90": {
+         "nominal": 0.9,
+         "observed": 0.8999,
+         "ci": [
+          0.8884,
+          0.9108
+         ],
+         "nominal_inside_ci": true,
+         "radius_sq_median": 4.57,
+         "half_extent_along_m_median": 17.7,
+         "half_extent_cross_m_median": 8.4,
+         "semi_major_m_median": 17.7,
+         "semi_minor_m_median": 8.4,
+         "area_m2_median": 469.0,
+         "by_predicted_range": {
+          "20-30": {
+           "n": 3786,
+           "observed": 0.9
+          }
+         }
+        }
+       },
+       "passes_both_levels": true
+      }
+     },
+     "label": "median-range baseline (pre-registered comparator)",
+     "seconds": 4.0
+    },
+    "range_curve": {
+     "scored_casts": 3786,
+     "series": 578,
+     "inner_residuals_per_outer_fold": [
+      2969,
+      3061,
+      3013,
+      3049,
+      3052
+     ],
+     "point_median_error_m": 6.44,
+     "rules": {
+      "gaussian": {
+       "levels": {
+        "68": {
+         "nominal": 0.68,
+         "observed": 0.692,
+         "ci": [
+          0.6755,
+          0.7082
+         ],
+         "nominal_inside_ci": true,
+         "radius_sq_median": 2.28,
+         "half_extent_along_m_median": 12.0,
+         "half_extent_cross_m_median": 6.4,
+         "semi_major_m_median": 12.0,
+         "semi_minor_m_median": 6.4,
+         "area_m2_median": 240.0,
+         "by_predicted_range": {
+          "<10": {
+           "n": 14,
+           "observed": 1.0
+          },
+          "10-20": {
+           "n": 1032,
+           "observed": 0.728
+          },
+          "20-30": {
+           "n": 2740,
+           "observed": 0.677
+          }
+         }
+        },
+        "90": {
+         "nominal": 0.9,
+         "observed": 0.9099,
+         "ci": [
+          0.9001,
+          0.9194
+         ],
+         "nominal_inside_ci": false,
+         "radius_sq_median": 4.61,
+         "half_extent_along_m_median": 17.0,
+         "half_extent_cross_m_median": 9.1,
+         "semi_major_m_median": 17.0,
+         "semi_minor_m_median": 9.1,
+         "area_m2_median": 486.0,
+         "by_predicted_range": {
+          "<10": {
+           "n": 14,
+           "observed": 1.0
+          },
+          "10-20": {
+           "n": 1032,
+           "observed": 0.915
+          },
+          "20-30": {
+           "n": 2740,
+           "observed": 0.908
+          }
+         }
+        }
+       },
+       "passes_both_levels": false
+      },
+      "conformal": {
+       "levels": {
+        "68": {
+         "nominal": 0.68,
+         "observed": 0.6809,
+         "ci": [
+          0.6646,
+          0.6971
+         ],
+         "nominal_inside_ci": true,
+         "radius_sq_median": 2.21,
+         "half_extent_along_m_median": 11.7,
+         "half_extent_cross_m_median": 6.3,
+         "semi_major_m_median": 11.7,
+         "semi_minor_m_median": 6.3,
+         "area_m2_median": 231.0,
+         "by_predicted_range": {
+          "<10": {
+           "n": 14,
+           "observed": 1.0
+          },
+          "10-20": {
+           "n": 1032,
+           "observed": 0.712
+          },
+          "20-30": {
+           "n": 2740,
+           "observed": 0.668
+          }
+         }
+        },
+        "90": {
+         "nominal": 0.9,
+         "observed": 0.901,
+         "ci": [
+          0.8908,
+          0.9108
+         ],
+         "nominal_inside_ci": true,
+         "radius_sq_median": 4.4,
+         "half_extent_along_m_median": 16.6,
+         "half_extent_cross_m_median": 8.9,
+         "semi_major_m_median": 16.6,
+         "semi_minor_m_median": 8.9,
+         "area_m2_median": 466.0,
+         "by_predicted_range": {
+          "<10": {
+           "n": 14,
+           "observed": 1.0
+          },
+          "10-20": {
+           "n": 1032,
+           "observed": 0.907
+          },
+          "20-30": {
+           "n": 2740,
+           "observed": 0.898
+          }
+         }
+        }
+       },
+       "passes_both_levels": true
+      }
+     },
+     "label": "POST HOC isotonic pitch -> range curve (written after the P1b gate failed)",
+     "seconds": 3.7
+    }
+   },
+   "may_draw": {
+    "ballistic": "calibrated: conformal radius",
+    "median_range": "calibrated: conformal radius",
+    "range_curve": "calibrated: conformal radius (post hoc estimator)"
+   }
+  },
+  "viper_snake_bite": {
+   "ability": "snake-bite",
+   "evidenced_B": 3274,
+   "estimators": {
+    "ballistic": {
+     "scored_casts": 3274,
+     "series": 535,
+     "inner_residuals_per_outer_fold": [
+      2573,
+      2634,
+      2619,
+      2587,
+      2683
+     ],
+     "point_median_error_m": 7.7,
+     "rules": {
+      "gaussian": {
+       "levels": {
+        "68": {
+         "nominal": 0.68,
+         "observed": 0.6793,
+         "ci": [
+          0.6604,
+          0.6989
+         ],
+         "nominal_inside_ci": true,
+         "radius_sq_median": 2.28,
+         "half_extent_along_m_median": 12.3,
+         "half_extent_cross_m_median": 4.9,
+         "semi_major_m_median": 12.3,
+         "semi_minor_m_median": 4.9,
+         "area_m2_median": 207.0,
+         "by_predicted_range": {
+          "<10": {
+           "n": 823,
+           "observed": 0.71
+          },
+          "10-20": {
+           "n": 1726,
+           "observed": 0.671
+          },
+          "20-30": {
+           "n": 540,
+           "observed": 0.635
+          },
+          ">=30": {
+           "n": 185,
+           "observed": 0.746
+          }
+         }
+        },
+        "90": {
+         "nominal": 0.9,
+         "observed": 0.9126,
+         "ci": [
+          0.9013,
+          0.9238
+         ],
+         "nominal_inside_ci": false,
+         "radius_sq_median": 4.61,
+         "half_extent_along_m_median": 17.5,
+         "half_extent_cross_m_median": 7.0,
+         "semi_major_m_median": 17.5,
+         "semi_minor_m_median": 6.9,
+         "area_m2_median": 417.0,
+         "by_predicted_range": {
+          "<10": {
+           "n": 823,
+           "observed": 0.893
+          },
+          "10-20": {
+           "n": 1726,
+           "observed": 0.916
+          },
+          "20-30": {
+           "n": 540,
+           "observed": 0.922
+          },
+          ">=30": {
+           "n": 185,
+           "observed": 0.941
+          }
+         }
+        }
+       },
+       "passes_both_levels": false
+      },
+      "conformal": {
+       "levels": {
+        "68": {
+         "nominal": 0.68,
+         "observed": 0.6655,
+         "ci": [
+          0.6476,
+          0.6842
+         ],
+         "nominal_inside_ci": true,
+         "radius_sq_median": 2.21,
+         "half_extent_along_m_median": 12.2,
+         "half_extent_cross_m_median": 4.8,
+         "semi_major_m_median": 12.2,
+         "semi_minor_m_median": 4.8,
+         "area_m2_median": 202.0,
+         "by_predicted_range": {
+          "<10": {
+           "n": 823,
+           "observed": 0.69
+          },
+          "10-20": {
+           "n": 1726,
+           "observed": 0.659
+          },
+          "20-30": {
+           "n": 540,
+           "observed": 0.62
+          },
+          ">=30": {
+           "n": 185,
+           "observed": 0.746
+          }
+         }
+        },
+        "90": {
+         "nominal": 0.9,
+         "observed": 0.8882,
+         "ci": [
+          0.8749,
+          0.9015
+         ],
+         "nominal_inside_ci": true,
+         "radius_sq_median": 4.17,
+         "half_extent_along_m_median": 16.7,
+         "half_extent_cross_m_median": 6.6,
+         "semi_major_m_median": 16.7,
+         "semi_minor_m_median": 6.6,
+         "area_m2_median": 379.0,
+         "by_predicted_range": {
+          "<10": {
+           "n": 823,
+           "observed": 0.869
+          },
+          "10-20": {
+           "n": 1726,
+           "observed": 0.889
+          },
+          "20-30": {
+           "n": 540,
+           "observed": 0.902
+          },
+          ">=30": {
+           "n": 185,
+           "observed": 0.93
+          }
+         }
+        }
+       },
+       "passes_both_levels": true
+      }
+     },
+     "label": "pre-registered ballistic throw model (P1b point gate FAILED)",
+     "seconds": 14.6
+    },
+    "median_range": {
+     "scored_casts": 3274,
+     "series": 535,
+     "inner_residuals_per_outer_fold": [
+      2573,
+      2634,
+      2619,
+      2587,
+      2683
+     ],
+     "point_median_error_m": 6.7,
+     "rules": {
+      "gaussian": {
+       "levels": {
+        "68": {
+         "nominal": 0.68,
+         "observed": 0.6628,
+         "ci": [
+          0.6444,
+          0.6799
+         ],
+         "nominal_inside_ci": false,
+         "radius_sq_median": 2.28,
+         "half_extent_along_m_median": 10.7,
+         "half_extent_cross_m_median": 5.2,
+         "semi_major_m_median": 10.7,
+         "semi_minor_m_median": 5.2,
+         "area_m2_median": 175.0,
+         "by_predicted_range": {
+          "20-30": {
+           "n": 3274,
+           "observed": 0.663
+          }
+         }
+        },
+        "90": {
+         "nominal": 0.9,
+         "observed": 0.9288,
+         "ci": [
+          0.919,
+          0.9378
+         ],
+         "nominal_inside_ci": false,
+         "radius_sq_median": 4.61,
+         "half_extent_along_m_median": 15.2,
+         "half_extent_cross_m_median": 7.4,
+         "semi_major_m_median": 15.2,
+         "semi_minor_m_median": 7.4,
+         "area_m2_median": 355.0,
+         "by_predicted_range": {
+          "20-30": {
+           "n": 3274,
+           "observed": 0.929
+          }
+         }
+        }
+       },
+       "passes_both_levels": false
+      },
+      "conformal": {
+       "levels": {
+        "68": {
+         "nominal": 0.68,
+         "observed": 0.6787,
+         "ci": [
+          0.6607,
+          0.696
+         ],
+         "nominal_inside_ci": true,
+         "radius_sq_median": 2.4,
+         "half_extent_along_m_median": 10.9,
+         "half_extent_cross_m_median": 5.4,
+         "semi_major_m_median": 10.9,
+         "semi_minor_m_median": 5.4,
+         "area_m2_median": 185.0,
+         "by_predicted_range": {
+          "20-30": {
+           "n": 3274,
+           "observed": 0.679
+          }
+         }
+        },
+        "90": {
+         "nominal": 0.9,
+         "observed": 0.8995,
+         "ci": [
+          0.8886,
+          0.9097
+         ],
+         "nominal_inside_ci": true,
+         "radius_sq_median": 4.09,
+         "half_extent_along_m_median": 14.4,
+         "half_extent_cross_m_median": 7.0,
+         "semi_major_m_median": 14.4,
+         "semi_minor_m_median": 7.0,
+         "area_m2_median": 317.0,
+         "by_predicted_range": {
+          "20-30": {
+           "n": 3274,
+           "observed": 0.9
+          }
+         }
+        }
+       },
+       "passes_both_levels": true
+      }
+     },
+     "label": "median-range baseline (pre-registered comparator)",
+     "seconds": 2.4
+    },
+    "range_curve": {
+     "scored_casts": 3274,
+     "series": 535,
+     "inner_residuals_per_outer_fold": [
+      2573,
+      2634,
+      2619,
+      2587,
+      2683
+     ],
+     "point_median_error_m": 5.66,
+     "rules": {
+      "gaussian": {
+       "levels": {
+        "68": {
+         "nominal": 0.68,
+         "observed": 0.6775,
+         "ci": [
+          0.6618,
+          0.6944
+         ],
+         "nominal_inside_ci": true,
+         "radius_sq_median": 2.28,
+         "half_extent_along_m_median": 9.3,
+         "half_extent_cross_m_median": 5.9,
+         "semi_major_m_median": 9.3,
+         "semi_minor_m_median": 5.9,
+         "area_m2_median": 173.0,
+         "by_predicted_range": {
+          "<10": {
+           "n": 7,
+           "observed": 0.857
+          },
+          "10-20": {
+           "n": 1585,
+           "observed": 0.692
+          },
+          "20-30": {
+           "n": 1682,
+           "observed": 0.663
+          }
+         }
+        },
+        "90": {
+         "nominal": 0.9,
+         "observed": 0.9044,
+         "ci": [
+          0.8933,
+          0.9146
+         ],
+         "nominal_inside_ci": true,
+         "radius_sq_median": 4.61,
+         "half_extent_along_m_median": 13.3,
+         "half_extent_cross_m_median": 8.4,
+         "semi_major_m_median": 13.3,
+         "semi_minor_m_median": 8.4,
+         "area_m2_median": 349.0,
+         "by_predicted_range": {
+          "<10": {
+           "n": 7,
+           "observed": 1.0
+          },
+          "10-20": {
+           "n": 1585,
+           "observed": 0.909
+          },
+          "20-30": {
+           "n": 1682,
+           "observed": 0.9
+          }
+         }
+        }
+       },
+       "passes_both_levels": true
+      },
+      "conformal": {
+       "levels": {
+        "68": {
+         "nominal": 0.68,
+         "observed": 0.6796,
+         "ci": [
+          0.6637,
+          0.6965
+         ],
+         "nominal_inside_ci": true,
+         "radius_sq_median": 2.29,
+         "half_extent_along_m_median": 9.3,
+         "half_extent_cross_m_median": 5.9,
+         "semi_major_m_median": 9.3,
+         "semi_minor_m_median": 5.9,
+         "area_m2_median": 174.0,
+         "by_predicted_range": {
+          "<10": {
+           "n": 7,
+           "observed": 0.857
+          },
+          "10-20": {
+           "n": 1585,
+           "observed": 0.695
+          },
+          "20-30": {
+           "n": 1682,
+           "observed": 0.665
+          }
+         }
+        },
+        "90": {
+         "nominal": 0.9,
+         "observed": 0.8986,
+         "ci": [
+          0.8876,
+          0.909
+         ],
+         "nominal_inside_ci": true,
+         "radius_sq_median": 4.52,
+         "half_extent_along_m_median": 13.1,
+         "half_extent_cross_m_median": 8.3,
+         "semi_major_m_median": 13.1,
+         "semi_minor_m_median": 8.3,
+         "area_m2_median": 342.0,
+         "by_predicted_range": {
+          "<10": {
+           "n": 7,
+           "observed": 1.0
+          },
+          "10-20": {
+           "n": 1585,
+           "observed": 0.905
+          },
+          "20-30": {
+           "n": 1682,
+           "observed": 0.892
+          }
+         }
+        }
+       },
+       "passes_both_levels": true
+      }
+     },
+     "label": "POST HOC isotonic pitch -> range curve (written after the P1b gate failed)",
+     "seconds": 3.8
+    }
+   },
+   "may_draw": {
+    "ballistic": "calibrated: conformal radius",
+    "median_range": "calibrated: conformal radius",
+    "range_curve": "calibrated: conformal radius (post hoc estimator)"
+   }
+  }
+ },
+ "seconds": 51.0,
+ "ran_at": "2026-12-25 22:39"
+}
