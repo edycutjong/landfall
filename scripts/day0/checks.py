@@ -465,8 +465,12 @@ def check_self_scout(exs: dict[int, Extract], games: dict[str, dict[str, str]], 
 
 
 def demo_subset(exs: dict[int, Extract], games: dict[str, dict[str, str]], c9: set[str],
-                rows: dict[int, dict[str, str]], max_series: int = DEMO_MAX_SERIES) -> dict[str, Any]:
-    """seed-data.md rule; returns the chosen row numbers (never printed) plus anonymised aggregates."""
+                rows: dict[int, dict[str, str]], max_series: int = DEMO_MAX_SERIES,
+                include_c9: bool = False) -> dict[str, Any]:
+    """seed-data.md rule; returns the chosen row numbers (never printed) plus anonymised aggregates.
+
+    ``include_c9`` is the P1a re-scope (docs/DAY0.md, after 3c failed on V3): every qualifying Cloud9 GC series
+    enters the subset first (most recent first), then the opponent-depth rule fills the rest of the cap."""
     sg: dict[str, list[dict[str, str]]] = defaultdict(list)
     for g in games.values():
         sg[g["series_id"]].append(g)
@@ -488,7 +492,8 @@ def demo_subset(exs: dict[int, Extract], games: dict[str, dict[str, str]], c9: s
             opp_n[t] += 1
             opp_last[t] = max(opp_last.get(t, ""), rows[i].get("scheduled_start", ""))
     ranked = sorted(opp_n, key=lambda t: (-opp_n[t], _neg(opp_last[t])))
-    chosen: list[int] = []
+    chosen: list[int] = (sorted(c9_series, key=lambda i: rows[i].get("scheduled_start", ""), reverse=True)[:max_series]
+                         if include_c9 else [])
     opponents: list[str] = []
     abilities = {g.ability for g in GATES.values()}
     for opp in ranked:
@@ -522,10 +527,11 @@ def _demo_targets_met(chosen: list[int], exs: dict[int, Extract], games: dict[st
 
 
 def check_demo(paths: Paths, exs: dict[int, Extract], games: dict[str, dict[str, str]], c9: set[str],
-               rows: dict[int, dict[str, str]]) -> dict[str, Any]:
+               rows: dict[int, dict[str, str]], *, max_series: int = DEMO_MAX_SERIES,
+               include_c9: bool = False) -> dict[str, Any]:
     from scripts.day0.extract import extract_series
 
-    pick = demo_subset(exs, games, c9, rows)
+    pick = demo_subset(exs, games, c9, rows, max_series=max_series, include_c9=include_c9)
     chosen = pick["rows"]
     # check 5: fresh ingest of exactly this subset (decompress + parse + filter), no cache
     t0 = time.perf_counter()
@@ -615,6 +621,7 @@ def _footprint(sub: dict[int, Extract], games: dict[str, dict[str, str]]) -> dic
 
 # ---------------------------------------------------------------- main
 CHECKS = ("1b", "2", "3", "3b", "3c")
+RESCOPE_MAX_SERIES = 24  # P1a re-scope: within the 300 s ingest bar at the measured ~8 s per series
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -644,6 +651,7 @@ def main(argv: list[str] | None = None) -> int:
         "3": lambda: check_clusters(exs, games),
         "3b": lambda: check_self_scout(exs, games, c9, rmap),
         "3c": lambda: check_demo(paths, exs, games, c9, rmap),
+        "3c-rescope": lambda: check_demo(paths, exs, games, c9, rmap, max_series=RESCOPE_MAX_SERIES, include_c9=True),
     }
     failed = False
     for name in [c.strip() for c in args.checks.split(",") if c.strip()]:
