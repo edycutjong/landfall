@@ -1,17 +1,39 @@
 # Day-0 kill test
 
-Before building anything on top of it, landfall has to show that the GRID data can support the idea at all. The checks
-and pass rules below were fixed in the project plan on 2026-12-12 and committed here on 2026-12-19, **both before any
-GRID data was read**, so the verdict is mechanical rather than a judgement made after seeing the numbers. If check 1, 2
-or 3 fails, the project switches to its pre-planned fallback instead of being bent to fit.
+Before building anything on top of it, landfall has to show that the GRID data can support the idea at all. The
+checks and their core pass rules were written into the project plan on 2026-12-12 and committed here on 2026-12-19,
+**before any GRID data was read**. The gate parameters and the operational details of checks 1b, 2b, 2c, 3, 3c and 5
+were committed on 2026-12-25 (commit `b0f3b20`), after the schema and victim-position probes had run but before any
+attribution or clustering result existed. The verdict is therefore mechanical, not a judgement made after seeing the
+numbers. If check 1, 2 or 3 fails, the project switches to its pre-planned fallback instead of being bent to fit.
 
 Everything reported here is an aggregate: counts, rates, key names and timings. No rows, coordinates or identifiers.
 
+## Terms used on this page
+
+- **Supplement**: GRID's per-series file of ability casts with the caster's position, aim (view) and velocity. It
+  is recorded at about 5 Hz for most series and about 1 Hz for VCT Americas 2025. **Session-valid**: GRID did not
+  invalidate the game (`meta/games.csv`).
+- **Candidate ability**: one of the five damaging abilities landfall may calibrate on (listed further down).
+- **Damage-evidenced cast**: a cast followed by the caster damaging an enemy near where a simple prior says it lands.
+  That is the **gate**: method A is a disc around the predicted landing and decides the verdict; method B is a wider
+  corridor along the aim, reported for comparison only. **Yield** = evidenced casts / casts.
+- **Placebo**: the same gate run where it should find nothing (non-damaging abilities, shifted times, random aim).
+  The ratio is placebo yield / real yield; 0.17 means a chance gate finds 17% as much.
+- **Noise floor**: for casts with 2+ damage events, the distance between the centre of the odd events and the centre
+  of the even events (median over casts). **Cloud radius**: the median distance of the victims from their centre.
+- **HDBSCAN**: a density clustering method; here it groups cast origins (where the caster stood). **Null**: the same
+  run after shuffling x and y separately, which keeps the spread but destroys real spots.
+- **Origin spot**: a cluster of cast origins spanning several rounds. **V1 / V3**: the demo's opponent post-plant
+  view and its Cloud9 Game Changers self-scout view.
+- **BIC**: a model-fit score that penalises extra parameters; lower is better.
+
 ## Status: RUN on the full GRID data (25 Dec 2026) — landfall goes ahead
 
-Checks 1, 2 and 3 (the kill checks) all pass, so the project does **not** switch to its fallback. Check 3c failed as
-pre-registered and passed after the re-scope the plan allows on day 0 (below). Every figure on this page is in
-[`evidence/day0.json`](../evidence/day0.json).
+The three kill checks (1, 2 and 3) pass, so the project does **not** switch to its fallback. Check 3c failed as
+pre-registered and passed after a re-scope (below). Every measured result of the final run is in
+[`evidence/day0.json`](../evidence/day0.json). Gate parameters and subset caps are constants in
+`scripts/day0/checks.py`.
 
 Scope: 857 series in `val/series.csv`, 856 with an ability supplement (762 at about 5 Hz, 94 at about 1 Hz), 39
 events. Calibration and clustering use the 5 Hz series and session-valid games only.
@@ -19,66 +41,84 @@ events. Calibration and clustering use the 5 Hz series and session-valid games o
 | # | Check | Pre-registered PASS rule | Probe | Result |
 |---|---|---|---|---|
 | 1 | Supplement schema | >= 1 candidate ability has >= 30 casts in 5 Hz series with a supplement, and >= 80% of them have `quality == ok` with a numeric `interpolated` position, view and velocity. A candidate whose id rule matches no GRID ability makes the check INCONCLUSIVE, not FAIL | `schema` | **PASS**: all 5 candidates, 99.8-99.9% complete (3,204 to 27,702 casts each at 5 Hz) |
-| 1b | Round integrity | After rollbacks, two-session files and merged maps are handled, per-game round numbers are unique and match `meta/games.csv` scores | `checks 1b` | **PASS**: 1,983 of 1,983 session-valid games match; 442 reversed round starts and 253 reversed round wins removed first |
-| 2a | Victim position exists | `player-damaged-player` events give the victim's (x, y) at event time, on the event or rebuilt from that player's nearest position sample within 500 ms, for >= 80% of damage events (PRESENT / RECONSTRUCTIBLE); otherwise **FAIL** | `damage` | **PRESENT**: 100% of 50,277 damage events in 40 feeds across 39 events carry the victim's x, y. No weapon or ability field |
+| 1b | Round integrity | After rollbacks, two-session files and merged maps are handled, per-game round numbers are unique and match `meta/games.csv` scores | `checks 1b` | **PASS**: 1,983 of 1,983 session-valid games have one winner per round and the right round total (none excluded); 442 reversed round starts and 253 reversed round wins removed first |
+| 2a | Victim position exists | `player-damaged-player` events give the victim's (x, y) at event time, on the event or rebuilt from that player's nearest position sample within 500 ms, for >= 80% of damage events (PRESENT / RECONSTRUCTIBLE); otherwise **FAIL** | `damage` | **PRESENT**: 100.00% of 50,277 sampled damage events (40 feeds, 39 events) carry the victim's x, y. No weapon or ability field |
 | 2b | Damage-evidenced casts | >= 100 damage-evidenced casts for >= 1 candidate ability (attribution by ability id if present, else a pre-registered time + radius gate around a prior model's predicted landing) | `checks 2` | **PASS**: 4 of 5 candidates reach 100 (table below) |
 | 2b-placebo | Attribution is not noise | The same gate on non-damaging abilities, time-jittered casts (+-3-8 s) and bearing-rotated landings each yields <= 20% of the real yield | `checks 2` | **PASS** for Viper snake bite and Sova shock bolt; fails for the other three |
-| 2c | Proxy noise floor | Per candidate: split-half noise floor <= 3 m and a unimodal victim cloud, else it cannot be the headline ability | `checks 2` | **PASS**: snake bite 0.0 m, shock bolt 1.6 m; neither bimodal (see the caveat) |
-| 3 | Cluster separation | For >= 2 maps a candidate ability has >= 30 casts in scope and HDBSCAN on cast origins finds >= 2 clusters of >= 5 distinct rounds each, reported beside a label-permuted null | `checks 3` | **PASS** for all 5 candidates, but the null finds about as many clusters on most maps (see the caveat) |
+| 2c | Proxy noise floor | Per candidate: split-half noise floor <= 3 m and a unimodal victim cloud, else it cannot be the headline ability | `checks 2` | **PASS** as written: snake bite 0.0 m, shock bolt 1.6 m, none flagged bimodal. Only shock bolt's floor is informative (caveats) |
+| 3 | Cluster separation | For >= 2 maps a candidate ability has >= 30 casts in scope and HDBSCAN on cast origins finds >= 2 clusters of >= 5 distinct rounds each, reported beside a label-permuted null | `checks 3` | **PASS** for all 5 candidates. The null often finds about as many clusters (caveats) |
 | 3b | Self-scout data | >= 1 Cloud9 Game Changers team id has series with a supplement | `checks 3b` | **PASS**: 1 team id, 9 series (21 games), all 5 Hz and session-valid |
-| 3c | Demo subset | The exact `make demo` subset rule yields scouting and self-scout views with n above the floor; footprint coverage per demo map reported | `checks 3c` | **FAIL as pre-registered** (V3 missing); **PASS after the re-scope**, 18 series |
+| 3c | Demo subset | The exact `make demo` subset rule yields scouting and self-scout views with n above the floor; footprint coverage per demo map reported | `checks 3c` | **FAIL as pre-registered** (no self-scout view, V3); **PASS after the re-scope**: 62 series |
 | 4 | Licence-safe pipeline | Nothing data-like is tracked or staged; `.gitignore` carries the data patterns; the derived directory is outside the repo | `make guard`, tests | **PASS** (see below) |
-| 5 | Ingest speed | The demo subset decompresses, parses and filters in <= 5 min | `checks 3c` | **PASS**: 89 s for the 11 pre-registered series, 94 s for the 18 re-scoped ones |
+| 5 | Ingest speed | The demo subset decompresses, parses and filters in <= 5 min | `checks 3c` | **PASS**: 77 s for the 11 pre-registered series (1 process); 72 s for the 62 re-scoped series (8 processes) |
 | 6 | JetBrains toolchain | A Junie task is logged on day 0, and a human Air session on `model/calibrate.py` follows when that file exists | — | Junie task done (below); Air session pending (the file is written next) |
 
 ### Check 2 per candidate (method A gate; placebo = placebo yield / real yield, bar 0.20)
 
 | Candidate | Casts in scope | Evidenced | Yield | Placebo: ability / time / bearing | Noise floor | Cloud radius | Qualifies |
 |---|---|---|---|---|---|---|---|
-| Viper snake bite | 13,709 | 787 | 5.7% | 0.009 / 0.191 / 0.127 | 0.0 m | 0.0 m | **yes** |
+| Viper snake bite | 13,704 | 787 | 5.7% | 0.009 / 0.187 / 0.133 | 0.0 m | 0.0 m | **yes** |
 | Brimstone incendiary | 2,974 | 118 | 4.0% | 0.089 / **0.212** / 0.110 | 0.0 m | 0.0 m | no (time placebo) |
-| KAY/O frag | 4,092 | 53 | 1.3% | **0.239** / **0.245** / **0.245** | 0.0 m | 0.0 m | no (n < 100, placebos) |
+| KAY/O frag | 4,090 | 53 | 1.3% | **0.239** / **0.208** / 0.132 | 0.0 m | 0.0 m | no (n < 100, placebos) |
 | Raze paint shells | 14,662 | 144 | 1.0% | 0.139 / **0.410** / **0.264** | 0.0 m | 0.0 m | no (placebos) |
-| Sova shock bolt | 26,262 | 1,098 | 4.2% | 0.101 / 0.170 / 0.090 | 1.6 m | 0.8 m | **yes** |
+| Sova shock bolt | 26,256 | 1,098 | 4.2% | 0.101 / 0.161 / 0.097 | 1.6 m | 0.8 m | **yes** |
 
-Method B (the corridor, sensitivity only) finds 490 to 3,786 evidenced casts per candidate. Being looser, it is not
-used for any verdict.
+The damage events used come only from enemies: 961,312 kept in the series with in-scope casts, 0 self or same-side
+hits found (the feed files self and team damage under other event types,
+`player-selfdamaged-player` and `player-teamdamaged-player`), 941 dropped because their round was rolled
+back. Method B (the corridor, comparison only) finds 490 to 3,786 evidenced casts per candidate.
 
 ### Caveats, stated with the pass
 
-- **The snake-bite noise floor is degenerate.** Its 0.0 m comes from casts whose 2+ damage events are repeated
-  ticks on one victim at one recorded position (354 of its 704 multi-event casts have more than one victim spot).
-  The same holds for the three non-qualifying candidates. Sova shock bolt has a real floor (1.6 m over 170 casts,
-  123 of them with distinct victim spots), so **shock bolt is the recommended first calibration ability**, with
-  snake bite second. The bimodality rule did not fire for any candidate: the 2-component mixture wins on BIC because
-  of the spike of zero offsets, but its two means are less than 3 m apart.
-- **Snake bite's time placebo (0.191) sits just under the bar.** As predicted before the run, pool abilities damage
-  for longer than the 3-8 s shift.
-- **Check 3 passes mechanically, but the HDBSCAN cluster count does not separate real structure from chance.** The
-  x/y-permuted null finds about as many clusters on most (candidate, map) pairs: for example shock bolt on Haven
-  442 real vs 536 null, and at team scope 689 of 701 (team, map, candidate) groups vs 678 for the null. Real counts
-  clearly exceed the null only for KAY/O frag (Ascent 72 vs 3, Pearl 35 vs 3) and Raze paint shells (Split 154 vs 7).
-  So landfall cannot name a setup just because HDBSCAN found a cluster. The setups step must show that an origin spot
-  **recurs across series** more often than under the null before naming it. That is the first job of the next
-  milestone, and the reason no setup is named on this page.
-- The evidence is a damage proxy: where an enemy stood when the caster's damage landed, not an observed landing.
+- **The evidence is truncated by the gate.** Every method-A point lies within r (3.5 m for snake bite, 4.5 m for
+  shock bolt) of the prior's predicted landing, so on this evidence the prior is never more than r off, by
+  construction. The next milestone's error bar (<= 6 m and better than both baselines) therefore cannot be scored on
+  method-A evidence alone. It will be scored, for the fitted model and for the nominal-range prior, on evidence not
+  selected by the disc (the method-B corridor, held out by series). That evaluation will be fixed in writing before
+  the first fit.
+- **A passing placebo still means some chance hits.** A time-placebo ratio of 0.161 (shock bolt) or 0.187 (snake
+  bite) suggests that roughly one attribution in six can be chance. Snake bite's is close to the 0.20 bar. Its pool
+  damages over several seconds, and the 3-8 s shift does not fully clear that window (expected before the run; the
+  pool duration itself was not measured).
+- **Snake bite's noise floor of 0.0 m is not informative.** At least half of its 704 multi-event casts have odd and
+  even centroids less than 1 cm apart, and 350 of them have a single recorded victim spot. The same holds for the three
+  non-qualifying candidates. Shock bolt has a real floor: 1.6 m over 170 casts, 123 of them with victims at distinct
+  spots. Together with the most evidence and every placebo passing, that makes **shock bolt the recommended first
+  calibration ability**, with snake bite second.
+- **The bimodality test, as designed, could hardly fire.** It pools each victim's offset from its own cast's centre,
+  which is centred on zero by construction. "Not bimodal" is therefore weak evidence. For every candidate the
+  2-component mixture scores better on BIC (likely because of the many zero offsets), but its two means are less than
+  3 m apart.
+- **Check 3 passes mechanically, but the HDBSCAN cluster count often does not beat chance.** Across the 43
+  (candidate, map) pairs, the real count is at least twice the null's on 10 and under 1.5 times it on 27. For the two
+  qualifying abilities, shock bolt clearly beats the null on Breeze (64 vs 2) and Corrode (17 vs 2), but not on Haven
+  (443 vs 517) or Ascent (208 vs 238). Snake bite is close to the null on every map. At team scope (team x map x
+  candidate, >= 30 casts), 689 of 701 groups have 2+ clusters against 677 for the null. So landfall cannot name a setup
+  just because HDBSCAN found a cluster. The setups step must first show that an origin spot **recurs across series**
+  more often than under the null. That is the first job of the next milestone, and the reason this page names no setup.
+- The ground truth is a damage proxy: where an enemy stood when the caster's damage landed, not an observed landing.
+- Passing day 0 does not settle the plan's midpoint test, which asks for a measured calibration error.
 
-### Check 3c re-scope (allowed on day 0 by the plan: "V1 and V3 candidates with n >= floor must exist, else re-scope")
+### Check 3c re-scope (the plan allows it at this step: "V1 and V3 candidates with n >= floor must exist, else re-scope")
 
-As pre-registered (opponent depth from Cloud9 GC's opponents, cap 12), the subset took 11 series and 2 opponents.
-V1 existed: an opponent's post-plant shock-bolt group with 11 rounds and 2 origin spots. V3 did not: the subset held too
-few Cloud9 GC series for any self-scout group to reach 5 rounds with a spot of 3 rounds. **Re-scope:** all 9
-qualifying Cloud9 GC series enter the subset first, then opponent depth fills a cap of 24. The result is 18 series,
-V1 as before, and V3 = Cloud9 GC snake bite on one map, 35 rounds with 2 spots. The demo subset holds only 19 to 21
-evidenced casts per qualifying ability, far below 100, so the judge path cannot calibrate on the subset alone. Per the
-plan, its calibration page says "demo subset too small to calibrate" unless a faster path is found. Footprint of the
-re-scoped subset: 762 to 4,415 observed 1 m cells on each of its 11 maps, holes 1 to 5%. Plant position is present on 100% of plants
-(`player-completed-plantBomb` actor position).
+*As pre-registered* (opponent depth from Cloud9 GC's opponents, cap 12), the subset took 11 series and 2 opponents.
+V1 existed: an opponent's post-plant group with 11 rounds and 2 origin spots. V3 did not, because only one Cloud9 GC
+series entered the subset. *Re-scope, added after that result:* all 9 qualifying Cloud9 GC series enter first, then
+opponent depth continues until the plan's other demo target is also met (>= 100 damage-evidenced casts for a
+qualifying ability), with the cap raised within the ingest budget. Result: 62 series, 6 opponents, 13 maps with
+>= 30 candidate casts. Shock bolt has 130 evidenced casts. The largest V1 group is an opponent's post-plant shock bolt
+(21 rounds over 12 series, 2 spots) and the largest V3 group is Cloud9 GC's snake bite (35 rounds over 7 series,
+2 spots). The fresh ingest of those 62 series took 72 s on 8 processes. Estimated from the 11-series single-process run (77 s),
+one process would take roughly 7 minutes, over the 5-minute bar, so the judge path depends on parallel ingest. Footprint of the re-scoped
+subset: 2,026 to 5,275 observed 1 m cells on each of its 13 maps, holes 2 to 5%. Plant position is present on 100% of
+its 2,102 plants (`player-completed-plantBomb` actor position). The per-team group table is kept out of the public
+repo; only the largest V1 and V3 sizes are in `evidence/day0.json`.
 
-**Bug fixed during the run (not a rule change).** The first full run scored 0 everywhere. It had joined damage, plant
-and round-win events to games on `stateDelta.game.id`, which turned out to be a short per-player state id. Extract v2
-takes the game id from the stream's current round start (100% of round starts join `meta/games.csv`). The thresholds,
-gates and seeds did not change between the two runs.
+**Join bug fixed during the run (not a rule change).** The first full run matched no games in check 1b and attributed
+no damage in check 2. It had joined damage, plant and round-win events to games on `stateDelta.game.id`, which turned
+out to be a short per-entity (player or team) state id. Extract v2 takes the game id from the stream's current round
+start: 100% of the 42,589 round starts join `meta/games.csv`. The thresholds, gates and seeds did not change between
+runs.
 
 **Amendments before any data was read (2026-12-19, during code review of the probes).** These make the plan's rules
 measurable without loosening any of them:
@@ -158,6 +198,19 @@ group (V1) and a Cloud9 GC group (V3), each with >= 5 rounds and >= 1 origin spo
 observed 1 m cells from damage and cast positions and the share of enclosed holes. 5 PASS if a fresh, uncached ingest
 of the subset (decompress + parse + filter) takes <= 300 s.
 
+**Errata and changes after the first results (2026-12-25, after a review of this page and the code).** The text
+above is left as committed; these lines correct it:
+- The draft gate at half the nominal range would have had a geometric floor of asin(0.5) / pi, about 17%, not 20%.
+  The committed gates use r / R between 0.225 and 0.25, a floor of 7 to 8%.
+- The Raze placebo is `poison-cloud`, `sky-smoke`, `flash-drive` and `recon-bolt`, pooled (four abilities).
+- The check 3 null permutes x and y independently; the plan's term "label-permuted" means this.
+- **Two filters were added after the first full results, and both only remove evidence:** damage where the attacker is
+  the victim or on the victim's side, and every cast, plant and damage event inside a round that the feed later rolled
+  back. Before them, events from a rolled-back round fell into the previous round. The verdicts below are from the run
+  with both filters. Gates, windows, thresholds and seeds did not change.
+- The 3c re-scope now also applies the plan's second demo target (>= 100 damage-evidenced casts for a qualifying
+  ability, raising the series cap within the ingest budget). The first re-scope had left it out.
+
 **Reading of check 1.** The candidates are the abilities the product may choose from. An ability can be chosen only if it
 passes check 1 on its own, so the verdict asks whether at least one candidate qualifies. The pooled share across all
 candidates is reported beside it.
@@ -167,12 +220,12 @@ published): Viper snake bite, Brimstone incendiary, KAY/O frag, Raze paint shell
 that map each one to a GRID ability id are fixed in `scripts/day0/probes.py` (`CANDIDATES`), and the probe reports every
 id each rule matched.
 
-**Fixed before the first fit (2b), to be recorded here before any attribution run:** time window, radius, the
-flight-time tolerance, and each candidate's nominal range (value + source).
+**Fixed before the first fit (2b):** time window, radius, the flight-time tolerance, and each candidate's nominal range
+(value + source). *(Note, 2026-12-25: recorded above, in the 2b gate table.)*
 
 **Check 5 probe.** `ingest` times whole feeds (decompress + parse, MB/s) as a throughput proxy and runs before the
-other feed probes so the OS cache does not flatter it. The pass rule applies to the demo subset once its selection rule
-exists.
+other feed probes so the OS cache does not flatter it. *(Note, 2026-12-25: the pass rule is applied to the demo subset
+by `scripts/day0/checks.py`; see 3c and 5 above.)*
 
 **Check 4 evidence (code, no data needed).**
 - `ingest/config.py` refuses a data or derived directory that resolves inside the repo (symlinks and relative paths

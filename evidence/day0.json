@@ -1,5 +1,5 @@
 {
-  "_about": "landfall day-0 kill test on the GRID starter, aggregates only (counts, shares, metres, game terms). Rules: docs/DAY0.md. Produced by scripts/day0/run.py and scripts/day0/checks.py. Run date: see docs/DAY0.md.",
+  "_about": "landfall day-0 kill test on the GRID starter, aggregates only (counts, shares, metres, game terms). Rules and run notes: docs/DAY0.md. Produced by scripts/day0/run.py and scripts/day0/checks.py (extract v3: enemy-only damage, rolled-back rounds dropped).",
   "check_1_schema": {
     "candidates": {
       "brimstone_incendiary": {
@@ -73,9 +73,12 @@
     "games_with_duplicate_round_start": 0,
     "reversed_round_starts_removed": 442,
     "reversed_round_wins_removed": 253,
+    "round_starts": 42589,
+    "round_starts_joining_games_csv_share": 1.0,
     "rule": "PASS if >= 95% of session-valid games have one winner per round number and as many distinct won rounds as team1_score + team2_score in meta/games.csv",
     "share_matching": 1.0,
     "valid_games_with_feed": 1983,
+    "valid_games_without_round_wins_in_feed": 0,
     "verdict": "PASS"
   },
   "check_2_attribution": {
@@ -117,18 +120,18 @@
         "2c_gmm_sep_m": 0.86,
         "2c_noise_floor_m": 0.0,
         "ability_id": "frag-ment",
-        "casts_in_scope": 4092,
+        "casts_in_scope": 4090,
         "evidence_yield_A": 0.013,
         "evidenced_casts_A": 53,
-        "evidenced_casts_B_corridor": 581,
+        "evidenced_casts_B_corridor": 580,
         "pass_2b": false,
         "pass_2c": true,
         "pass_placebo": false,
-        "placebo_casts": 8397,
+        "placebo_casts": 8393,
         "placebo_ratio": {
           "ability": 0.239,
-          "jitter": 0.245,
-          "rotate": 0.245
+          "jitter": 0.208,
+          "rotate": 0.132
         },
         "qualifies": false
       },
@@ -150,7 +153,7 @@
         "pass_2b": true,
         "pass_2c": true,
         "pass_placebo": false,
-        "placebo_casts": 94615,
+        "placebo_casts": 94588,
         "placebo_ratio": {
           "ability": 0.139,
           "jitter": 0.41,
@@ -169,18 +172,18 @@
         "2c_gmm_sep_m": 0.0,
         "2c_noise_floor_m": 1.64,
         "ability_id": "shock-bolt",
-        "casts_in_scope": 26262,
+        "casts_in_scope": 26256,
         "evidence_yield_A": 0.0418,
         "evidenced_casts_A": 1098,
         "evidenced_casts_B_corridor": 3786,
         "pass_2b": true,
         "pass_2c": true,
         "pass_placebo": true,
-        "placebo_casts": 51714,
+        "placebo_casts": 51702,
         "placebo_ratio": {
           "ability": 0.101,
-          "jitter": 0.17,
-          "rotate": 0.09
+          "jitter": 0.161,
+          "rotate": 0.097
         },
         "qualifies": true
       },
@@ -195,21 +198,25 @@
         "2c_gmm_sep_m": 0.0,
         "2c_noise_floor_m": 0.0,
         "ability_id": "snake-bite",
-        "casts_in_scope": 13709,
+        "casts_in_scope": 13704,
         "evidence_yield_A": 0.0574,
         "evidenced_casts_A": 787,
         "evidenced_casts_B_corridor": 3274,
         "pass_2b": true,
         "pass_2c": true,
         "pass_placebo": true,
-        "placebo_casts": 22265,
+        "placebo_casts": 22254,
         "placebo_ratio": {
           "ability": 0.009,
-          "jitter": 0.191,
-          "rotate": 0.127
+          "jitter": 0.187,
+          "rotate": 0.133
         },
         "qualifies": true
       }
+    },
+    "damage_events_in_scope_series": {
+      "kept": 961312,
+      "rolled_back_round": 941
     },
     "qualifying_candidates": [
       "viper_snake_bite",
@@ -245,14 +252,14 @@
     "per_ability_map": {
       "frag-ment": {
         "abyss": {
-          "casts": 257,
+          "casts": 256,
           "clusters_5r": 16,
-          "null_clusters_5r": 3,
+          "null_clusters_5r": 2,
           "pass": true
         },
         "ascent": {
-          "casts": 1592,
-          "clusters_5r": 72,
+          "casts": 1591,
+          "clusters_5r": 75,
           "null_clusters_5r": 3,
           "pass": true
         },
@@ -395,51 +402,51 @@
           "pass": true
         },
         "ascent": {
-          "casts": 5128,
-          "clusters_5r": 209,
-          "null_clusters_5r": 228,
+          "casts": 5127,
+          "clusters_5r": 208,
+          "null_clusters_5r": 238,
           "pass": true
         },
         "breeze": {
           "casts": 1667,
           "clusters_5r": 64,
-          "null_clusters_5r": 74,
+          "null_clusters_5r": 2,
           "pass": true
         },
         "corrode": {
           "casts": 372,
           "clusters_5r": 17,
-          "null_clusters_5r": 13,
+          "null_clusters_5r": 2,
           "pass": true
         },
         "haven": {
-          "casts": 10958,
-          "clusters_5r": 442,
-          "null_clusters_5r": 536,
+          "casts": 10953,
+          "clusters_5r": 443,
+          "null_clusters_5r": 517,
           "pass": true
         },
         "icebox": {
           "casts": 2624,
           "clusters_5r": 108,
-          "null_clusters_5r": 120,
+          "null_clusters_5r": 109,
           "pass": true
         },
         "lotus": {
           "casts": 381,
           "clusters_5r": 20,
-          "null_clusters_5r": 13,
+          "null_clusters_5r": 16,
           "pass": true
         },
         "pearl": {
           "casts": 1521,
           "clusters_5r": 69,
-          "null_clusters_5r": 62,
+          "null_clusters_5r": 71,
           "pass": true
         },
         "sunset": {
           "casts": 2423,
           "clusters_5r": 109,
-          "null_clusters_5r": 78,
+          "null_clusters_5r": 94,
           "pass": true
         }
       },
@@ -447,43 +454,43 @@
         "abyss": {
           "casts": 55,
           "clusters_5r": 3,
-          "null_clusters_5r": 2,
+          "null_clusters_5r": 3,
           "pass": true
         },
         "bind": {
           "casts": 1700,
           "clusters_5r": 90,
-          "null_clusters_5r": 87,
+          "null_clusters_5r": 70,
           "pass": true
         },
         "breeze": {
           "casts": 1124,
           "clusters_5r": 52,
-          "null_clusters_5r": 56,
+          "null_clusters_5r": 49,
           "pass": true
         },
         "corrode": {
-          "casts": 787,
+          "casts": 784,
           "clusters_5r": 33,
-          "null_clusters_5r": 28,
+          "null_clusters_5r": 39,
           "pass": true
         },
         "haven": {
-          "casts": 1533,
+          "casts": 1532,
           "clusters_5r": 64,
-          "null_clusters_5r": 72,
+          "null_clusters_5r": 70,
           "pass": true
         },
         "icebox": {
           "casts": 1679,
           "clusters_5r": 80,
-          "null_clusters_5r": 86,
+          "null_clusters_5r": 73,
           "pass": true
         },
         "lotus": {
-          "casts": 2862,
-          "clusters_5r": 118,
-          "null_clusters_5r": 118,
+          "casts": 2861,
+          "clusters_5r": 124,
+          "null_clusters_5r": 108,
           "pass": true
         },
         "pearl": {
@@ -495,7 +502,7 @@
         "split": {
           "casts": 3640,
           "clusters_5r": 134,
-          "null_clusters_5r": 159,
+          "null_clusters_5r": 145,
           "pass": true
         },
         "summit": {
@@ -512,9 +519,15 @@
         }
       }
     },
+    "real_vs_null_summary": {
+      "ability_map_pairs": 43,
+      "real_above_null": 26,
+      "real_at_least_2x_null": 10,
+      "real_under_1_5x_null": 27
+    },
     "rule": "PASS if for >= 2 maps one candidate has >= 30 casts in scope and HDBSCAN(min_cluster_size=5, min_samples=5) on cast origins finds >= 2 clusters of >= 5 distinct rounds; null = x and y permuted independently",
     "team_scope_context": {
-      "null_with_2plus_clusters": 678,
+      "null_with_2plus_clusters": 677,
       "team_map_ability_groups_ge30": 701,
       "with_2plus_clusters": 689
     },
@@ -529,6 +542,7 @@
     "verdict": "PASS"
   },
   "check_3c_demo_subset_preregistered": {
+    "_note": "per-team group table withheld from the public repo (licence caution); only the largest V1/V3 group sizes are kept",
     "cloud9_gc_qualifying_series": 9,
     "evidenced_casts_A_by_candidate": {
       "brimstone_incendiary": 3,
@@ -585,92 +599,122 @@
       "plants": 354,
       "positions_used": "damage actor/victim positions + cast origins (no full position stream at day 0)"
     },
-    "ingest_seconds": 88.6,
+    "groups_count": 82,
+    "ingest_seconds": 76.7,
+    "ingest_workers": 1,
     "maps_ge30_casts": 7,
     "opponents_taken": 2,
     "rule": "3c PASS if the seed-data.md subset rule yields an opponent post-plant group (V1) and a Cloud9 GC group (V3) with >= 1 origin spot of >= 3 rounds and n >= 5 rounds; 5 PASS if the fresh ingest (decompress + parse + filter) of the subset takes <= 300 s",
     "subset_series": 11,
     "v1_candidate_exists": true,
+    "v1_largest": {
+      "ability": "shock-bolt",
+      "origin_spots_3r": 2,
+      "rounds": 11,
+      "series": 2
+    },
     "v3_candidate_exists": false,
+    "v3_largest": null,
     "verdict": "FAIL",
-    "verdict_5": "PASS",
-    "groups_count": 82
+    "verdict_5": "PASS"
   },
   "check_3c_demo_subset_rescoped": {
+    "_note": "per-team group table withheld from the public repo (licence caution); only the largest V1/V3 group sizes are kept",
     "cloud9_gc_qualifying_series": 9,
     "evidenced_casts_A_by_candidate": {
-      "brimstone_incendiary": 3,
-      "kayo_frag": 1,
-      "raze_paint_shells": 6,
-      "sova_shock_bolt": 19,
-      "viper_snake_bite": 21
+      "brimstone_incendiary": 7,
+      "kayo_frag": 4,
+      "raze_paint_shells": 12,
+      "sova_shock_bolt": 130,
+      "viper_snake_bite": 61
     },
     "footprint": {
       "per_map": {
         "abyss": {
-          "cells_1m_observed": 855,
-          "hole_fraction": 0.009
+          "cells_1m_observed": 3281,
+          "hole_fraction": 0.04
         },
         "ascent": {
-          "cells_1m_observed": 1913,
-          "hole_fraction": 0.041
+          "cells_1m_observed": 4792,
+          "hole_fraction": 0.03
         },
         "bind": {
-          "cells_1m_observed": 762,
-          "hole_fraction": 0.01
+          "cells_1m_observed": 3357,
+          "hole_fraction": 0.038
         },
         "breeze": {
-          "cells_1m_observed": 1469,
-          "hole_fraction": 0.022
+          "cells_1m_observed": 2409,
+          "hole_fraction": 0.03
+        },
+        "corrode": {
+          "cells_1m_observed": 3476,
+          "hole_fraction": 0.041
         },
         "fracture": {
-          "cells_1m_observed": 2945,
+          "cells_1m_observed": 3145,
           "hole_fraction": 0.046
         },
         "haven": {
-          "cells_1m_observed": 2958,
-          "hole_fraction": 0.046
+          "cells_1m_observed": 5132,
+          "hole_fraction": 0.022
         },
-        "lotus": {
-          "cells_1m_observed": 4415,
+        "icebox": {
+          "cells_1m_observed": 3503,
           "hole_fraction": 0.047
         },
+        "lotus": {
+          "cells_1m_observed": 5275,
+          "hole_fraction": 0.025
+        },
         "pearl": {
-          "cells_1m_observed": 2847,
-          "hole_fraction": 0.038
+          "cells_1m_observed": 4724,
+          "hole_fraction": 0.035
         },
         "split": {
-          "cells_1m_observed": 1872,
-          "hole_fraction": 0.032
+          "cells_1m_observed": 3760,
+          "hole_fraction": 0.048
         },
         "summit": {
           "cells_1m_observed": 2026,
           "hole_fraction": 0.037
         },
         "sunset": {
-          "cells_1m_observed": 979,
-          "hole_fraction": 0.013
+          "cells_1m_observed": 2124,
+          "hole_fraction": 0.034
         }
       },
       "plant_xy_field": "player-completed-plantBomb actor.state.game.position",
       "plant_xy_share": 1.0,
-      "plants": 592,
+      "plants": 2102,
       "positions_used": "damage actor/victim positions + cast origins (no full position stream at day 0)"
     },
-    "ingest_seconds": 93.5,
-    "maps_ge30_casts": 9,
-    "opponents_taken": 2,
+    "groups_count": 218,
+    "ingest_seconds": 71.8,
+    "ingest_workers": 8,
+    "maps_ge30_casts": 13,
+    "opponents_taken": 6,
     "rule": "3c PASS if the seed-data.md subset rule yields an opponent post-plant group (V1) and a Cloud9 GC group (V3) with >= 1 origin spot of >= 3 rounds and n >= 5 rounds; 5 PASS if the fresh ingest (decompress + parse + filter) of the subset takes <= 300 s",
-    "subset_series": 18,
+    "subset_series": 62,
     "v1_candidate_exists": true,
+    "v1_largest": {
+      "ability": "shock-bolt",
+      "origin_spots_3r": 2,
+      "rounds": 21,
+      "series": 12
+    },
     "v3_candidate_exists": true,
+    "v3_largest": {
+      "ability": "snake-bite",
+      "origin_spots_3r": 2,
+      "rounds": 35,
+      "series": 7
+    },
     "verdict": "PASS",
-    "verdict_5": "PASS",
-    "groups_count": 91
+    "verdict_5": "PASS"
   },
   "check_5_ingest": {
-    "full_extract_seconds_856_series_8_workers": 589.7,
-    "preregistered_subset_seconds": 88.6,
+    "full_extract_seconds_856_series_8_workers": 1204.6,
+    "preregistered_subset_seconds_1_worker": 76.7,
     "preregistered_subset_series": 11,
     "proxy_feeds": {
       "feeds": [
@@ -697,8 +741,8 @@
       "note": "proxy only: whole feeds, no subset rule or filter; run first so the OS cache does not flatter it",
       "seconds": 2.9
     },
-    "rescoped_subset_seconds": 93.5,
-    "rescoped_subset_series": 18
+    "rescoped_subset_seconds_8_workers": 71.8,
+    "rescoped_subset_series": 62
   },
   "footprint": {
     "events": 39,
@@ -720,5 +764,42 @@
     "series": 857,
     "sessions_invalid": 98,
     "with_supplement": 856
+  },
+  "schema_discovery": {
+    "damage_and_kill_event_types_4_feeds": [
+      "player-damaged-player",
+      "player-killed-player",
+      "player-selfdamaged-player",
+      "player-selfkilled-player",
+      "player-teamdamaged-player",
+      "player-teamkilled-player"
+    ],
+    "kill_source_names_60_feeds": {
+      "ares": 11,
+      "bandit": 158,
+      "bucky": 90,
+      "bulldog": 579,
+      "classic": 957,
+      "frenzy": 39,
+      "ghost": 1536,
+      "guardian": 934,
+      "judge": 174,
+      "marshal": 88,
+      "melee": 23,
+      "odin": 146,
+      "operator": 786,
+      "outlaw": 353,
+      "phantom": 4156,
+      "sheriff": 1294,
+      "shorty": 155,
+      "spectre": 245,
+      "stinger": 227,
+      "vandal": 9081
+    },
+    "kills_60_feeds": 21743,
+    "sova_rule_shock_matched_ids_first_run": [
+      "aftershock",
+      "shock-bolt"
+    ]
   }
 }

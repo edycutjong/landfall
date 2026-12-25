@@ -9,14 +9,17 @@ throw model, setups and coach app do not exist yet; the day-0 data check below h
 
 ## Status
 
-**Day 0 passed on the full GRID data (25 Dec 2026)**: the pass rules were fixed and committed before the run, and the
-three kill checks pass ([`docs/DAY0.md`](docs/DAY0.md), figures in [`evidence/day0.json`](evidence/day0.json)):
+**Day 0's three kill checks passed on the full GRID data (25 Dec 2026).** The pass rules were committed before any
+attribution or clustering result existed ([`docs/DAY0.md`](docs/DAY0.md); figures in
+[`evidence/day0.json`](evidence/day0.json)):
 
-- Every damage event carries the victim's position (50,277 of 50,277 sampled). There is no weapon or ability field,
-  so a cast counts as damage-evidenced only through a time + radius gate, and three placebo gates check that.
+- Sampled damage events carry the victim's position (100.00% of 50,277, from 40 feeds) but no weapon or ability
+  field. So a cast counts as damage-evidenced only through a time + radius gate, and three placebo gates check that.
 - 2 of the 5 candidate abilities pass every gate: Sova shock bolt (1,098 evidenced casts) and Viper snake bite (787).
-- Caveat: origin clusters alone do not beat a shuffled-position null on most maps, so no setup is named until a spot
-  is shown to recur across series. That is the next milestone.
+- Caveats: origin clusters do not clearly beat a shuffled-position null on most (ability, map) pairs (under 1.5x on
+  27 of 43), so no setup is named until a spot is shown to recur across series. And the gate's own evidence cannot
+  score the throw model's error, so that error will be measured on evidence the gate did not select. Both are the next
+  milestone.
 
 ## Data licence boundary
 
