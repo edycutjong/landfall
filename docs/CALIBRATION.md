@@ -117,8 +117,8 @@ g0 at 0.5x and 2x; the method-A fit; the aim-ray eye height at 1.0 and 2.0 m; me
 Errors are horizontal distances to the damage-evidenced proxy, in metres, on method-B (corridor) evidence of held-out
 series: every evidenced cast is scored once, by a model fitted without its series. Brackets: 95% series-bootstrap
 interval (2,000 resamples). The intervals resample series with the fold map held fixed; they do not include refit
-variation across fold partitions, which for the ballistic model was larger than their width (see "Deviations and
-corrections").
+variation across fold partitions, which for shock bolt (8.05 to 7.22 m) was larger than the interval width (see
+"Deviations and corrections").
 
 | | Sova shock bolt | Viper snake bite |
 |---|---|---|
@@ -210,8 +210,8 @@ so no untouched hold-out exists; the attempt is scored by the same series-held-o
 The curve beats both pre-registered baselines for both abilities, and it scores better on real evidence than on
 time-shifted placebo evidence, all with intervals that exclude 0. But for snake bite **a straight aim-ray from 2.0 m
 eye height, with no fitted parameter, does about as well** (5.80 m; difference -0.13 m [-0.42, 0.10]); choosing that
-height would be just as post hoc. Half of snake bite's casts sit in the 20-30 m bin, where v2 scores 6.11 m, above
-the bar. The placebo pitch-distance curve is similar to the real one, so the range curve may partly learn where
+height would be just as post hoc. Half of snake bite's casts sit in the 20-30 m bin, where v2 scores 6.11 m [5.91, 6.34]
+(point estimate above the bar). The placebo pitch-distance curve is similar to the real one, so the range curve may partly learn where
 enemies stand relative to the aim. For snake bite the overall median would clear the bar, by 0.34 m, but **post
 hoc**: it was chosen after the pre-registered model failed, and every series had already been used in the first
 scoring, so no untouched hold-out exists. Contamination (c = 0.265) and the proxy (centroid of damaged enemies, not a

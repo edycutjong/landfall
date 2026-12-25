@@ -13,7 +13,7 @@ day-0 data check and the first throw-model calibration have run; setups and the 
 3-parameter ballistic model misses the damage-evidenced landing proxy by a median of 7.22 m (Sova shock bolt) and
 7.70 m (Viper snake bite), scored on corridor-gate evidence (3,786 and 3,274 casts). That is not better than a
 constant "median distance along the aim" (7.07 m, 6.70 m); the bar was <= 6 m and better than both baselines. The
-distance to the damaged enemy levels off near 25 m as pitch rises while an arc keeps going (placebo evidence levels
+distance to the damaged enemy levels off near 25 m as pitch rises, which a simple arc does not (placebo evidence levels
 off too, so the cause is not established). One post-hoc range curve that levels off scores 5.66 m for snake bite and
 6.44 m for shock bolt, but for snake bite a plain aim-ray from 2.0 m eye height does about as well (5.80 m). Protocol (committed before the fit),
 results, a corrected fold bug and caveats: [`docs/CALIBRATION.md`](docs/CALIBRATION.md); figures in
