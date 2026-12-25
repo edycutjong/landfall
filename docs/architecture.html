@@ -6,26 +6,22 @@
 <title>landfall: architecture, as built</title>
 <!-- Diagram: diagram-design skill (Architecture type, secure paved road pattern), landfall skin. Fonts: Newsreader,
      Hanken Grotesk, DM Mono (SIL Open Font License 1.1) from Google Fonts; offline, the page falls back to system faces.
-     docs/architecture.png is this SVG rendered at 2x and compressed losslessly (oxipng). -->
+     docs/architecture.png is this SVG rendered at 2x and compressed losslessly (oxipng). GitHub view: docs/ARCHITECTURE.md -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#EFE9D8;--ink:#1E2A33;--mid:#4E555B;--rule:#BDB49B;--red:#B2321B;--blue:#2B5C7E}
-body{background:var(--bg);color:var(--ink);font-family:'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;line-height:1.5;padding:40px 24px 64px}
+body{background:#EFE9D8;color:#1E2A33;font-family:'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;line-height:1.5;padding:40px 24px 64px}
 .frame{max-width:1088px;margin:0 auto}
-.eyebrow{font-family:'DM Mono', ui-monospace, Menlo, monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mid);margin-bottom:8px}
-h1{font-family:'Newsreader', 'Iowan Old Style', Georgia, serif;font-weight:400;font-size:clamp(28px,3vw,36px);letter-spacing:-.01em;line-height:1.15;margin-bottom:24px}
-h1 em{color:var(--red)}
 .diagram-container{width:100%;overflow-x:auto;border:1px solid rgba(30,42,51,.12);border-radius:4px}
 svg{width:100%;min-width:1024px;display:block}
-h2{font-family:'Newsreader', 'Iowan Old Style', Georgia, serif;font-weight:500;font-size:22px;margin:40px 0 12px}
-p,li{font-size:15px;max-width:72ch;color:var(--ink)}
+h2{font-family:'Newsreader', 'Iowan Old Style', Georgia, serif;font-weight:400;font-size:24px;margin:40px 0 12px}
+p,li{font-size:15px;max-width:76ch}
 table{border-collapse:collapse;width:100%;font-size:14px;margin-top:4px}
 th{text-align:left;font-weight:600;padding:8px 16px 8px 0;vertical-align:top;white-space:nowrap;border-top:1px solid rgba(30,42,51,.14)}
-td{padding:8px 0;border-top:1px solid rgba(30,42,51,.14);color:var(--mid)}
-code{font-family:'DM Mono', ui-monospace, Menlo, monospace;font-size:.92em;color:var(--ink)}
+td{padding:8px 0;border-top:1px solid rgba(30,42,51,.14);color:#4E555B}
+code{font-family:'DM Mono', ui-monospace, Menlo, monospace;font-size:.92em;color:#1E2A33}
 ul{padding-left:20px} li{margin:6px 0}
-.note{font-family:'Newsreader', 'Iowan Old Style', Georgia, serif;font-style:italic;font-size:17px;color:var(--mid);margin-top:16px}
+.note{font-family:'Newsreader', 'Iowan Old Style', Georgia, serif;font-style:italic;font-size:17px;color:#4E555B;margin-top:16px}
 @media print{.diagram-container{overflow-x:visible} svg{min-width:0}}
 </style>
 </head>
@@ -34,7 +30,7 @@ ul{padding-left:20px} li{margin:6px 0}
 <div class="diagram-container">
 <svg viewBox="0 0 1024 768" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
 <title id="architecture-title">landfall architecture, as built</title>
-<desc id="architecture-desc">Your own GRID clone is streamed into a derived DuckDB store outside the repo; the clearing plan and the throw model read it; a local server on 127.0.0.1 serves the coach app; only aggregate evidence passes the data guard into the public repo, and derived data or a hosted copy is blocked; the throw model failed its pre-registered gate, so no landing is drawn.</desc>
+<desc id="architecture-desc">Architecture of landfall as built: your own GRID clone streams into a derived DuckDB store outside the repo; the clearing plan (red: landfall's call, scored on series it never saw) and the throw model (failed its pre-registered gate, so no landing is drawn) read it; a local server bound to 127.0.0.1 serves the coach app, with no hosted copy; and of the data only aggregate evidence JSON is committed, past a commit hook that refuses data, database and fitted-parameter files.</desc>
 <defs>
 <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5A6066"/></marker>
 <marker id="arrow-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2B5C7E"/></marker>
@@ -96,12 +92,8 @@ ul{padding-left:20px} li{margin:6px 0}
 <rect x="1010" y="616" width="6" height="32" fill="#1E2A33" fill-opacity="0.28"/>
 <rect x="8" y="680" width="6" height="32" fill="#1E2A33" fill-opacity="0.28"/>
 <rect x="1010" y="680" width="6" height="32" fill="#1E2A33" fill-opacity="0.28"/>
-<text x="44" y="46" fill="#4E555B" font-size="11" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.18em">LANDFALL · ARCHITECTURE, AS BUILT</text>
-<text data-title="1" x="42" y="86" fill="#1E2A33" font-size="28" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif">Licensed data stays on your machine. <tspan font-style="italic" fill="#B2321B">Only aggregates reach git.</tspan></text>
-<rect data-node-rect="note" x="800" y="28" width="180" height="64" rx="2" fill="#F6F1E3" stroke="rgba(30,42,51,0.4)" stroke-width="0.8"/><rect x="803" y="31" width="174" height="58" rx="1" fill="none" stroke="rgba(30,42,51,0.18)" stroke-width="0.6"/>
-<text data-fit="note" x="814" y="48" fill="#4E555B" font-size="10" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.14em">JUDGE PATH</text>
-<text data-fit="note" x="814" y="66" fill="#1E2A33" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500">make demo</text>
-<text data-fit="note" x="814" y="82" fill="#4E555B" font-size="11" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">143.2 s after install (our run)</text>
+<text x="44" y="46" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.18em">LANDFALL · ARCHITECTURE, AS BUILT</text>
+<text data-title="1" x="42" y="86" fill="#1E2A33" font-size="28" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif"><tspan fill="#2B5C7E">Blue</tspan> is what GRID gives. <tspan font-style="italic" fill="#B2321B">Red is our call,</tspan> checked on series it never saw.</text>
 <rect x="24" y="112" width="972" height="352" rx="2" fill="rgba(30,42,51,0.025)"/>
 <line x1="24" y1="112" x2="996" y2="112" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2" stroke-dasharray="10,6"/>
 <line x1="56" y1="112" x2="56" y2="118" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
@@ -186,172 +178,210 @@ ul{padding-left:20px} li{margin:6px 0}
 <line x1="996" y1="400" x2="990" y2="400" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
 <line x1="996" y1="432" x2="990" y2="432" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
 <rect x="24" y="504" width="972" height="128" rx="8" fill="rgba(30,42,51,0.03)" stroke="rgba(30,42,51,0.22)" stroke-width="0.8"/>
-<rect x="356" y="456" width="456" height="16" fill="#EFE9D8"/>
-<line x1="356" y1="461" x2="812" y2="461" stroke="#1E2A33" stroke-width="1.2"/>
-<line x1="356" y1="467" x2="812" y2="467" stroke="#1E2A33" stroke-width="1.2"/>
-<line x1="356" y1="456" x2="356" y2="472" stroke="#1E2A33" stroke-width="1.6"/>
-<line x1="812" y1="456" x2="812" y2="472" stroke="#1E2A33" stroke-width="1.6"/>
-<rect data-zone-mask="1" x="40" y="105" width="338" height="14" rx="2" fill="#EFE9D8"/><text data-zone-label="1" x="46" y="116" fill="#4E555B" font-size="11" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.14em">YOUR MACHINE · LICENSED DATA STAYS HERE</text>
-<rect data-zone-mask="1" x="40" y="497" width="246" height="14" rx="2" fill="#EFE9D8"/><text data-zone-label="1" x="46" y="508" fill="#4E555B" font-size="11" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.14em">PUBLIC REPO · WHAT GIT HOLDS</text>
-<path data-arrow="grid-ingest" d="M 200,212 L 244,212" fill="none" stroke="#2B5C7E" stroke-width="1.4" marker-end="url(#arrow-blue)"/>
-<path data-arrow="ingest-store" d="M 376,212 L 420,212" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
-<path data-arrow="store-plan" d="M 568,212 L 612,212" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
-<path data-arrow="plan-api" d="M 776,212 L 820,212" fill="none" stroke="#B2321B" stroke-width="1.6" marker-end="url(#arrow-red)"/>
-<path data-arrow="store-api" d="M 544,176 L 544,152 Q 544,144 552,144 L 828,144 Q 836,144 836,152 L 836,176" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
-<path data-arrow="store-throw" d="M 440,264 L 440,328" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
-<path data-arrow="throw-evidence" d="M 392,416 L 392,536" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
-<path data-arrow="plan-evidence" d="M 744,264 L 744,536" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
-<path data-arrow="evidence-api" d="M 776,572 L 790,572 Q 798,572 798,564 L 798,252 Q 798,244 806,244 L 820,244" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
-<path data-arrow="api-coach" d="M 898,264 L 898,328" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
-<path data-arrow="blocked-derived" d="M 512,264 L 512,436" fill="none" stroke="#1E2A33" stroke-width="1.3" stroke-dasharray="2,3"/>
-<line x1="501" y1="436" x2="523" y2="436" stroke="#1E2A33" stroke-width="2.4" stroke-linecap="square"/>
+<rect x="316" y="456" width="508" height="16" fill="#EFE9D8"/>
+<line x1="316" y1="461" x2="824" y2="461" stroke="#1E2A33" stroke-width="1.2"/>
+<line x1="316" y1="467" x2="824" y2="467" stroke="#1E2A33" stroke-width="1.2"/>
+<line x1="316" y1="456" x2="316" y2="472" stroke="#1E2A33" stroke-width="1.6"/>
+<line x1="824" y1="456" x2="824" y2="472" stroke="#1E2A33" stroke-width="1.6"/>
+<rect data-zone-mask="1" x="40" y="104" width="368" height="16" rx="2" fill="#EFE9D8"/><text data-zone-label="1" x="46" y="116.5" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.14em">YOUR MACHINE · LICENSED DATA STAYS HERE</text>
+<rect data-zone-mask="1" x="40" y="496" width="267" height="16" rx="2" fill="#EFE9D8"/><text data-zone-label="1" x="46" y="508.5" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.14em">PUBLIC REPO · WHAT GIT HOLDS</text>
+<path data-arrow="grid-ingest" d="M 192,212 L 228,212" fill="none" stroke="#2B5C7E" stroke-width="1.4" marker-end="url(#arrow-blue)"/>
+<path data-arrow="ingest-store" d="M 360,212 L 396,212" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path data-arrow="store-plan" d="M 536,212 L 576,212" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path data-arrow="plan-server" d="M 788,212 L 828,212" fill="none" stroke="#B2321B" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+<path data-arrow="store-server" d="M 516,176 L 516,156 Q 516,148 524,148 L 832,148 Q 840,148 840,156 L 840,176" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path data-arrow="store-throw" d="M 410,264 L 410,328" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path data-arrow="throw-evidence" d="M 356,416 L 356,536" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path data-arrow="plan-evidence" d="M 640,416 L 640,536" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path data-arrow="evidence-server" d="M 672,572 L 800,572 Q 808,572 808,564 L 808,252 Q 808,244 816,244 L 828,244" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path data-arrow="server-coach" d="M 902,264 L 902,328" fill="none" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
+<path data-arrow="blocked-derived" d="M 452,264 L 452,454" fill="none" stroke="#1E2A33" stroke-width="1.3" stroke-dasharray="2,3"/>
+<line x1="441" y1="454" x2="463" y2="454" stroke="#1E2A33" stroke-width="2.6" stroke-linecap="square"/>
 <path data-arrow="blocked-hosted" d="M 948,176 L 948,124" fill="none" stroke="#1E2A33" stroke-width="1.3" stroke-dasharray="2,3"/>
-<line x1="937" y1="124" x2="959" y2="124" stroke="#1E2A33" stroke-width="2.4" stroke-linecap="square"/>
-<rect data-label-mask="store-api" x="648.0" y="120" width="84" height="16" rx="2" fill="#EFE9D8"/>
-<text data-label="store-api" x="690.0" y="132" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">SQL/*.SQL</text>
-<rect data-label-mask="throw-evidence" x="284" y="432.0" width="100" height="16" rx="2" fill="#EFE9D8"/>
-<text data-label="throw-evidence" x="334.0" y="444.0" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">CALIBRATION</text>
-<rect data-label-mask="plan-evidence" x="620" y="380.0" width="116" height="16" rx="2" fill="#EFE9D8"/>
-<text data-label="plan-evidence" x="678.0" y="392.0" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">HELD-OUT TEST</text>
-<rect data-label-mask="evidence-api" x="806" y="528.0" width="76" height="16" rx="2" fill="#EFE9D8"/>
-<text data-label="evidence-api" x="844.0" y="540.0" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">VERDICTS</text>
-<rect data-label-mask="blocked-derived" x="520" y="322.0" width="108" height="16" rx="2" fill="#EFE9D8"/>
-<text data-label="blocked-derived" x="574.0" y="334.0" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">DERIVED DATA</text>
-<rect data-label-mask="blocked-hosted" x="840" y="142.0" width="100" height="16" rx="2" fill="#EFE9D8"/>
-<text data-label="blocked-hosted" x="890.0" y="154.0" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">HOSTED COPY</text>
-<rect data-gate-mask="1" x="534.5" y="443" width="131" height="14" rx="2" fill="#EFE9D8"/><text data-gate="1" x="600" y="454" fill="#1E2A33" font-size="11" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.1em">AGGREGATES ONLY</text>
-<rect data-gate-mask="2" x="468.0" y="473" width="264" height="14" rx="2" fill="#EFE9D8"/><text data-gate="2" x="600" y="484" fill="#4E555B" font-size="11" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle">DATA GUARD · scripts/guard_no_data.py</text>
+<line x1="937" y1="124" x2="959" y2="124" stroke="#1E2A33" stroke-width="2.6" stroke-linecap="square"/>
+<rect data-label-mask="store-server" x="636.0" y="124" width="84" height="16" rx="2" fill="#EFE9D8"/>
+<text data-label="store-server" x="678.0" y="136" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">sql/*.sql</text>
+<rect data-label-mask="throw-evidence" x="248" y="432.0" width="100" height="16" rx="2" fill="#EFE9D8"/>
+<text data-label="throw-evidence" x="298.0" y="444.0" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">CALIBRATION</text>
+<rect data-label-mask="plan-evidence" x="648" y="432.0" width="116" height="16" rx="2" fill="#EFE9D8"/>
+<text data-label="plan-evidence" x="706.0" y="444.0" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">HELD-OUT TEST</text>
+<rect data-label-mask="evidence-server" x="706.0" y="548" width="68" height="16" rx="2" fill="#EFE9D8"/>
+<text data-label="evidence-server" x="740.0" y="560" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">RESULTS</text>
+<rect data-label-mask="blocked-derived" x="460" y="292.0" width="108" height="16" rx="2" fill="#EFE9D8"/>
+<text data-label="blocked-derived" x="514.0" y="304.0" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">DERIVED DATA</text>
+<rect data-label-mask="blocked-hosted" x="848" y="142.0" width="92" height="16" rx="2" fill="#EFE9D8"/>
+<text data-label="blocked-hosted" x="894.0" y="154.0" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">NOT HOSTED</text>
+<rect data-gate-mask="1" x="474.5" y="443" width="91" height="14" rx="2" fill="#EFE9D8"/><text data-gate="1" x="520.0" y="454" fill="#1E2A33" font-size="11" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.1em">DATA GUARD</text>
+<rect data-gate-mask="2" x="432.0" y="473" width="176" height="14" rx="2" fill="#EFE9D8"/><text data-gate="2" x="520.0" y="484" fill="#4E555B" font-size="11" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle">scripts/guard_no_data.py</text>
 <g data-node="grid">
-<rect x="44" y="176" width="156" height="88" rx="6" fill="#EFE9D8"/>
-<rect data-node-rect="grid" x="44" y="176" width="156" height="88" rx="6" fill="rgba(43,92,126,0.08)" stroke="#2B5C7E" stroke-width="1.4"/>
-<rect x="52" y="184" width="60" height="14" rx="2" fill="none" stroke="#2B5C7E" stroke-opacity="0.5" stroke-width="0.8"/>
-<text data-fit="grid" x="82.0" y="194.5" fill="#2B5C7E" font-size="9" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">LICENSED</text>
-<circle cx="166" cy="188" r="2" fill="#2B5C7E"/><circle cx="173" cy="193" r="2" fill="#2B5C7E"/><circle cx="178" cy="187" r="2" fill="#2B5C7E"/><circle cx="183" cy="192" r="2" fill="#2B5C7E"/><circle cx="171" cy="185" r="2" fill="#2B5C7E"/>
-<text data-fit="grid" x="122.0" y="220" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Your GRID clone</text>
-<text data-fit="grid" x="122.0" y="238" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">$STL_DATA_DIR</text>
-<text data-fit="grid" x="122.0" y="254" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">read-only</text>
+<rect x="44" y="176" width="148" height="88" rx="6" fill="#EFE9D8"/>
+<rect data-node-rect="grid" x="44" y="176" width="148" height="88" rx="6" fill="rgba(43,92,126,0.08)" stroke="#2B5C7E" stroke-width="1.4"/>
+<rect x="52" y="184" width="66" height="15" rx="2" fill="none" stroke="#2B5C7E" stroke-opacity="0.5" stroke-width="0.8"/>
+<text data-fit="grid" x="85.0" y="195.5" fill="#2B5C7E" font-size="10" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">LICENSED</text>
+<circle cx="160" cy="189" r="2.1" fill="#2B5C7E"/><circle cx="167" cy="194" r="2.1" fill="#2B5C7E"/><circle cx="172" cy="188" r="2.1" fill="#2B5C7E"/><circle cx="177" cy="193" r="2.1" fill="#2B5C7E"/><circle cx="165" cy="186" r="2.1" fill="#2B5C7E"/>
+<text data-fit="grid" x="118.0" y="222" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Your GRID clone</text>
+<text data-fit="grid" x="118.0" y="240" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">$STL_DATA_DIR</text>
+<text data-fit="grid" x="118.0" y="256" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">read-only</text>
 </g>
 <g data-node="ingest">
-<rect x="244" y="176" width="132" height="88" rx="6" fill="#EFE9D8"/>
-<rect data-node-rect="ingest" x="244" y="176" width="132" height="88" rx="6" fill="#F6F1E3" stroke="#1E2A33" stroke-width="1.0"/>
-<rect x="252" y="184" width="48" height="14" rx="2" fill="none" stroke="#1E2A33" stroke-opacity="0.5" stroke-width="0.8"/>
-<text data-fit="ingest" x="276.0" y="194.5" fill="#1E2A33" font-size="9" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">PYTHON</text>
+<rect x="228" y="176" width="132" height="88" rx="6" fill="#EFE9D8"/>
+<rect data-node-rect="ingest" x="228" y="176" width="132" height="88" rx="6" fill="#F6F1E3" stroke="#1E2A33" stroke-width="1.0"/>
+<rect x="236" y="184" width="52" height="15" rx="2" fill="none" stroke="#1E2A33" stroke-opacity="0.5" stroke-width="0.8"/>
+<text data-fit="ingest" x="262.0" y="195.5" fill="#1E2A33" font-size="10" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">PYTHON</text>
 
-<text data-fit="ingest" x="310.0" y="220" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Ingest</text>
-<text data-fit="ingest" x="310.0" y="238" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">ingest/stream.py</text>
-<text data-fit="ingest" x="310.0" y="254" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">ingest/store.py</text>
+<text data-fit="ingest" x="294.0" y="222" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Ingest</text>
+<text data-fit="ingest" x="294.0" y="240" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">ingest/stream.py</text>
+<text data-fit="ingest" x="294.0" y="256" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">ingest/store.py</text>
 </g>
 <g data-node="store">
-<rect x="420" y="176" width="148" height="88" rx="6" fill="#EFE9D8"/>
-<rect data-node-rect="store" x="420" y="176" width="148" height="88" rx="6" fill="rgba(30,42,51,0.05)" stroke="#5A6066" stroke-width="1.0"/>
-<rect x="428" y="184" width="48" height="14" rx="2" fill="none" stroke="#5A6066" stroke-opacity="0.5" stroke-width="0.8"/>
-<text data-fit="store" x="452.0" y="194.5" fill="#5A6066" font-size="9" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">DUCKDB</text>
+<rect x="396" y="176" width="140" height="88" rx="6" fill="#EFE9D8"/>
+<rect data-node-rect="store" x="396" y="176" width="140" height="88" rx="6" fill="rgba(30,42,51,0.05)" stroke="#5A6066" stroke-width="1.0"/>
+<rect x="404" y="184" width="52" height="15" rx="2" fill="none" stroke="#5A6066" stroke-opacity="0.5" stroke-width="0.8"/>
+<text data-fit="store" x="430.0" y="195.5" fill="#5A6066" font-size="10" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">DUCKDB</text>
 
-<text data-fit="store" x="494.0" y="220" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Derived store</text>
-<text data-fit="store" x="494.0" y="238" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">landfall.duckdb</text>
-<text data-fit="store" x="494.0" y="254" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">outside the repo</text>
+<text data-fit="store" x="466.0" y="222" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Derived store</text>
+<text data-fit="store" x="466.0" y="240" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">landfall.duckdb</text>
+<text data-fit="store" x="466.0" y="256" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">outside the repo</text>
 </g>
 <g data-node="plan">
-<rect x="612" y="176" width="164" height="88" rx="6" fill="#EFE9D8"/>
-<rect data-node-rect="plan" x="612" y="176" width="164" height="88" rx="6" fill="rgba(178,50,27,0.08)" stroke="#B2321B" stroke-width="1.6"/>
-<rect x="620" y="184" width="48" height="14" rx="2" fill="none" stroke="#B2321B" stroke-opacity="0.5" stroke-width="0.8"/>
-<text data-fit="plan" x="644.0" y="194.5" fill="#B2321B" font-size="9" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">PYTHON</text>
-<circle cx="754" cy="191" r="7" fill="none" stroke="#B2321B" stroke-width="1.6"/><circle cx="752" cy="190" r="1.6" fill="#2B5C7E"/><circle cx="755" cy="193" r="1.6" fill="#2B5C7E"/><circle cx="756" cy="188" r="1.6" fill="#2B5C7E"/>
-<text data-fit="plan" x="694.0" y="220" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Clearing plan</text>
-<text data-fit="plan" x="694.0" y="238" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">model/setups.py</text>
-<text data-fit="plan" x="694.0" y="254" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">setups.duckdb</text>
-</g>
-<g data-node="api">
-<rect x="820" y="176" width="156" height="88" rx="6" fill="#EFE9D8"/>
-<rect data-node-rect="api" x="820" y="176" width="156" height="88" rx="6" fill="#F6F1E3" stroke="#1E2A33" stroke-width="1.0"/>
-<rect x="828" y="184" width="54" height="14" rx="2" fill="none" stroke="#1E2A33" stroke-opacity="0.5" stroke-width="0.8"/>
-<text data-fit="api" x="855.0" y="194.5" fill="#1E2A33" font-size="9" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">FASTAPI</text>
+<rect x="576" y="176" width="212" height="240" rx="6" fill="#EFE9D8"/>
+<rect data-node-rect="plan" x="576" y="176" width="212" height="240" rx="6" fill="rgba(178,50,27,0.07)" stroke="#B2321B" stroke-width="1.8"/>
+<rect x="584" y="184" width="52" height="15" rx="2" fill="none" stroke="#B2321B" stroke-opacity="0.5" stroke-width="0.8"/>
+<text data-fit="plan" x="610.0" y="195.5" fill="#B2321B" font-size="10" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">PYTHON</text>
 
-<text data-fit="api" x="898.0" y="220" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Local server</text>
-<text data-fit="api" x="898.0" y="238" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">api/engine.py</text>
-<text data-fit="api" x="898.0" y="254" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">127.0.0.1:3107</text>
+<text data-fit="plan" x="682.0" y="222" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Clearing plan</text>
+<text data-fit="plan" x="682.0" y="240" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">scripts/setups.py</text>
+<text data-fit="plan" x="682.0" y="256" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">model/setups.py</text>
+<rect x="592" y="264" width="180" height="68" rx="3" fill="#F6F1E3" stroke="rgba(30,42,51,0.18)" stroke-width="0.8"/>
+<g stroke="#BDB49B" stroke-opacity="0.45" stroke-width="0.5"><line x1="604" y1="265" x2="604" y2="331"/><line x1="616" y1="265" x2="616" y2="331"/><line x1="628" y1="265" x2="628" y2="331"/><line x1="640" y1="265" x2="640" y2="331"/><line x1="652" y1="265" x2="652" y2="331"/><line x1="664" y1="265" x2="664" y2="331"/><line x1="676" y1="265" x2="676" y2="331"/><line x1="688" y1="265" x2="688" y2="331"/><line x1="700" y1="265" x2="700" y2="331"/><line x1="712" y1="265" x2="712" y2="331"/><line x1="724" y1="265" x2="724" y2="331"/><line x1="736" y1="265" x2="736" y2="331"/><line x1="748" y1="265" x2="748" y2="331"/><line x1="760" y1="265" x2="760" y2="331"/><line x1="593" y1="276" x2="771" y2="276"/><line x1="593" y1="288" x2="771" y2="288"/><line x1="593" y1="300" x2="771" y2="300"/><line x1="593" y1="312" x2="771" y2="312"/><line x1="593" y1="324" x2="771" y2="324"/></g>
+<circle cx="709.2" cy="313.8" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
+<circle cx="668.8" cy="309.2" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
+<circle cx="711.4" cy="320.5" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
+<circle cx="609.8" cy="317.9" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
+<circle cx="757.8" cy="289.4" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
+<circle cx="620.4" cy="286.4" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
+<circle cx="744.9" cy="288.8" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
+<circle cx="613.5" cy="272.8" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
+<circle cx="709.5" cy="273.9" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
+<circle cx="752.9" cy="323.6" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
+<circle cx="630.8" cy="284.2" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
+<circle cx="662.6" cy="288.3" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
+<circle cx="713.3" cy="279.8" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
+<circle cx="644.5" cy="284.8" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
+<circle cx="650.4" cy="275.9" r="1.7" fill="#8FA3B0" fill-opacity="0.85"/>
+<circle cx="629.9" cy="301.4" r="1.8" fill="#2B5C7E"/>
+<circle cx="629.5" cy="297.0" r="1.8" fill="#2B5C7E"/>
+<circle cx="632.0" cy="302.7" r="1.8" fill="#2B5C7E"/>
+<circle cx="630.4" cy="296.8" r="1.8" fill="#2B5C7E"/>
+<circle cx="626.6" cy="296.2" r="1.8" fill="#2B5C7E"/>
+<circle cx="630" cy="300" r="10" fill="none" stroke="#B2321B" stroke-width="1.6"/>
+<circle cx="620" cy="289" r="5.5" fill="#B2321B"/><text x="620" y="291.6" fill="#F6F1E3" font-size="7.5" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif" font-style="italic" text-anchor="middle">1</text>
+<circle cx="687.0" cy="288.5" r="1.8" fill="#2B5C7E"/>
+<circle cx="683.7" cy="285.4" r="1.8" fill="#2B5C7E"/>
+<circle cx="681.2" cy="289.9" r="1.8" fill="#2B5C7E"/>
+<circle cx="682.6" cy="288.8" r="1.8" fill="#2B5C7E"/>
+<circle cx="681.5" cy="283.3" r="1.8" fill="#2B5C7E"/>
+<circle cx="684" cy="288" r="10" fill="none" stroke="#B2321B" stroke-width="1.6"/>
+<circle cx="674" cy="277" r="5.5" fill="#B2321B"/><text x="674" y="279.6" fill="#F6F1E3" font-size="7.5" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif" font-style="italic" text-anchor="middle">2</text>
+<circle cx="739.6" cy="305.4" r="1.8" fill="#2B5C7E"/>
+<circle cx="737.3" cy="305.6" r="1.8" fill="#2B5C7E"/>
+<circle cx="737.7" cy="305.9" r="1.8" fill="#2B5C7E"/>
+<circle cx="740.5" cy="303.1" r="1.8" fill="#2B5C7E"/>
+<circle cx="741.1" cy="303.0" r="1.8" fill="#2B5C7E"/>
+<circle cx="738" cy="306" r="10" fill="none" stroke="#B2321B" stroke-width="1.6"/>
+<circle cx="728" cy="295" r="5.5" fill="#B2321B"/><text x="728" y="297.6" fill="#F6F1E3" font-size="7.5" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif" font-style="italic" text-anchor="middle">3</text>
+<text data-fit="plan" x="772" y="345" fill="#5F6366" font-size="10" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="end">schematic · not GRID data</text>
+<text data-fit="plan" x="592" y="372" fill="#1E2A33" font-size="21" font-style="italic" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif">24.4%</text>
+<text data-fit="plan" x="658" y="371" fill="#4E555B" font-size="12" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">learned on</text>
+<text data-fit="plan" x="592" y="398" fill="#B2321B" font-size="21" font-style="italic" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif">18.1%</text>
+<text data-fit="plan" x="658" y="397" fill="#4E555B" font-size="12" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">held out</text>
+<text data-fit="plan" x="772" y="371" fill="#5F6366" font-size="10" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="end">post-plant</text>
+<text data-fit="plan" x="772" y="397" fill="#5F6366" font-size="10" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="end">shock bolt</text>
+</g>
+<g data-node="server">
+<rect x="828" y="176" width="148" height="88" rx="6" fill="#EFE9D8"/>
+<rect data-node-rect="server" x="828" y="176" width="148" height="88" rx="6" fill="#F6F1E3" stroke="#1E2A33" stroke-width="1.0"/>
+<rect x="836" y="184" width="59" height="15" rx="2" fill="none" stroke="#1E2A33" stroke-opacity="0.5" stroke-width="0.8"/>
+<text data-fit="server" x="865.5" y="195.5" fill="#1E2A33" font-size="10" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">FASTAPI</text>
+
+<text data-fit="server" x="902.0" y="222" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Local server</text>
+<text data-fit="server" x="902.0" y="240" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">api/engine.py</text>
+<text data-fit="server" x="902.0" y="256" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">127.0.0.1:3107</text>
 </g>
 <g data-node="throw">
-<rect x="316" y="328" width="156" height="88" rx="6" fill="#EFE9D8"/>
-<rect data-node-rect="throw" x="316" y="328" width="156" height="88" rx="6" fill="rgba(30,42,51,0.02)" stroke="rgba(30,42,51,0.55)" stroke-width="1.0" stroke-dasharray="4,3"/>
-<rect x="324" y="336" width="48" height="14" rx="2" fill="none" stroke="#4E555B" stroke-opacity="0.5" stroke-width="0.8"/>
-<text data-fit="throw" x="348.0" y="346.5" fill="#4E555B" font-size="9" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">PYTHON</text>
+<rect x="280" y="328" width="156" height="88" rx="6" fill="#EFE9D8"/>
+<rect data-node-rect="throw" x="280" y="328" width="156" height="88" rx="6" fill="rgba(30,42,51,0.02)" stroke="rgba(30,42,51,0.55)" stroke-width="1.0" stroke-dasharray="4,3"/>
+<rect x="288" y="336" width="52" height="15" rx="2" fill="none" stroke="#4E555B" stroke-opacity="0.5" stroke-width="0.8"/>
+<text data-fit="throw" x="314.0" y="347.5" fill="#4E555B" font-size="10" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">PYTHON</text>
 
-<text data-fit="throw" x="394.0" y="372" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Throw model</text>
-<text data-fit="throw" x="394.0" y="390" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">model/throw.py</text>
-<text data-fit="throw" x="394.0" y="406" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">model/calibrate.py</text>
-<g transform="rotate(-5 440 326)"><rect x="410" y="317" width="64" height="18" rx="2" fill="#EFE9D8" stroke="#8A5D0C" stroke-width="1.4"/><text data-stamp="1" x="442" y="330" fill="#8A5D0C" font-size="10" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.1em">GATE FAIL</text></g>
+<text data-fit="throw" x="358.0" y="374" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Throw model</text>
+<text data-fit="throw" x="358.0" y="392" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">model/throw.py</text>
+<text data-fit="throw" x="358.0" y="408" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">model/calibrate.py</text>
+<g transform="rotate(-5 390 348)"><rect x="358" y="338" width="66" height="19" rx="2" fill="#EFE9D8" stroke="#8A5D0C" stroke-width="1.4"/><text data-stamp="1" x="391" y="352" fill="#8A5D0C" font-size="11" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.1em">GATE FAIL</text></g>
 </g>
 <g data-node="coach">
-<rect x="820" y="328" width="156" height="104" rx="6" fill="#EFE9D8"/>
-<rect data-node-rect="coach" x="820" y="328" width="156" height="104" rx="6" fill="#F6F1E3" stroke="#1E2A33" stroke-width="1.0"/>
-<rect x="828" y="336" width="42" height="14" rx="2" fill="none" stroke="#1E2A33" stroke-opacity="0.5" stroke-width="0.8"/>
-<text data-fit="coach" x="849.0" y="346.5" fill="#1E2A33" font-size="9" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">REACT</text>
+<rect x="828" y="328" width="148" height="104" rx="6" fill="#EFE9D8"/>
+<rect data-node-rect="coach" x="828" y="328" width="148" height="104" rx="6" fill="#F6F1E3" stroke="#1E2A33" stroke-width="1.0"/>
+<rect x="836" y="336" width="45" height="15" rx="2" fill="none" stroke="#1E2A33" stroke-opacity="0.5" stroke-width="0.8"/>
+<text data-fit="coach" x="858.5" y="347.5" fill="#1E2A33" font-size="10" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">REACT</text>
 
-<text data-fit="coach" x="898.0" y="372" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Coach app</text>
-<text data-fit="coach" x="898.0" y="390" fill="#4E555B" font-size="12" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Scout an opponent</text>
-<text data-fit="coach" x="898.0" y="406" fill="#4E555B" font-size="12" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Self-scout Cloud9 GC</text>
-<text data-fit="coach" x="898.0" y="422" fill="#4E555B" font-size="12" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Calibration</text>
+<text data-fit="coach" x="902.0" y="374" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Coach app</text>
+<text data-fit="coach" x="902.0" y="392" fill="#4E555B" font-size="12" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Scout an opponent</text>
+<text data-fit="coach" x="902.0" y="408" fill="#4E555B" font-size="12" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Self-scout Cloud9 GC</text>
+<text data-fit="coach" x="902.0" y="424" fill="#4E555B" font-size="12" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Calibration</text>
 </g>
 <g data-node="evidence">
-<rect x="364" y="536" width="412" height="72" rx="6" fill="#EFE9D8"/>
-<rect data-node-rect="evidence" x="364" y="536" width="412" height="72" rx="6" fill="rgba(30,42,51,0.05)" stroke="#5A6066" stroke-width="1.0"/>
-<rect x="372" y="544" width="35" height="14" rx="2" fill="none" stroke="#5A6066" stroke-opacity="0.5" stroke-width="0.8"/>
-<text data-fit="evidence" x="389.5" y="554.5" fill="#5A6066" font-size="9" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">JSON</text>
+<rect x="200" y="536" width="472" height="72" rx="6" fill="#EFE9D8"/>
+<rect data-node-rect="evidence" x="200" y="536" width="472" height="72" rx="6" fill="rgba(30,42,51,0.05)" stroke="#5A6066" stroke-width="1.0"/>
+<rect x="208" y="544" width="38" height="15" rx="2" fill="none" stroke="#5A6066" stroke-opacity="0.5" stroke-width="0.8"/>
+<text data-fit="evidence" x="227.0" y="555.5" fill="#5A6066" font-size="10" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.08em">JSON</text>
 
-<text data-fit="evidence" x="570.0" y="576" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Aggregate evidence</text>
-<text data-fit="evidence" x="570.0" y="594" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">evidence/*.json · counts, rates, distances · no rows</text>
+<text data-fit="evidence" x="436.0" y="576" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Aggregate evidence</text>
+<text data-fit="evidence" x="436.0" y="594" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">evidence/*.json · counts, rates, distances · no rows</text>
 </g>
-<text data-callout="1" x="44" y="344" fill="#1E2A33" font-size="14" font-style="italic" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif">
-<tspan x="44" dy="0">Shock bolt: a 7.22 m median miss</tspan>
-<tspan x="44" dy="18">on held-out series, against 7.07 m</tspan>
-<tspan x="44" dy="18">for a constant-range guess. It</tspan>
-<tspan x="44" dy="18">failed its own pre-registered gate,</tspan>
-<tspan x="44" dy="18">so the app never draws a landing.</tspan>
+<text data-callout="1" x="44" y="338" fill="#1E2A33" font-size="14" font-style="italic" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif">
+<tspan x="44" dy="0">Shock bolt: 7.22 m median miss</tspan>
+<tspan x="44" dy="18">to the damage proxy on held-out</tspan>
+<tspan x="44" dy="18">series, against 7.07 m for a</tspan>
+<tspan x="44" dy="18">constant-range guess. Gate failed,</tspan>
+<tspan x="44" dy="18">so no landing is drawn.</tspan>
 </text>
-<path data-leader="1" d="M 276,372 Q 296.0,372 316,372" fill="none" stroke="rgba(30,42,51,0.45)" stroke-width="1" stroke-dasharray="4,3"/><circle cx="316" cy="372" r="2.2" fill="#1E2A33"/>
-<text data-callout="1" x="44" y="552" fill="#1E2A33" font-size="14" font-style="italic" font-family="'Newsreader', 'Iowan Old Style', Georgia, serif">
-<tspan x="44" dy="0">Git holds code, docs, synthetic test</tspan>
-<tspan x="44" dy="18">fixtures and these aggregates. The</tspan>
-<tspan x="44" dy="18">commit hook refuses data, database</tspan>
-<tspan x="44" dy="18">and fitted-parameter files.</tspan>
-</text>
-<line x1="32" y1="664" x2="992" y2="664" stroke="#1E2A33" stroke-opacity="0.18" stroke-width="0.8"/>
-<text x="44" y="684" fill="#4E555B" font-size="11" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.14em">KEY</text>
-<circle cx="96" cy="680" r="3.4" fill="#2B5C7E"/><circle cx="104" cy="677" r="2.2" fill="#2B5C7E"/>
-<text data-legend="1" x="130" y="684" fill="#1E2A33" font-size="11" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">given by GRID</text>
-<circle cx="241" cy="680" r="6.5" fill="none" stroke="#B2321B" stroke-width="1.6"/>
-<text data-legend="1" x="269" y="684" fill="#1E2A33" font-size="11" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">landfall’s call</text>
-<line x1="386" y1="680" x2="410" y2="680" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
-<text data-legend="1" x="420" y="684" fill="#1E2A33" font-size="11" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">data flow</text>
-<line x1="500" y1="680" x2="516" y2="680" stroke="#1E2A33" stroke-width="1.3" stroke-dasharray="2,3"/><line x1="518" y1="672" x2="518" y2="688" stroke="#1E2A33" stroke-width="2.4"/>
-<text data-legend="1" x="534" y="684" fill="#1E2A33" font-size="11" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">blocked route</text>
-<line x1="639" y1="680" x2="665" y2="680" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2" stroke-dasharray="10,6"/><line x1="647" y1="680" x2="647" y2="686" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
-<text data-legend="1" x="673" y="684" fill="#1E2A33" font-size="11" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">licence boundary</text>
-<rect x="796" y="673" width="24" height="14" rx="3" fill="none" stroke="rgba(30,42,51,0.55)" stroke-dasharray="4,3"/>
-<text data-legend="1" x="830" y="684" fill="#1E2A33" font-size="11" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">measured, not served</text>
-<text x="44" y="728" fill="#5F6366" font-size="10" font-family="'DM Mono', ui-monospace, Menlo, monospace">Every monospace label is a path or a name you can grep in this repo · docs/architecture.html</text>
+<path data-leader="1" d="M 262,372 L 280,372" fill="none" stroke="rgba(30,42,51,0.45)" stroke-width="1" stroke-dasharray="4,3"/><circle cx="280" cy="372" r="2.2" fill="#1E2A33"/>
+<rect data-node-rect="note" x="820" y="544" width="156" height="64" rx="2" fill="#F6F1E3" stroke="rgba(30,42,51,0.4)" stroke-width="0.8"/><rect x="823" y="547" width="150" height="58" rx="1" fill="none" stroke="rgba(30,42,51,0.18)" stroke-width="0.6"/><text data-fit="note" x="832" y="564" fill="#4E555B" font-size="10" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.14em">JUDGE PATH</text><text data-fit="note" x="832" y="582" fill="#1E2A33" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500">make demo</text><text data-fit="note" x="832" y="598" fill="#4E555B" font-size="11" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">143.2 s after install</text>
+<line x1="32" y1="666" x2="992" y2="666" stroke="#1E2A33" stroke-opacity="0.18" stroke-width="0.8"/>
+<text x="44" y="688" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.14em">KEY</text>
+<circle cx="94" cy="682" r="2.1" fill="#2B5C7E"/><circle cx="101" cy="687" r="2.1" fill="#2B5C7E"/><circle cx="106" cy="681" r="2.1" fill="#2B5C7E"/><circle cx="111" cy="686" r="2.1" fill="#2B5C7E"/><circle cx="99" cy="679" r="2.1" fill="#2B5C7E"/>
+<text data-legend="1" x="124" y="688" fill="#1E2A33" font-size="11" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">given by GRID</text>
+<circle cx="230" cy="684" r="7" fill="none" stroke="#B2321B" stroke-width="1.6"/>
+<text data-legend="1" x="252" y="688" fill="#1E2A33" font-size="11" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">landfall’s call</text>
+<line x1="360" y1="684" x2="384" y2="684" stroke="#5A6066" stroke-width="1.2" marker-end="url(#arrow)"/>
+<text data-legend="1" x="392" y="688" fill="#1E2A33" font-size="11" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">data flow</text>
+<line x1="465" y1="684" x2="483" y2="684" stroke="#1E2A33" stroke-width="1.3" stroke-dasharray="2,3"/><line x1="485" y1="676" x2="485" y2="692" stroke="#1E2A33" stroke-width="2.6"/>
+<text data-legend="1" x="497" y="688" fill="#1E2A33" font-size="11" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">blocked route</text>
+<line x1="593" y1="684" x2="619" y2="684" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2" stroke-dasharray="10,6"/><line x1="601" y1="684" x2="601" y2="690" stroke="#1E2A33" stroke-opacity="0.62" stroke-width="1.2"/>
+<text data-legend="1" x="625" y="688" fill="#1E2A33" font-size="11" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">licence boundary</text>
+<rect x="739" y="677" width="24" height="14" rx="3" fill="none" stroke="rgba(30,42,51,0.55)" stroke-dasharray="4,3"/>
+<text data-legend="1" x="771" y="688" fill="#1E2A33" font-size="11" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">measured, never on the map</text>
 </svg>
 </div>
-<p class="note">Read it left to right: GRID gives where each ability was cast from (blue); landfall calls the usual spots
-to clear (red). The dashed line is the licence boundary. Arrows cross it only at the data guard, and what crosses is
-aggregate JSON: the guard refuses data, database and fitted-parameter files, the derived folders, and any file over 5 MB.</p>
+<p class="note">Blue is what GRID gives (where each ability was cast from); red is landfall’s call (the usual spots to clear), scored on series it never saw. The dashed line is the licence boundary. Arrows cross it only at the data guard, and what crosses is aggregate JSON: the guard refuses data, database and fitted-parameter file types, the derived folders, and any file over 5 MB.</p>
 <h2>Where each box lives</h2>
 <table>
-<tr><th>Your GRID clone</th><td><code>$STL_DATA_DIR</code> (val/, val-ability-supplements/, meta/), read only; <code>ingest/config.py</code> refuses a path inside this repo</td></tr>
-<tr><th>Ingest</th><td><code>ingest/stream.py</code> (zstd JSON-Lines, line by line), <code>ingest/store.py</code>, <code>scripts/day0/</code> (per-series extract cache, outside the repo)</td></tr>
-<tr><th>Derived store</th><td><code>$LANDFALL_DERIVED_DIR/landfall.duckdb</code> (default <code>~/Data/landfall-derived</code>)</td></tr>
-<tr><th>Throw model</th><td><code>model/throw.py</code>, <code>model/calibrate.py</code>, <code>model/evidence.py</code>, <code>scripts/calibrate.py</code> → <code>evidence/calibration.json</code>; protocol and result in <code>docs/CALIBRATION.md</code></td></tr>
-<tr><th>Clearing plan</th><td><code>model/setups.py</code>, <code>scripts/setups.py</code> → <code>setups.duckdb</code> (outside the repo) + <code>evidence/setups.json</code>; protocol in <code>docs/SETUPS.md</code></td></tr>
-<tr><th>Local server</th><td><code>api/app.py</code> (binds 127.0.0.1, port 3107), <code>api/engine.py</code> (recomputes the plan and refuses to draw if it differs from the stored table), <code>api/store.py</code> + the named queries in <code>sql/</code>, <code>model/selfscout.py</code></td></tr>
+<tr><th>Your GRID clone</th><td><code>$STL_DATA_DIR</code> (<code>val/</code>, <code>val-ability-supplements/</code>, <code>meta/</code> of the official starter), read only; <code>ingest/config.py</code> refuses a data or derived path inside this repo</td></tr>
+<tr><th>Ingest</th><td><code>ingest/stream.py</code> (zstd JSON-Lines, line by line, errors scrubbed), <code>ingest/store.py</code>, <code>scripts/day0/</code> (per-series extract cache, outside the repo)</td></tr>
+<tr><th>Derived store</th><td><code>$LANDFALL_DERIVED_DIR/landfall.duckdb</code> (default <code>~/Data/landfall-derived</code>), outside the repo</td></tr>
+<tr><th>Clearing plan</th><td><code>model/setups.py</code> (origin spots, greedy cover, held-out test), <code>scripts/setups.py</code> → <code>setups.duckdb</code> (outside the repo) + <code>evidence/setups.json</code>; protocol in <code>docs/SETUPS.md</code>. The plate's 24.4% → 18.1% is the league plan for post-plant Sova shock bolt, all maps and sides pooled: the share of team-rounds thrown from its ≤ 3 usual spots, on the series folds it learned from, then on the held-out fold (3,297 held-out team-rounds, 569 series). The map in the plate is a schematic, not GRID data</td></tr>
+<tr><th>Throw model</th><td><code>model/throw.py</code>, <code>model/calibrate.py</code>, <code>model/evidence.py</code>, <code>scripts/calibrate.py</code> → <code>evidence/calibration.json</code>; pre-registered protocol and result in <code>docs/CALIBRATION.md</code>. It failed its gate, so its results appear on the Calibration tab and never on the map</td></tr>
+<tr><th>Local server</th><td><code>api/app.py</code> (one process for <code>/api/*</code> and the built UI, binds 127.0.0.1, port 3107), <code>api/engine.py</code> (recomputes the plan and refuses to draw if it differs from the stored table), <code>api/store.py</code> + the named queries in <code>sql/</code>, <code>model/selfscout.py</code>; reads team names from <code>meta/teams.csv</code> in your clone at run time</td></tr>
 <tr><th>Coach app</th><td><code>web/src/App.tsx</code> (the three tabs), <code>web/src/Chart.tsx</code>, <code>web/src/Calibration.tsx</code>; prebuilt in <code>web/dist</code></td></tr>
-<tr><th>Aggregate evidence</th><td><code>evidence/*.json</code>: counts, rates, distances, run times; fitted parameters stay in the derived store</td></tr>
-<tr><th>Data guard</th><td><code>scripts/guard_no_data.py</code> (pre-commit, installed by <code>make setup</code>), <code>.gitignore</code>, <code>.pre-commit-config.yaml</code></td></tr>
+<tr><th>Aggregate evidence</th><td><code>evidence/*.json</code>: counts, rates, distances, run times; the throw model's fitted parameter values stay in the derived store</td></tr>
+<tr><th>Data guard</th><td><code>scripts/guard_no_data.py</code> (pre-commit hook, installed by <code>make setup</code>; also <code>.pre-commit-config.yaml</code>) and <code>.gitignore</code>. It checks file names and sizes, not contents</td></tr>
 </table>
 <h2>Left out of the drawing</h2>
 <ul>
-<li><code>make demo</code> (<code>scripts/demo.py</code>) runs the same stages on a rule-selected subset and writes everything, its evidence included, to <code>$LANDFALL_DEMO_DIR</code>, outside the repo.</li>
+<li><code>make demo</code> (<code>scripts/demo.py</code>) runs the same stages on a rule-selected subset and writes its data outputs, its evidence included, to <code>$LANDFALL_DEMO_DIR</code>, outside the repo.</li>
 <li>The nested error ellipses (<code>model/ellipse.py</code> → <code>evidence/ellipse.json</code>, shown on the Calibration tab) and the post-hoc range curve (<code>model/rangecurve.py</code> → <code>evidence/calibration_v2_posthoc.json</code>) take the throw model’s path: aggregates into <code>evidence/</code>, nothing drawn on the map.</li>
+<li>The server's run-time read of <code>meta/teams.csv</code> from your clone (team names; how the self-scout finds Cloud9 GC).</li>
 <li>Day-0 checks (<code>scripts/day0/checks.py</code>), the timing summary and the tests (synthetic fixtures in <code>tests/fixtures/synth.py</code>).</li>
 </ul>
 </div>

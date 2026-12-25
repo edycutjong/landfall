@@ -1,0 +1,29 @@
+# Architecture, as built
+
+<img src="architecture.png" alt="landfall architecture as built: your GRID clone streams into a derived DuckDB store outside the repo; the clearing plan (red, scored on held-out series: 24.4% learned on, 18.1% held out) and the throw model (stamped GATE FAIL, so no landing is drawn) read it; a local FastAPI server on 127.0.0.1:3107 serves the coach app, with no hosted copy; of the data, only aggregate evidence/*.json crosses the data guard into the repo." width="100%">
+
+Blue is what GRID gives (where each ability was cast from); red is landfall’s call (the usual spots to clear), scored on series it never saw. The dashed line is the licence boundary. Arrows cross it only at the data guard, and what crosses is aggregate JSON: the guard refuses data, database and fitted-parameter file types, the derived folders, and any file over 5 MB.
+
+## Where each box lives
+
+| Box | Files |
+|---|---|
+| **Your GRID clone** | `$STL_DATA_DIR` (`val/`, `val-ability-supplements/`, `meta/` of the official starter), read only; `ingest/config.py` refuses a data or derived path inside this repo |
+| **Ingest** | `ingest/stream.py` (zstd JSON-Lines, line by line, errors scrubbed), `ingest/store.py`, `scripts/day0/` (per-series extract cache, outside the repo) |
+| **Derived store** | `$LANDFALL_DERIVED_DIR/landfall.duckdb` (default `~/Data/landfall-derived`), outside the repo |
+| **Clearing plan** | `model/setups.py` (origin spots, greedy cover, held-out test), `scripts/setups.py` → `setups.duckdb` (outside the repo) + `evidence/setups.json`; protocol in `docs/SETUPS.md`. The plate's 24.4% → 18.1% is the league plan for post-plant Sova shock bolt, all maps and sides pooled: the share of team-rounds thrown from its ≤ 3 usual spots, on the series folds it learned from, then on the held-out fold (3,297 held-out team-rounds, 569 series). The map in the plate is a schematic, not GRID data |
+| **Throw model** | `model/throw.py`, `model/calibrate.py`, `model/evidence.py`, `scripts/calibrate.py` → `evidence/calibration.json`; pre-registered protocol and result in `docs/CALIBRATION.md`. It failed its gate, so its results appear on the Calibration tab and never on the map |
+| **Local server** | `api/app.py` (one process for `/api/*` and the built UI, binds 127.0.0.1, port 3107), `api/engine.py` (recomputes the plan and refuses to draw if it differs from the stored table), `api/store.py` + the named queries in `sql/`, `model/selfscout.py`; reads team names from `meta/teams.csv` in your clone at run time |
+| **Coach app** | `web/src/App.tsx` (the three tabs), `web/src/Chart.tsx`, `web/src/Calibration.tsx`; prebuilt in `web/dist` |
+| **Aggregate evidence** | `evidence/*.json`: counts, rates, distances, run times; the throw model's fitted parameter values stay in the derived store |
+| **Data guard** | `scripts/guard_no_data.py` (pre-commit hook, installed by `make setup`; also `.pre-commit-config.yaml`) and `.gitignore`. It checks file names and sizes, not contents |
+
+## Left out of the drawing
+
+- `make demo` (`scripts/demo.py`) runs the same stages on a rule-selected subset and writes its data outputs, its evidence included, to `$LANDFALL_DEMO_DIR`, outside the repo.
+- The nested error ellipses (`model/ellipse.py` → `evidence/ellipse.json`, shown on the Calibration tab) and the post-hoc range curve (`model/rangecurve.py` → `evidence/calibration_v2_posthoc.json`) take the throw model’s path: aggregates into `evidence/`, nothing drawn on the map.
+- The server's run-time read of `meta/teams.csv` from your clone (team names; how the self-scout finds Cloud9 GC).
+- Day-0 checks (`scripts/day0/checks.py`), the timing summary and the tests (synthetic fixtures in `tests/fixtures/synth.py`).
+
+The drawing's source is [`architecture.html`](architecture.html) (open it in a browser); `architecture.png` is its SVG
+rendered at 2x and compressed losslessly with oxipng.

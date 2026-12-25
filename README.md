@@ -81,10 +81,11 @@ attribution or clustering result existed ([`docs/DAY0.md`](docs/DAY0.md); figure
 
 ## Architecture
 
-<a href="docs/architecture.html"><img src="docs/architecture.png" alt="landfall architecture as built: your GRID clone is streamed by ingest/ into a derived DuckDB store outside the repo; the clearing plan (model/setups.py) and the throw model read it; a local FastAPI server on 127.0.0.1:3107 serves the coach app; only aggregate evidence/*.json passes the data guard into the repo, while derived data and a hosted copy are blocked; the throw model carries a GATE FAIL stamp because it missed its pre-registered bar, so no landing is drawn." width="100%"></a>
+<a href="docs/ARCHITECTURE.md"><img src="docs/architecture.png" alt="landfall architecture as built: your GRID clone streams into a derived DuckDB store outside the repo; the clearing plan (red, scored on held-out series: 24.4% learned on, 18.1% held out) and the throw model (stamped GATE FAIL, so no landing is drawn) read it; a local FastAPI server on 127.0.0.1:3107 serves the coach app, with no hosted copy; of the data, only aggregate evidence/*.json crosses the data guard into the repo." width="100%"></a>
 
-Each monospace label in the drawing is a path or a name you can grep in this repo;
-[`docs/architecture.html`](docs/architecture.html) lists the files behind each box and what the drawing leaves out.
+Blue is what GRID gives; red is landfall's call, scored on series it never saw. The throw model failed its pre-registered
+gate, so no landing is drawn. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) lists the files behind each box and what the
+drawing leaves out.
 
 ## Data licence boundary
 
