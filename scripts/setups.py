@@ -32,6 +32,9 @@ from model import scoring
 from model import setups as S
 
 VERDICT_ABILITIES = ("shock-bolt", "snake-bite")
+# docs/SETUPS.md addendum B: the placeables Cloud9 named first. League card only, before the plant only, no verdict here.
+PLACEABLE_ABILITIES = ("trapwire", "alarmbot", "shear", "trademark")
+PLACEABLE_PHASES = ("pre",)
 PHASES = ("post", "pre")
 N_FOLDS = 5
 N_NULL = 20
@@ -278,12 +281,12 @@ def evaluate_league_scope(d, idx: np.ndarray, folds: np.ndarray, *, r_cm: float 
 
 
 def run_league(d, scopes: dict[tuple, np.ndarray], folds: np.ndarray, abilities: list[str], *,
-               n_boot: int = N_BOOT) -> tuple[dict[str, Any], dict[tuple, dict[str, Any]]]:
+               n_boot: int = N_BOOT, phases: tuple[str, ...] = PHASES) -> tuple[dict[str, Any], dict[tuple, dict[str, Any]]]:
     """Pooled and per-scope held-out league hit rates. Per-scope dicts are also used by the product tables."""
     out: dict[str, Any] = {}
     per_scope: dict[tuple, dict[str, Any]] = {}
     for ab in abilities:
-        for ph in PHASES:
+        for ph in phases:
             pooled: list[tuple] = []
             tr_cov = tr_all = 0
             scope_out = []
@@ -645,6 +648,10 @@ def main(argv: list[str] | None = None) -> int:
     if "league" in parts:
         tp = time.time()
         res["league"], held = run_league(d, all_scopes, folds, verdict_ab, n_boot=a.n_boot)
+        placed = [x for x in PLACEABLE_ABILITIES if x not in verdict_ab]
+        lg, hd = run_league(d, scope_index(d, set(placed)), folds, placed, n_boot=a.n_boot, phases=PLACEABLE_PHASES)
+        res["league"].update(lg)
+        held.update(hd)
         done("league", tp)
     if "product" in parts:
         tp = time.time()

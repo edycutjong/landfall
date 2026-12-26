@@ -1,4 +1,4 @@
-"""Timing card aggregates (docs/SETUPS.md, "What the product shows"): when the verdict abilities are thrown, MEASURED
+"""Timing card aggregates (docs/SETUPS.md, "What the product shows"): when the abilities on the league card are used, MEASURED
 from the feed, never from a model's flight time.
 
     uv run python -m scripts.timing_summary
@@ -77,9 +77,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     con = duckdb.connect(str(db), read_only=True)
     d = run.load(con)
-    abilities = run.VERDICT_ABILITIES
+    abilities = run.VERDICT_ABILITIES   # damage timing: only these have an attribution gate
     res: dict[str, Any] = {"protocol": "docs/SETUPS.md (timing card: measured, not modelled)",
-                           "cast_time": cast_times(d, abilities)}
+                           "cast_time": cast_times(d, abilities + run.PLACEABLE_ABILITIES)}
     dmg = run.first_damage(con, abilities)
     ab_of = {}
     for i in range(len(d["ability"])):
