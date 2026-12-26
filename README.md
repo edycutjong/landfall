@@ -16,7 +16,9 @@ dependency install (1 s on a warm uv cache), from a clean clone on our machine (
 
 <p align="center">
   <img src="docs/broll.gif" alt="landfall on an invented league: the plant clock replays, the casts settle, and three red rings mark the spots to clear" width="100%">
-  <br><sub>Recorded on <code>make demo-synthetic</code>: invented data, not GRID. No number in this loop is a real result.</sub>
+  <br><sub>Recorded on <code>make demo-synthetic</code>: invented data, not GRID. No number or verdict in this loop is a real result.
+  On GRID data, held-out tests found no team habit for post-plant snake bite (team 7.7%, league 7.5%, 979 rounds;
+  <a href="docs/SETUPS.md">SETUPS.md</a>).</sub>
 </p>
 
 ## Status
