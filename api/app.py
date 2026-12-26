@@ -1,7 +1,7 @@
 """landfall API + UI: one process on PORT (3107) serving ``/api/*`` and the built UI in ``web/dist``.
 
-Read-only. Run with ``make app`` (builds the UI, then starts uvicorn). Data never leaves this machine: the API binds to
-127.0.0.1 and reads the derived store outside the repo.
+Read-only. Run with ``make app`` (builds the UI, then starts uvicorn). The API binds to 127.0.0.1 and reads the
+derived store outside the repo; the hosted demo is a saved copy of its answers (scripts/export_static.py).
 """
 
 from __future__ import annotations

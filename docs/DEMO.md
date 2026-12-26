@@ -20,35 +20,35 @@ while the spots it draws come from your subset.
 make demo-synthetic
 ```
 
-The same app (its Setup habits tab stays empty: invented data has no setup utility) and the same pipeline from `store` onward, on an invented league (a `generate` step replaces
+The same app (its Setup habits tab stays empty: that check was run on GRID data only) and the same pipeline from `store` onward, on an invented league (a `generate` step replaces
 `select`, and every invented series is loaded). `tests/fixtures/synth.py` (`build_league`) writes a fake starter
 (60 series, two invented two-site maps, eight invented teams) into `~/Data/landfall-derived/synthetic` (or
 `LANDFALL_SYNTH_DIR`), and the pipeline reads only that: `STL_DATA_DIR` is overridden, so no GRID file is read. A
 permanent "SYNTHETIC DATA — not GRID" strip sits above the app, a stamp sits on the chart, and the self-scout team is
 "Home (synthetic)", never Cloud9 GC. Every number it shows is invented and says nothing about any real team. It
-regenerates on every run (deterministic); a clean run served in 30.2 s on an Apple Silicon Mac (10 CPUs),
+regenerates on every run (deterministic); a clean run served in 35.3 s on an Apple Silicon Mac (10 CPUs),
 dependency install not included (`evidence/bench_synthetic.json`). The README b-roll (`docs/broll.gif`) is recorded
 from this mode: two real presses of "Replay the plant clock"; the camera moves are crops of the real screen, and the
 pointer (headless Chrome draws none) and the caption bar under the frame are added for the clip.
 
 ## Measured
 
-A clean clone from GitHub, run in a scratch folder with a fresh demo folder, on 26 Dec 2026
+One run with a fresh, empty demo folder on 27 Dec 2026, after the placeables were added
 ([`evidence/bench.json`](../evidence/bench.json)):
 
 | Stage | What it does | Seconds |
 |---|---|---|
-| select | applies the subset rule below; decompresses only the candidate series (62 of 856), 8 processes | 65.6 |
-| store | builds the derived DuckDB store for those 62 series | 6.6 |
-| setups | held-out setups test, league plans and team plans (`scripts/setups.py`, parts verdict, league, product) | 43.2 |
-| timing | cast-time summary | 1.5 |
-| calibrate | throw-model calibration on the subset | 16.7 |
-| ellipse | 68/90% error-ellipse coverage on the subset | 7.4 |
-| serve | API + UI up, canned view V1 answering | 1.8 |
-| **total** | **pipeline start to served, excluding install** | **143.2** (budget 600) |
+| select | applies the subset rule below; decompresses only the candidate series (62 of 856), 8 processes | 36.0 |
+| store | builds the derived DuckDB store for those 62 series | 4.6 |
+| setups | held-out setups test, league plans and team plans (`scripts/setups.py`, parts verdict, league, product) | 24.5 |
+| timing | cast-time summary | 0.9 |
+| calibrate | throw-model calibration on the subset | 5.9 |
+| ellipse | 68/90% error-ellipse coverage on the subset | 2.8 |
+| serve | API + UI up, canned view V1 answering | 1.3 |
+| **total** | **pipeline start to served, excluding install** | **76.0** (budget 600) |
 
 Machine: Apple Silicon Mac, 10 CPUs, Python 3.11. The dependency install (`uv sync --frozen`) is timed separately and
-is not part of the budget: 1.0 s on that run, because uv's download cache on that machine was already warm. A first
+is not part of the budget: 0.4 s on that run, because uv's download cache on that machine was already warm. A first
 install on a machine that has never downloaded these packages will take longer. We have not measured that case.
 
 The selection step is the slowest stage because decompressing GRID feeds is the costly part. It scales with your CPU
@@ -103,25 +103,25 @@ version picks the same rows, in the same order, as the day-0 run that extracted 
 
 The scope bar at the top shows them. The rule is in `api/engine.py` `demo_views()` and in the tooltip on "Canned views":
 
-- **V1, opponent plan.** The post-plant scope × opponent with the most rounds (>= 5). The app opens here with the
-  clearing plan already drawn; "Watch every cast in order" plays the reveal (it read "Play/Replay the plant clock" when the b-roll was recorded).
-- **V2, calibration.** The calibration page for V1's ability: the throw model's held-out miss against its baselines,
+- **V1, opponent plan.** The placeable scope × opponent with the most rounds (>= 5). The app opens here with the
+  plan already drawn; "Watch every cast in order" plays the reveal (it read "Play/Replay the plant clock" when the b-roll was recorded).
+- **V2, calibration.** The calibration page for the thrown ability with the most post-plant rounds of one opponent: the throw model's held-out miss against its baselines,
   and whether the error ellipses hold what they claim.
 - **V3, self-scout.** Cloud9 GC's scope with the most of its own rounds.
 
 What they showed on that run (demo scope, figures in [`evidence/demo_scope.json`](../evidence/demo_scope.json) beside
 the same scopes at full scope):
 
-- **V1:** "Clear these 3 spots" (shock bolt, defenders, after the plant). The 3 spots cover 24 of 57 rounds on the
-  series used to pick them. On held-out series the rate is 33.3% (95% interval 22.2 to 43.9; 57 rounds, 26 series).
-  The chosen opponent threw from them in 7 of its 21 rounds. At full scope the same scope also names 3 spots, held out
-  at 23.1% over 654 rounds and 282 series.
+- **V1:** "Set up from these 3 spots" (Cypher trapwire, Haven, attackers, before the plant). The 3 spots cover 296 of 407
+  rounds on the series used to pick them. On held-out series the rate is 61.7% (95% interval 53.6 to 69.8; 407 rounds, 26
+  series). The chosen opponent used them in 98 of its 127 rounds. At full scope the same scope is held out at 65.5% over
+  4,784 rounds and 302 series.
 - **V2:** the gate fails at demo scope as it does at full scope. On 442 evidenced casts the throw model misses by a
   median of 7.2 m and a constant-range guess by 6.8 m, so the landing layer stays off.
-- **V3:** Cloud9 GC threw its snake bite from 3 spots in 18 of 35 rounds (7 series, before the plant, attacking), and
-  all 3 are league spots too. Held out series by series, our own past spots and the league's caught the same 13 of
-  35 rounds. At full scope one of the three spots is Cloud9 GC's alone. Held out the same way, our spots caught 15 of
-  35 and the league's 12 of 35, a gap of +8.6 points with a 95% interval of -3.0 to +17.1, so it is not settled.
+- **V3:** Cloud9 GC set up its shear (Lotus, attacking, before the plant) from 3 spots in 52 of 70 rounds, 7 series; 2 of
+  the 3 are league spots too. Held out series by series, our own past spots caught 45 of 70 and the league's 36 of 70. At
+  full scope the same check gives 46 and 41 of 70, a gap of +7.1 points with a 95% interval of -4.5 to +20.6, so it is not
+  settled.
 
 The demo subset is small on purpose. Every card says how many rounds and series stand behind it, and the scope bar
 says "Demo scope". Any screenshot or video we publish from the full data is built by the same code on all series

@@ -4,12 +4,12 @@
   {
    "id": "V1",
    "kind": "scout-opponent",
-   "ability": "shock-bolt",
-   "phase": "post",
+   "ability": "trapwire",
+   "phase": "pre",
    "map": "haven",
-   "side": "defender",
-   "n_rounds": 21,
-   "n_series": 12
+   "side": "attacker",
+   "n_rounds": 127,
+   "n_series": 11
   },
   {
    "id": "V2",
@@ -24,11 +24,11 @@
   {
    "id": "V3",
    "kind": "self-scout",
-   "ability": "snake-bite",
+   "ability": "shear",
    "phase": "pre",
    "map": "lotus",
    "side": "attacker",
-   "n_rounds": 35,
+   "n_rounds": 70,
    "n_series": 7
   }
  ],
@@ -37,23 +37,23 @@
   "V1": {
    "plan": {
     "k": 3,
-    "m_rounds": 24,
-    "n_rounds": 57,
+    "m_rounds": 296,
+    "n_rounds": 407,
     "n_series": 26,
     "ladder": "spots"
    },
    "heldout": {
-    "hit": 0.333,
-    "lo": 0.222,
-    "hi": 0.439,
-    "n_rounds": 57,
+    "hit": 0.617,
+    "lo": 0.536,
+    "hi": 0.698,
+    "n_rounds": 407,
     "n_series": 26
    },
    "plan_matches_store": true,
    "opponent": {
-    "m_rounds": 7,
-    "n_rounds": 21,
-    "n_series": 12,
+    "m_rounds": 98,
+    "n_rounds": 127,
+    "n_series": 11,
     "enough": true
    }
   },
@@ -71,23 +71,23 @@
   "V3": {
    "plan": {
     "k": 3,
-    "m_rounds": 18,
-    "n_rounds": 35,
+    "m_rounds": 52,
+    "n_rounds": 70,
     "n_series": 7,
     "ladder": "spots"
    },
-   "shared_spots": 3,
-   "m_league_in_sample": 18,
+   "shared_spots": 2,
+   "m_league_in_sample": 45,
    "plan_matches_store": true,
    "heldout": {
-    "n_rounds": 35,
+    "n_rounds": 70,
     "n_series": 7,
-    "m_team": 13,
-    "m_league": 13,
+    "m_team": 45,
+    "m_league": 36,
     "diff": {
-     "point": 0.0,
+     "point": 0.129,
      "lo": 0.0,
-     "hi": 0.0
+     "hi": 0.275
     }
    }
   }
@@ -97,23 +97,23 @@
   "V1": {
    "plan": {
     "k": 3,
-    "m_rounds": 173,
-    "n_rounds": 654,
-    "n_series": 282,
+    "m_rounds": 3399,
+    "n_rounds": 4784,
+    "n_series": 302,
     "ladder": "spots"
    },
    "heldout": {
-    "hit": 0.231,
-    "lo": 0.2,
-    "hi": 0.263,
-    "n_rounds": 654,
-    "n_series": 282
+    "hit": 0.655,
+    "lo": 0.631,
+    "hi": 0.679,
+    "n_rounds": 4784,
+    "n_series": 302
    },
    "plan_matches_store": true,
    "opponent": {
-    "m_rounds": 7,
-    "n_rounds": 21,
-    "n_series": 12,
+    "m_rounds": 104,
+    "n_rounds": 127,
+    "n_series": 11,
     "enough": true
    }
   },
@@ -131,23 +131,23 @@
   "V3": {
    "plan": {
     "k": 3,
-    "m_rounds": 19,
-    "n_rounds": 35,
+    "m_rounds": 52,
+    "n_rounds": 70,
     "n_series": 7,
-    "ladder": "one_area"
+    "ladder": "spots"
    },
    "shared_spots": 2,
-   "m_league_in_sample": 15,
+   "m_league_in_sample": 45,
    "plan_matches_store": true,
    "heldout": {
-    "n_rounds": 35,
+    "n_rounds": 70,
     "n_series": 7,
-    "m_team": 15,
-    "m_league": 12,
+    "m_team": 46,
+    "m_league": 41,
     "diff": {
-     "point": 0.086,
-     "lo": -0.03,
-     "hi": 0.171
+     "point": 0.071,
+     "lo": -0.045,
+     "hi": 0.206
     }
    }
   }

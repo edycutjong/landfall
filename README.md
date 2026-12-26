@@ -1,11 +1,11 @@
 <div align="center">
   <img src="docs/assets/icon.svg" alt="landfall icon" width="120">
   <h1>landfall 🎯</h1>
-  <p><em>Which VALORANT utility spots to clear first, with the sample size and a held-out check.</em></p>
+  <p><em>Where VALORANT utility gets set up and thrown from, with the sample size and a held-out check.</em></p>
   <img src="docs/assets/readme-hero-animated.svg" alt="landfall: blue cast points pile up; red rings ink in around the usual spots to clear; the strays fade." width="100%">
   <br/>
 
-  [![Live demo](https://img.shields.io/badge/🚀_Live_demo-invented_data-06b6d4?style=for-the-badge)](https://edycutjong.github.io/landfall/)
+  [![Live demo](https://img.shields.io/badge/🚀_Live_demo-real_results-06b6d4?style=for-the-badge)](https://edycutjong.github.io/landfall/)
   [![Demo video](https://img.shields.io/badge/🎬_Demo-Video-ef4444?style=for-the-badge)](https://youtu.be/PBdVQRjD-vA)
   [![For judges](https://img.shields.io/badge/⏱️_For_judges-30_seconds-f59e0b?style=for-the-badge)](JUDGE.md)
   [![Devpost](https://img.shields.io/badge/Devpost-Sky's_the_Limit_2026-003e54?style=for-the-badge)](https://cloud9.devpost.com/)
@@ -22,10 +22,10 @@
   [![Open in GitHub Codespaces](https://img.shields.io/badge/Codespaces-open-24292f?style=flat&logo=github)](https://codespaces.new/edycutjong/landfall?quickstart=1)
 
   <p>A VALORANT scouting app for coaches, built on your own clone of the GRID data for <b>Sky's the Limit 2026 (Cloud9 x JetBrains), Category 1</b>.<br/>
-  A coach asks what to clear first; GRID says where utility was thrown from, never where it landed.<br/>
-  <b>What a coach gets:</b> pick a map, side and plant phase; landfall names up to 3 origin spots to clear for an ability, each with its round count and when the middle half of its throws happen. The method is checked on series held out from learning: post-plant Sova shock-bolt spots re-picked without them held <b>18.1%</b> of team-rounds, all maps and sides pooled (24.4% on the series they were picked from; 3,297 team-rounds, 569 series; <a href="docs/SETUPS.md">SETUPS.md</a>).<br/>
-  <b>It also says no.</b> Before the plant, 1 of 14 setup abilities held up as a team habit on later series: Viper's toxic screen (in later rounds with that cast, teams' own earlier spots were the origin in 72.8% vs the league's 68.0%; 3,143 rounds). Pooled over all 14 the edge is small and fragile; a date-ordered stability check, not a confirmation (<a href="docs/PREPLANT.md">PREPLANT.md</a>). After the plant, for the two abilities the app serves, the plan is the league's: on random held-out series a team's own spots were not measurably better (shock bolt 15.4% vs 16.5%; snake bite 7.7% vs 7.5%). <b>Self-scout, Cloud9 GC</b> (one view: snake bite, before the plant, attacking, 7 series): no edge we can prove (held out, our spots caught 15 of 35 rounds, the league's 12 of 35; 95% interval -3.0 to +17.1 points).<br/>
-  Our own throw model failed its pre-registered test, so landfall draws where utility is thrown from, never where it lands, and its Calibration page shows the miss. <a href="#-jetbrains-tools-what-each-tool-did">JetBrains: 6 Junie CLI tasks, commits listed below.</a></p>
+  A coach asks what to clear first; GRID says where the player stood, never where the utility ended up.<br/>
+  <b>What a coach gets:</b> pick a map, side and ability; landfall names up to 3 spots players use it from, each with its round count and when the middle half of the casts happen. <b>Placeables come first</b>, because Cloud9 said that is what coaches ask for: Cypher trapwire, Killjoy alarmbot, Vyse shear, Chamber trademark. Every plan is checked on series held out from learning: usual trapwire spots re-picked without them held <b>45.0%</b> of 21,113 team-rounds, all maps and sides pooled; Haven attack, the scope with the most rounds and the one the app opens on, held 65.5% of 4,784 (<a href="docs/SETUPS.md">SETUPS.md</a>).<br/>
+  <b>It also says no.</b> Before the plant, 1 of 14 setup abilities held up as a team habit on later series: Viper's toxic screen (in later rounds with that cast, teams' own earlier spots were the origin in 72.8% vs the league's 68.0%; 3,143 rounds). Pooled over all 14 the edge is small and fragile; a date-ordered stability check, not a confirmation (<a href="docs/PREPLANT.md">PREPLANT.md</a>). For the four placeables no team habit passed that check, so their cards show the league's spots. After the plant, for shock bolt and snake bite, the same: on random held-out series a team's own spots were not measurably better (shock bolt 15.4% vs 16.5%; snake bite 7.7% vs 7.5%). <b>Self-scout, Cloud9 GC</b> (one view: shear, Lotus, attacking, 7 series): no edge we can prove (held out, our spots caught 46 of 70 rounds, the league's 41 of 70; 95% interval -4.5 to +20.6 points).<br/>
+  Our own throw model failed its pre-registered test, so landfall draws where the player stood, never where the utility lands or the device sits, and its Calibration page shows the miss. <a href="#-jetbrains-tools-what-each-tool-did">JetBrains: 6 Junie CLI tasks, commits listed below.</a></p>
 
 </div>
 
@@ -33,8 +33,10 @@
 
 ## 📸 See it in Action
 
-**[Open the live demo](https://edycutjong.github.io/landfall/)** (nothing to install): the same app with every answer saved from `make demo-synthetic`. All its data is
-invented, because GRID data is licensed to each participant and may not be hosted. [Watch the video](https://youtu.be/PBdVQRjD-vA) (2:36).
+**[Open the live demo](https://edycutjong.github.io/landfall/)** (nothing to install). It shows our results on the hackathon's GRID data, all 856 series, with
+opponents anonymised. It is a saved copy: spots, counts, held-out rates and the plotted cast marks, made by [`scripts/export_static.py`](scripts/export_static.py).
+There is no GRID file in it and no player, series or team id. The [invented-data version](https://edycutjong.github.io/landfall/synthetic/) is the same app on the league `make demo-synthetic` makes up.
+[Watch the video](https://youtu.be/PBdVQRjD-vA) (2:36; recorded on invented data, before placeables were added).
 
 <p align="center">
   <img src="docs/broll.gif" alt="landfall on an invented league: Replay the plant clock, invented casts rain in, three red rings lock onto the spots to clear, then the whole answer with its held-out check" width="100%">
@@ -55,25 +57,35 @@ A coach preparing for an opponent wants "what should we clear first?", not a hea
 
 landfall is a coach app with no typing and no chat box. It ships four views:
 
-1. **Opponent clearing plan.** For a map, side and ability: up to 3 origin spots, each with its round count and series
-   count, and a held-out check. At full scope the post-plant shock-bolt plan holds 18.1% of held-out team-rounds
-   (12.3% for snake bite), and the card says so when a team's own habit is no better than the league's (it is not, for
-   these two abilities: shock bolt team 15.4% vs league 16.5% of 1,472 rounds).
+1. **Opponent plan.** For a map, side and ability: up to 3 spots, each with its round count and series count, and a
+   held-out check. Six abilities: four placeables before the plant, and shock bolt and snake bite before and after it.
+
+   | Usual spots, all maps and sides pooled | Held-out team-rounds with a cast from them | Rounds (series) |
+   |---|---|---|
+   | Cypher trapwire, before the plant | 45.0% [43.9, 46.2] | 21,113 (521) |
+   | Chamber trademark, before the plant | 39.4% [37.4, 41.5] | 7,045 (258) |
+   | Killjoy alarmbot, before the plant | 37.8% [35.8, 39.7] | 10,160 (375) |
+   | Vyse shear, before the plant | 37.1% [35.9, 38.5] | 14,051 (444) |
+   | Sova shock bolt, after the plant | 18.1% [16.8, 19.4] | 3,297 (569) |
+   | Viper snake bite, after the plant | 12.3% [11.0, 13.5] | 2,555 (515) |
+
+   Pick an opponent and the card counts that team's own rounds from the same spots. It claims no team habit for any of
+   the six, because none passed its held-out check.
 2. **Cloud9 GC self-scout** ("what do we give away?"), tested one series at a time with that series left out. Verdict: **not
-   settled**. At full scope one of three snake-bite spots is Cloud9 GC's alone; held out, our spots caught 15 of 35 rounds
-   and the league's 12 of 35 (95% interval -3.0 to +17.1 points, which includes zero) ([`docs/DEMO.md`](docs/DEMO.md)).
+   settled**. For shear on Lotus attack, one of our three spots is not a league spot; held out, our spots caught 46 of 70 rounds
+   and the league's 41 of 70 (95% interval -4.5 to +20.6 points, which includes zero) ([`docs/DEMO.md`](docs/DEMO.md)).
 3. **Setup habits, before the plant** (team vs league). One opponent's own Viper toxic-screen spots (red rings) with the
    league's usual spots as dashed blue rings, any spot outside the league's usual ones named, with the middle half of its cast times and how often they also use the league's other spots, and the date-ordered
    check on the card, pooled over all teams: on series after 2026-04-03, in the rounds where a team cast toxic screen
    before the plant, its own earlier spots were the origin in 72.8% vs the league's 68.0% (+4.8 pp, 95% interval +1.7
    to +7.8; corrected for 14 abilities +0.4 to +8.8; 3,143 rounds, 99 series). Toxic screen is the only one of 14 setup
-   abilities that passed, so it is the only one shown ([`docs/PREPLANT.md`](docs/PREPLANT.md)). `make demo` shows the
+   abilities that passed, so it is the only one shown as a team habit ([`docs/PREPLANT.md`](docs/PREPLANT.md)). `make demo` shows the
    committed full-data check, labelled as such; `make demo-synthetic` leaves this tab empty.
 4. **Calibration page.** We also tried to infer the landing with a pre-registered throw model. It did not beat a
    constant-range guess (median miss 7.2 m shock bolt, 7.7 m snake bite), so the landing layer stays off and this page
    shows the miss.
 
-On the opponent card an **evidence floor** slider hides spots thrown in fewer rounds than you choose and redoes every
+On the opponent card an **evidence floor** slider hides spots used in fewer rounds than you choose and redoes every
 count live; the held-out figure then stays on screen struck through and stamped *withheld*, because it scored the full
 rule, not the shorter list. **Print card** gives the players a paper call sheet: tabs, controls and the slider are left
 off the page. On the opponent card the settled map plate carries its own title: map, ability, side, phase and where the numbers come
@@ -82,9 +94,9 @@ crop of the map still says what it shows.
 
 ## 🏗️ Architecture & Tech Stack
 
-<a href="docs/ARCHITECTURE.md"><img src="docs/architecture.png" alt="landfall architecture as built: it maps where the utility is thrown from, and its own throw model failed its pre-registered test, so no landing is drawn. Your GRID clone streams into a derived DuckDB store outside the repo; the clearing plan (red; post-plant Sova shock bolt, one plan per map and side, 5 series folds: 18.1% of held-out team-rounds, 24.4% on the training folds) and the throw model (stamped GATE FAIL) read it; a local FastAPI server on 127.0.0.1:3107 serves the coach app, and GRID data is never hosted; the scripts write only aggregates to evidence/*.json, and a pre-commit guard checks the names and sizes of the files being committed." width="100%"></a>
+<a href="docs/ARCHITECTURE.md"><img src="docs/architecture.png" alt="landfall architecture as built: it maps where the utility is thrown from, and its own throw model failed its pre-registered test, so no landing is drawn. Your GRID clone streams into a derived DuckDB store outside the repo; the clearing plan (red; post-plant Sova shock bolt, one plan per map and side, 5 series folds: 18.1% of held-out team-rounds, 24.4% on the training folds) and the throw model (stamped GATE FAIL) read it; a local FastAPI server on 127.0.0.1:3107 serves the coach app, and only derived results are hosted, never a GRID file; the scripts write only aggregates to evidence/*.json, and a pre-commit guard checks the names and sizes of the files being committed." width="100%"></a>
 
-landfall maps where the utility is thrown from. Red is its call, from a method scored on held-out series (plans re-picked without a series; the drawn plan uses all series): 18.1% of
+landfall maps where the player stood. Red is its call, from a method scored on held-out series (plans re-picked without a series; the drawn plan uses all series): 18.1% of
 post-plant shock-bolt team-rounds, all maps and sides pooled, came from the plan's spots (24.4% on the training folds). The throw model
 failed its pre-registered gate, so no landing is drawn. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) lists the files
 behind each box, what the plate's numbers mean and what the drawing leaves out.
@@ -93,7 +105,7 @@ behind each box, what the plate's numbers mean and what the drawing leaves out.
 |---|---|---|
 | Ingest | streams the GRID extracts with `zstandard`, keeps `quality == ok`, writes a DuckDB store **outside** the repo | `ingest/`, `sql/` |
 | Model | origin spots, held-out hit rates, pre-registered throw model, nested error ellipses | `model/`, `scripts/` |
-| API | FastAPI on 127.0.0.1:3107; GRID data is never hosted. The [live demo](https://edycutjong.github.io/landfall/) has no server: its answers are files saved from the invented league | `api/`, `scripts/export_static.py` |
+| API | FastAPI on 127.0.0.1:3107. The [live demo](https://edycutjong.github.io/landfall/) has no server: its answers are files saved from this API (`hosted/` on GRID data, `synthetic/` on the invented league) | `api/`, `scripts/export_static.py` |
 | UI | React 19 + TypeScript + Vite, built UI committed in `web/dist` | `web/` |
 | Evidence | aggregates only: counts, rates, distances | `evidence/*.json` |
 
@@ -128,12 +140,12 @@ reported, 2 fixed (an unused parameter and redundant parentheses) ([`evidence/py
 
 | Check | Result |
 |---|---|
-| Python tests (`make test`) | 281, synthetic fixtures only |
-| UI tests (`cd web && npx vitest run`) | 55 |
-| Browser tests (`make e2e`) | 6 tests, each run on the real app and on the hosted copy: every ability, phase, side, map and opponent must answer without an error |
-| Hosted build, served locally (Lighthouse, desktop, 3 runs) | performance 99, accessibility 100, best practices 100, SEO 100 ([`evidence/lighthouse.json`](evidence/lighthouse.json)) |
-| Judge fast path, GRID clone | 143.2 s from `make demo` to served, **warm uv cache, 62-series subset**, one clean run, measured at `b78b529` before later demo-script changes ([`evidence/bench.json`](evidence/bench.json)) |
-| No-data path | `make demo-synthetic`, 30.2 s, invented league ([`evidence/bench_synthetic.json`](evidence/bench_synthetic.json)) |
+| Python tests (`make test`) | 290: synthetic fixtures, plus a check that every hosted card repeats the committed evidence and holds no id |
+| UI tests (`cd web && npx vitest run`) | 60 |
+| Browser tests (`make e2e`) | 6 tests, each run on the app, on the hosted invented league and on the hosted GRID results: every ability, phase, side, map and opponent must answer without an error |
+| Hosted build, served locally (Lighthouse, desktop, 3 runs) | performance 94, accessibility 100, best practices 100, SEO 100 ([`evidence/lighthouse.json`](evidence/lighthouse.json)) |
+| Judge fast path, GRID clone | 76.0 s from `make demo` to served, **warm uv cache, 62-series subset**, empty output folder, one run on 27 Dec ([`evidence/bench.json`](evidence/bench.json)) |
+| No-data path | `make demo-synthetic`, 35.3 s, invented league ([`evidence/bench_synthetic.json`](evidence/bench_synthetic.json)) |
 | Data guard | pre-commit hook blocks data, archives and fitted-parameter files |
 
 ### Honest limits
@@ -142,14 +154,15 @@ reported, 2 fixed (an unused parameter and redundant parentheses) ([`evidence/py
 2. For shock bolt and snake bite a team's own spots were not measurably better than the league's, so the card names the
    map's usual spots, not the team's.
 3. At a 2.5 m radius the plan's spots held 18.1% of held-out post-plant shock-bolt team-rounds and 12.3% for snake bite, so most throws come from somewhere else.
-4. The opponent card serves two abilities and the habit view one. A context look at 79 other abilities pointed at
+4. For a placeable the spot is where the player stood, not where the device went, and these numbers were not blind: we had seen
+   related results for all four abilities before the league-card run ([`docs/SETUPS.md`](docs/SETUPS.md), addendum B). The opponent card serves six abilities and the habit view one. A context look at 79 other abilities pointed at
    pre-plant setup utility; a date-ordered check of 14 setup abilities (chosen by a written rule, protocol committed
    first) found the pooled edge small and fragile (+1.9 pp, gone at a 50% cut), every context gap smaller on later
    series, and only toxic screen passing. It is a stability check on series that look had already seen, not a
    confirmation, and the origin is where the player stood, not where the device went ([`docs/PREPLANT.md`](docs/PREPLANT.md)).
 5. Error ellipses are the right size on average but are long lanes (19-29 m), not spots.
-6. The 143 s figure is one warm-cache run on 62 series, not a promise for a cold install.
-7. CI and the live demo use invented data only, so neither can check a number measured on GRID data. Those come from the committed runs in `evidence/`.
+6. The 76 s figure is one warm-cache run on 62 series, not a promise for a cold install.
+7. CI has no GRID data, so it cannot re-measure a number. It checks that the hosted answers match the committed runs in `evidence/`; re-measuring needs your own clone.
 
 ## 🚀 Getting Started
 
@@ -158,12 +171,12 @@ clone**: `make demo` reads it through `STL_DATA_DIR`. Details, timings and the s
 
 ```bash
 git clone https://github.com/edycutjong/landfall && cd landfall
-STL_DATA_DIR=/path/to/your/stl-hackathon-2026-grid-starter make demo   # 143.2 s, warm uv cache, 62-series subset
+STL_DATA_DIR=/path/to/your/stl-hackathon-2026-grid-starter make demo   # 76.0 s, warm uv cache, 62-series subset
 ```
 
 **No GRID clone?** `make demo-synthetic` serves the same app on an invented league (the Setup habits tab stays empty:
-invented data has no setup utility, and real GRID figures are never shown there), with a permanent
-"SYNTHETIC DATA — not GRID" banner (30.2 s). Every number it shows is invented.
+that check was run on GRID data only, and real GRID figures are never mixed into the invented league), with a permanent
+"SYNTHETIC DATA — not GRID" banner (35.3 s). Every number it shows is invented.
 
 **Full scope** (every series with a supplement):
 
@@ -184,9 +197,11 @@ make app-full             # serve the full-scope store on http://127.0.0.1:3107 
 
 The Junie tasks ran on synthetic fixtures and read no GRID file, and Claude Code sessions were told to print aggregates only (a rule we set, not one a tool enforces); they wrote and ran code that read the data.
 
-This repo contains code, documentation and aggregate results (`evidence/`: counts, rates, distances; no rows,
-coordinates or identifiers, and no fitted model parameters). The GRID data is licensed to each participant and is
-never committed here:
+This repo contains code, documentation and results: `evidence/` (counts, rates, distances) and `hosted/` (the live demo's
+saved answers: spots, counts, held-out rates, map outlines and the plotted cast marks, rounded to 10 cm). It has no GRID file, no player,
+series, game or team id and no fitted model parameters. The hackathon organisers confirmed on Discord (18 Dec 2026) that derived results and
+heatmaps may be public, asked that the script behind them be public too, and that the data files must not be
+reuploaded. The GRID data itself is licensed to each participant and is never committed here:
 
 - Point `STL_DATA_DIR` at your own clone of the official data starter (kept outside this repo).
 - Derived data goes to `LANDFALL_DERIVED_DIR` (default `~/Data/landfall-derived`), also outside the repo; the code refuses a
@@ -207,10 +222,10 @@ then 4 and 5 side by side. Stage 6 runs only on `main`, after all the others pas
 |---|---|
 | 1 Quality | ruff, pytest, TypeScript, vitest, and `web/dist` is the build of this source |
 | 2 Security | no licensed data in the repo, no secrets in the full history (gitleaks), pip-audit, npm audit; CodeQL runs beside it |
-| 3 Build | the pipeline runs on the invented league and its answers are saved as the hosted demo |
-| 4 Browser tests | Playwright on the real app and on the hosted copy |
+| 3 Build | the pipeline runs on the invented league and its answers are saved as `synthetic/`; the front page is the committed `hosted/` results |
+| 4 Browser tests | Playwright on the app and on both hosted pages |
 | 5 Performance | Lighthouse: performance at least 80, accessibility and best practices at least 90 |
-| 6 Deploy | GitHub Pages, then a check that the live site says its data is synthetic |
+| 6 Deploy | GitHub Pages, then a check that each live page names its data correctly |
 
 After a green run on `main`, [`release.yml`](.github/workflows/release.yml) works out the next version from the commit messages
 and, if there is a `feat:` (minor) or `fix:`/`perf:` (patch) commit, publishes a [release](https://github.com/edycutjong/landfall/releases).

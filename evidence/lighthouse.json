@@ -1,22 +1,22 @@
 {
  "what": "the hosted build (make site), served locally by web/e2e/serve-site.mjs",
  "config": "lighthouserc.json (desktop)",
- "date": "2026-12-26",
+ "date": "2026-12-27",
  "runs": [
   {
-   "performance": 99,
+   "performance": 94,
    "accessibility": 100,
    "best-practices": 100,
    "seo": 100
   },
   {
-   "performance": 99,
+   "performance": 94,
    "accessibility": 100,
    "best-practices": 100,
    "seo": 100
   },
   {
-   "performance": 99,
+   "performance": 94,
    "accessibility": 100,
    "best-practices": 100,
    "seo": 100

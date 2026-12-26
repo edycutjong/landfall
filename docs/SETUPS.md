@@ -303,3 +303,19 @@ round counts beside them. An opponent's share is a count from all its series, ne
 
 **Default view.** The app opens on a placeable scope because coaches asked for those first, and on the one with the most
 rounds, never the best rate.
+
+### Addendum B results (run 27 Dec 2026, rules committed in cc7b816 before the code in the next commit and this run)
+
+Share of held-out team-rounds with that device set up from the league's usual spots (at most 3 per map and side),
+before the plant. Figures: `league` in [`../evidence/setups.json`](../evidence/setups.json).
+
+| Ability | Held-out team-rounds (series) | League plan hit | Cover of its own training rounds | Scopes >= 30 rounds | Scope quartiles | Scope max |
+|---|---|---|---|---|---|---|
+| Cypher trapwire | 21,113 (521) | 45.0% [43.9, 46.2] | 54.4% | 22 | 32.7 / 43.8 / 63.5% | 83.1% |
+| Chamber trademark | 7,045 (258) | 39.4% [37.4, 41.5] | 50.4% | 24 | 32.5 / 38.4 / 47.8% | 64.4% |
+| Killjoy alarmbot | 10,160 (375) | 37.8% [35.8, 39.7] | 45.3% | 10 | 25.5 / 30.0 / 48.1% | 58.1% |
+| Vyse shear | 14,051 (444) | 37.1% [35.9, 38.5] | 47.1% | 21 | 31.1 / 36.0 / 43.2% | 76.7% |
+
+The app opens on Haven attack trapwire, the scope with the most held-out rounds: 65.5% [63.1, 67.9] of 4,784, above the
+75th percentile of trapwire scopes, so it is not a typical one. The scope maxima were picked after the fact. Shock bolt and snake bite came out identical to the earlier
+run. None of this says a team repeats its own spots: `docs/PREPLANT.md` tested that and none of the four passed.

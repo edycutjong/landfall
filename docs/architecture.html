@@ -31,7 +31,7 @@ ul{padding-left:20px} li{margin:6px 0}
 <div class="diagram-container">
 <svg viewBox="0 0 1024 944" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
 <title id="architecture-title">landfall architecture, as built</title>
-<desc id="architecture-desc">Architecture of landfall as built: it maps where the utility is thrown from, and its own throw model failed its pre-registered test, so no landing is drawn. Your own GRID clone streams into a derived DuckDB store outside the repo. The clearing plan (red: landfall's call, from a method scored on series held out from learning) and the throw model read it. A local server bound to 127.0.0.1 serves the coach app; GRID data is never hosted. The scripts write only aggregates into evidence/, and a pre-commit guard refuses data, database and fitted-parameter file types, the derived folders and files over 5 MB.</desc>
+<desc id="architecture-desc">Architecture of landfall as built: it maps where the utility is thrown from, and its own throw model failed its pre-registered test, so no landing is drawn. Your own GRID clone streams into a derived DuckDB store outside the repo. The clearing plan (red: landfall's call, from a method scored on series held out from learning) and the throw model read it. A local server bound to 127.0.0.1 serves the coach app; only derived results are hosted, never a GRID file. The scripts write only aggregates into evidence/, and a pre-commit guard refuses data, database and fitted-parameter file types, the derived folders and files over 5 MB.</desc>
 <defs>
 <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5A6066"/></marker>
 <marker id="arrow-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2B5C7E"/></marker>
@@ -233,7 +233,7 @@ ul{padding-left:20px} li{margin:6px 0}
 <rect data-label-mask="blocked-derived" x="52" y="676.0" width="116" height="16" rx="2" fill="#EFE9D8"/>
 <text data-label="blocked-derived" x="110.0" y="688.0" fill="#1E2A33" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">DERIVED DATA</text>
 <rect data-label-mask="blocked-hosted" x="834" y="142.0" width="98" height="16" rx="2" fill="#EFE9D8"/>
-<text data-label="blocked-hosted" x="883.0" y="154.0" fill="#1E2A33" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">NOT HOSTED</text>
+<text data-label="blocked-hosted" x="883.0" y="154.0" fill="#1E2A33" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.04em">GRID FILES</text>
 <rect data-gate-mask="1" x="559.0" y="678" width="98" height="15" rx="2" fill="#EFE9D8"/><text data-gate="1" x="608.0" y="689.5" fill="#1E2A33" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle" letter-spacing="0.1em">DATA GUARD</text>
 <rect data-gate-mask="2" x="356.5" y="709" width="347" height="15" rx="2" fill="#EFE9D8"/><text data-gate="2" x="530.0" y="720.5" fill="#4E555B" font-size="12" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" text-anchor="middle">scripts/guard_no_data.py · file names + sizes</text>
 <g data-node="grid">

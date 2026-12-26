@@ -1,16 +1,16 @@
 {
  "scope": "synthetic",
- "served_seconds": 30.2,
+ "served_seconds": 35.3,
  "budget_seconds": 600,
  "within_budget": true,
  "install_seconds": null,
  "stages_seconds": {
-  "generate": 3.0,
-  "store": 1.2,
-  "setups": 3.7,
-  "timing": 0.7,
+  "generate": 4.0,
+  "store": 3.6,
+  "setups": 4.8,
+  "timing": 0.8,
   "calibrate": 13.5,
-  "ellipse": 7.2,
+  "ellipse": 7.8,
   "serve": 0.9
  },
  "workers": 8,
@@ -22,37 +22,37 @@
  "store_rows": {
   "series": 60,
   "games": 120,
-  "casts": 13257,
-  "damage": 55514,
+  "casts": 23857,
+  "damage": 55373,
   "rounds": 2400,
   "wins": 2400,
-  "plants": 1466,
-  "footprint": 2868
+  "plants": 1450,
+  "footprint": 2967
  },
  "views": [
   {
    "id": "V1",
    "kind": "scout-opponent",
-   "ability": "snake-bite",
-   "phase": "post",
-   "map": "meridian",
-   "side": "defender",
-   "n_rounds": 78,
+   "ability": "alarmbot",
+   "phase": "pre",
+   "map": "saltworks",
+   "side": "attacker",
+   "n_rounds": 98,
    "n_series": 16
   },
   {
    "id": "V2",
    "kind": "calibration",
-   "ability": "snake-bite"
+   "ability": "shock-bolt"
   },
   {
    "id": "V3",
    "kind": "self-scout",
    "ability": "shock-bolt",
    "phase": "pre",
-   "map": "meridian",
+   "map": "saltworks",
    "side": "defender",
-   "n_rounds": 223,
+   "n_rounds": 227,
    "n_series": 30
   }
  ],
@@ -62,5 +62,5 @@
   "cpus": 10,
   "python": "3.11.15"
  },
- "ran_at": "2026-12-26 08:06"
+ "ran_at": "2026-12-27 02:38"
 }

@@ -3,6 +3,13 @@
 Each result links the protocol we committed before running it. (Measured on the full GRID data, on matches each
 model had not learned from.)
 
+**League cards for four placeables (27 Dec 2026): the usual spots hold up better than for thrown utility.** Cloud9 said
+coaches want placeables first, so the league card now serves trapwire, alarmbot, shear and trademark before the plant.
+Spots re-picked without the tested series were the origin in 45.0%, 37.8%, 37.1% and 39.4% of held-out team-rounds
+(21,113 / 10,160 / 14,051 / 7,045). The rules were written before this run but not blind: related results for all four were
+already known. It is a league figure, not a team habit, and the origin is where the player stood. Protocol and results:
+[`docs/SETUPS.md`](SETUPS.md), addendum B.
+
 **Pre-plant setup utility (26 Dec 2026): the team habit mostly does not last; toxic screen does.** The 25 Dec context
 look had found the largest team-vs-league gaps before the plant, on setup utility. We wrote a protocol first
 ([`3731e1b`](https://github.com/edycutjong/landfall/commit/3731e1b)): 14 abilities that leave a persistent device, picked
