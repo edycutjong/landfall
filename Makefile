@@ -4,7 +4,7 @@
 PORT ?= 3107
 DEMO_ARGS ?=
 
-.PHONY: setup hooks test lint guard day0 store calibrate setups ellipse web app app-full demo demo-synthetic clean help
+.PHONY: setup hooks test lint guard day0 store calibrate setups preplant ellipse web app app-full demo demo-synthetic clean help
 
 help:
 	@echo "make setup  - install Python deps into .venv (uv)"
@@ -15,6 +15,7 @@ help:
 	@echo "make store  - derived DuckDB store outside the repo (needs the day-0 extracts)"
 	@echo "make calibrate - throw-model calibration (docs/CALIBRATION.md), aggregates to evidence/"
 	@echo "make setups - held-out setups test (docs/SETUPS.md) + setup tables outside the repo"
+	@echo "make preplant - pre-plant setup-utility stability check, date-ordered (docs/PREPLANT.md)"
 	@echo "make ellipse - nested 68/90% error-ellipse coverage (docs/ELLIPSE.md), aggregates to evidence/"
 	@echo "make app    - build the coach app and serve it on http://127.0.0.1:$(PORT) (needs make store + make setups)"
 	@echo "make demo   - JUDGE FAST PATH: your GRID clone -> coach app on http://127.0.0.1:$(PORT) in < 10 min (docs/DEMO.md)"
@@ -52,6 +53,9 @@ calibrate:
 
 setups:
 	uv run python -m scripts.setups
+
+preplant:
+	uv run python -m scripts.preplant
 	uv run python -m scripts.timing_summary
 
 ellipse:

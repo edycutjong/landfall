@@ -62,10 +62,11 @@ ORDER BY c.cast_id
 # ---------------------------------------------------------------- statistics
 
 def series_bootstrap(cols: np.ndarray, series: np.ndarray, *, n_boot: int = N_BOOT, seed: int = SEED,
-                     diffs: tuple[tuple[int, int], ...] = ()) -> dict[str, Any]:
+                     diffs: tuple[tuple[int, int], ...] = (), level: float = 0.95) -> dict[str, Any]:
     """Whole-series bootstrap of column means (rows = test rounds). Vectorised: each draw gives every series a
     multinomial weight (n draws with replacement over the series), the same resampling as
-    ``scoring.cluster_bootstrap``. Returns point means, 95% intervals, and paired mean differences."""
+    ``scoring.cluster_bootstrap``. Returns point means, ``level`` intervals (95% by default), and paired mean
+    differences."""
     cols = np.asarray(cols, dtype=float).reshape(len(series), -1)
     uniq, inv = np.unique(series, return_inverse=True)
     ns = len(uniq)
@@ -77,12 +78,13 @@ def series_bootstrap(cols: np.ndarray, series: np.ndarray, *, n_boot: int = N_BO
     den = w @ cnt
     means = (w @ sums) / den[:, None]
     point = sums.sum(0) / cnt.sum()
+    q = [50 * (1 - level), 50 * (1 + level)]
     out: dict[str, Any] = {"point": point.tolist(),
-                           "ci": np.percentile(means, [2.5, 97.5], axis=0).T.tolist()}
+                           "ci": np.percentile(means, q, axis=0).T.tolist()}
     out["diff"] = []
     for a, b in diffs:
         d = means[:, a] - means[:, b]
-        lo, hi = np.percentile(d, [2.5, 97.5])
+        lo, hi = np.percentile(d, q)
         out["diff"].append({"point": float(point[a] - point[b]), "lo": float(lo), "hi": float(hi)})
     return out
 
@@ -128,15 +130,19 @@ def scope_index(d: dict[str, np.ndarray], abilities: set[str] | None) -> dict[tu
 
 # ---------------------------------------------------------------- held-out test
 
-def evaluate_scope(d, idx: np.ndarray, folds: np.ndarray, *, r_cm: float, target: float, seed: int) -> list[tuple]:
-    """Test rows for one scope: (series, team_scope, hit_team, hit_league, hit_null or nan)."""
+def evaluate_scope(d, idx: np.ndarray, folds: np.ndarray, *, r_cm: float, target: float, seed: int,
+                   test_folds: tuple[int, ...] | None = None) -> list[tuple]:
+    """Test rows for one scope: (series, team_scope, hit_team, hit_league, hit_null or nan).
+
+    ``test_folds`` limits which folds are tested (default: every fold in turn). A date split passes folds 0 = earlier,
+    1 = later and ``test_folds=(1,)``, so learning sees only the earlier series (docs/PREPLANT.md)."""
     xy = np.column_stack((d["ox"][idx], d["oy"][idx]))
     ser = d["series_row"][idx].astype(int)
     team = d["team_id"][idx]
     rk = list(zip(ser.tolist(), d["game_id"][idx].tolist(), d["round_seq"][idx].tolist(), strict=True))
     f = folds[idx]
     rows: list[tuple] = []
-    for k in range(N_FOLDS):
+    for k in (range(N_FOLDS) if test_folds is None else test_folds):
         tr, te = f != k, f == k
         if not te.any() or not tr.any():
             continue
