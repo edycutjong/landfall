@@ -1056,7 +1056,8 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
 
         {/* plant clock / settled header */}
         <g transform={`translate(30 52)`}>
-          <text className="plate-scope" y={-27}>
+          {/* below 768 px the synthetic stamp is set into the top frame line, so the scope line sits just under it */}
+          <text className="plate-scope" y={size.w < 768 ? -20 : -27}>
             {scopeLine}
           </text>
           {!settled ? (
