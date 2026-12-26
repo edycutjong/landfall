@@ -75,8 +75,8 @@ crop of the map still says what it shows.
 
 <a href="docs/ARCHITECTURE.md"><img src="docs/architecture.png" alt="landfall architecture as built: it maps where the utility is thrown from, and its own throw model failed its pre-registered test, so no landing is drawn. Your GRID clone streams into a derived DuckDB store outside the repo; the clearing plan (red; post-plant Sova shock bolt, one plan per map and side, 5 series folds: 18.1% of held-out team-rounds, 24.4% on the training folds) and the throw model (stamped GATE FAIL) read it; a local FastAPI server on 127.0.0.1:3107 serves the coach app, with no hosted copy; the scripts write only aggregates to evidence/*.json, and a pre-commit guard checks the names and sizes of the files being committed." width="100%"></a>
 
-landfall maps where the utility is thrown from. Red is its call, from a method scored on series it never saw: 18.1% of
-held-out post-plant shock-bolt team-rounds came from the plan's spots (24.4% on the training folds). The throw model
+landfall maps where the utility is thrown from. Red is its call, from a method scored on held-out series (plans re-picked without a series; the drawn plan uses all series): 18.1% of
+post-plant shock-bolt team-rounds, all maps and sides pooled, came from the plan's spots (24.4% on the training folds). The throw model
 failed its pre-registered gate, so no landing is drawn. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) lists the files
 behind each box, what the plate's numbers mean and what the drawing leaves out.
 
@@ -118,13 +118,13 @@ The longer account, including how the Claude Code chain worked and where it was 
 |---|---|
 | Python tests (`make test`) | 275, synthetic fixtures only |
 | UI tests (`cd web && npx vitest run`) | 53 |
-| Judge fast path, GRID clone | 143.2 s from `make demo` to served, **warm uv cache, 62-series subset**, one clean run ([`evidence/bench.json`](evidence/bench.json)) |
+| Judge fast path, GRID clone | 143.2 s from `make demo` to served, **warm uv cache, 62-series subset**, one clean run, measured at `a51868e` before later demo-script changes ([`evidence/bench.json`](evidence/bench.json)) |
 | No-data path | `make demo-synthetic`, 30.2 s, invented league ([`evidence/bench_synthetic.json`](evidence/bench_synthetic.json)) |
 | Data guard | pre-commit hook blocks data, archives and fitted-parameter files |
 
 ### Honest limits
 
-1. The throw model failed its pre-registered bar (below the constant-range baseline), so no landing is shown.
+1. The throw model failed its pre-registered bar (it did not beat the constant-range baseline: 7.22 vs 7.07 m for shock bolt, difference interval -0.11 to +0.44 m, which includes 0; 7.70 vs 6.70 m for snake bite), so no landing is shown.
 2. For shock bolt and snake bite a team's own spots were not measurably better than the league's, so the card names the
    map's usual spots, not the team's.
 3. Three spots cover about a quarter of post-plant shock-bolt team-rounds at a 2.5 m radius, and under a fifth for snake bite.
