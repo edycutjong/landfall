@@ -5,7 +5,7 @@
   <img src="docs/assets/readme-hero-animated.svg" alt="landfall: blue cast points pile up; red rings ink in around the usual spots to clear; the strays fade." width="100%">
   <br/>
   <p>A VALORANT scouting app for coaches, built on your own clone of the GRID data for <b>Sky's the Limit 2026 (Cloud9 x JetBrains), Category 1</b>.<br/>
-  <b>The result:</b> for each map and side it names up to 3 origin spots for an ability, each with its round count. On series held out from picking them, the post-plant Sova shock-bolt spots held <b>18.1%</b> of team-rounds (24.4% on the series they were picked from; 3,297 team-rounds, 569 series; <a href="docs/SETUPS.md">SETUPS.md</a>). It is a league-wide plan: a team's own spots were not measurably better than the league's (15.4% vs 16.5%).<br/>
+  <b>The result:</b> for each map and side it names up to 3 origin spots for an ability, each with its round count. On series held out from picking them, the post-plant Sova shock-bolt spots held <b>18.1%</b> of team-rounds (24.4% on the series they were picked from; 3,297 team-rounds, 569 series; <a href="docs/SETUPS.md">SETUPS.md</a>). It is a league-wide plan: a team's own spots were not measurably better than the league's (15.4% vs 16.5%). Before the plant, one setup ability held up as a team habit on later series: Viper's toxic screen (teams' own spots 72.8% vs the league's 68.0%, 3,143 rounds; a date-ordered stability check, not a confirmation; <a href="docs/PREPLANT.md">PREPLANT.md</a>).<br/>
   <b>Self-scout, Cloud9 GC</b> (one view: snake bite, before the plant, attacking, 7 series): no edge we can prove (held out, our spots caught 15 of 35 rounds, the league's 12 of 35; 95% interval -3.0 to +17.1 points).<br/>
   Our own throw model failed its pre-registered test, so no landing is drawn. <a href="#-jetbrains-tools-what-each-tool-did">JetBrains: 6 Junie CLI tasks, commits listed below.</a></p>
 
@@ -43,7 +43,7 @@ landed**. A coach preparing for an opponent wants "what should we clear first?",
 
 ### The Solution
 
-landfall is a coach app with no typing and no chat box. It ships three views:
+landfall is a coach app with no typing and no chat box. It ships four views:
 
 1. **Opponent clearing plan.** For a map, side and ability: up to 3 origin spots, each with its round count and series
    count, and a held-out check. At full scope the post-plant shock-bolt plan holds 18.1% of held-out team-rounds
@@ -52,7 +52,12 @@ landfall is a coach app with no typing and no chat box. It ships three views:
 2. **Cloud9 GC self-scout** ("what do we give away?"), tested one series at a time with that series left out. Verdict: **not
    settled**. At full scope one of three snake-bite spots is Cloud9 GC's alone; held out, our spots caught 15 of 35 rounds
    and the league's 12 of 35 (95% interval -3.0 to +17.1 points, which includes zero) ([`docs/DEMO.md`](docs/DEMO.md)).
-3. **Calibration page.** We also tried to infer the landing with a pre-registered throw model. It did not beat a
+3. **Setup habits, before the plant** (team vs league). One opponent's own Viper toxic-screen spots beside the league's
+   usual spots, with the date-ordered check on the card: on series after 2026-04-03, teams' own earlier spots were the
+   origin in 72.8% of rounds vs the league's 68.0% (+4.8 pp, 95% interval +1.7 to +7.8; corrected for 14 abilities
+   +0.4 to +8.8; 3,143 rounds, 99 series). Toxic screen is the only one of 14 setup abilities that passed, so it is the
+   only one shown ([`docs/PREPLANT.md`](docs/PREPLANT.md)).
+4. **Calibration page.** We also tried to infer the landing with a pre-registered throw model. It did not beat a
    constant-range guess (median miss 7.2 m shock bolt, 7.7 m snake bite), so the landing layer stays off and this page
    shows the miss.
 
@@ -96,8 +101,8 @@ wrote the rest. Commits are as Junie wrote them, except that the J3 commit also 
 
 | Check | Result |
 |---|---|
-| Python tests (`make test`) | 260, synthetic fixtures only |
-| UI tests (`cd web && npx vitest run`) | 34 |
+| Python tests (`make test`) | 273, synthetic fixtures only |
+| UI tests (`cd web && npx vitest run`) | 39 |
 | Judge fast path, GRID clone | 143.2 s from `make demo` to served, **warm uv cache, 62-series subset**, one clean run ([`evidence/bench.json`](evidence/bench.json)) |
 | No-data path | `make demo-synthetic`, 30.2 s, invented league ([`evidence/bench_synthetic.json`](evidence/bench_synthetic.json)) |
 | Data guard | pre-commit hook blocks data, archives and fitted-parameter files |
@@ -108,9 +113,11 @@ wrote the rest. Commits are as Junie wrote them, except that the J3 commit also 
 2. For shock bolt and snake bite a team's own spots were not measurably better than the league's, so the card names the
    map's usual spots, not the team's.
 3. Three spots cover about a quarter of post-plant shock-bolt team-rounds at a 2.5 m radius, and under a fifth for snake bite.
-4. Only these two abilities are served. A wider look at 79 other abilities (pre-registered as context only, with no verdict; its team-specific rows were not a pre-registered
-   hypothesis and are not in the app) found team-specific spots almost only before the plant, for example Viper poison cloud (team 68.8% vs league
-   52.6%, 14,071 rounds). Treat it as a lead, not a result.
+4. The opponent card serves two abilities and the habit view one. A context look at 79 other abilities pointed at
+   pre-plant setup utility; a date-ordered check of 14 setup abilities (chosen by a written rule, protocol committed
+   first) found the pooled edge small and fragile (+1.9 pp, gone at a 50% cut), every context gap smaller on later
+   series, and only toxic screen passing. It is a stability check on series that look had already seen, not a
+   confirmation, and the origin is where the player stood, not where the device went ([`docs/PREPLANT.md`](docs/PREPLANT.md)).
 5. Error ellipses are the right size on average but are long lanes (19-29 m), not spots.
 6. The 143 s figure is one warm-cache run on 62 series, not a promise for a cold install.
 7. CI is written ([`ci.yml`](.github/workflows/ci.yml)); its job is gated to run only once the repo is public, so no CI job has executed yet (every push so far was skipped).
@@ -157,8 +164,20 @@ never committed here:
 
 ## 📜 Results log (dated, newest first)
 
-Each result links the protocol we committed before running it. (25 Dec 2026, measured on the full GRID data, on
-matches each model had not learned from.)
+Each result links the protocol we committed before running it. (Measured on the full GRID data, on matches each
+model had not learned from.)
+
+**Pre-plant setup utility (26 Dec 2026): the team habit mostly does not last; toxic screen does.** The 25 Dec context
+look had found the largest team-vs-league gaps before the plant, on setup utility. We wrote a protocol first
+([`d13aba2`](https://github.com/edycutjong/landfall/commit/d13aba2)): 14 abilities that leave a persistent device, picked
+by a written rule from the 79 names, learned on the 507 series up to 2026-04-03 and scored on the 216 after it, with the
+setups test's spot and hit rules. Pooled, teams' own spots beat the league's by +1.9 pp [+0.3, +3.6] (45.0% vs 43.2%,
+16,262 rounds, 142 series), which passes the pre-registered rule, but at a 50% cut it is +0.4 pp [-0.9, +1.5]. All 14
+gaps are smaller than in the context look: Viper poison cloud falls from +16.2 to +4.9 pp and does not pass its
+corrected test. Only Viper toxic screen passes (72.8% vs 68.0%, +4.8 pp, corrected interval +0.4 to +8.8, 3,143 rounds,
+99 series), and the app shows it as the habit view. For arc rose a team's own spots did worse than the league's
+(-5.9 pp). The context look had already seen these series, so this is a stability check, not a confirmation.
+Protocol, results and caveats: [`docs/PREPLANT.md`](docs/PREPLANT.md); figures in [`evidence/preplant.json`](evidence/preplant.json).
 
 **Error ellipses (25 Dec 2026): the right size on average, but long and thin.** Each ellipse is built without the
 matches it is tested on (nested folds), and its size comes from those other matches' errors rather than from a
@@ -183,7 +202,8 @@ map and side, with its held-out hit rate (all teams, up to 3 spots: 18.1% of pos
 for snake bite), naming no team. At a 2.5 m spot radius, three spots cover about a quarter of post-plant shock-bolt
 team-rounds and under a fifth of post-plant snake-bite ones even on the rounds they were learned from. A context run over 79
 other abilities finds team-specific spots almost only before the plant (36 of 38 passing rows); the largest gaps are on
-setup utility (Viper poison cloud: team 68.8% vs league 52.6%, 14,071 rounds). Protocol (committed before the run),
+setup utility (Viper poison cloud: team 68.8% vs league 52.6%, 14,071 rounds; on later series it shrank to +4.9 pp and
+did not pass, see the 26 Dec entry above). Protocol (committed before the run),
 results, errata and caveats: [`docs/SETUPS.md`](docs/SETUPS.md); figures in [`evidence/setups.json`](evidence/setups.json)
 and [`evidence/timing.json`](evidence/timing.json).
 
