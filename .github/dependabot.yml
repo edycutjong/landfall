@@ -1,16 +1,20 @@
 version: 2
+# One grouped pull request a month per ecosystem. Major versions are a decision, not maintenance. Security updates are separate.
 updates:
-  - package-ecosystem: pip
+  - package-ecosystem: uv
     directory: "/"
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+    schedule: { interval: monthly }
+    commit-message: { prefix: chore }
+    groups: { python: { patterns: ["*"] } }
+    ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]
   - package-ecosystem: npm
     directory: "/web"
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+    schedule: { interval: monthly }
+    commit-message: { prefix: chore }
+    groups: { web: { patterns: ["*"] } }
+    ignore: [{ dependency-name: "*", update-types: ["version-update:semver-major"] }]
   - package-ecosystem: github-actions
     directory: "/"
-    schedule:
-      interval: weekly
+    schedule: { interval: monthly }
+    commit-message: { prefix: chore }
+    groups: { actions: { patterns: ["*"] } }

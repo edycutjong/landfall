@@ -1,0 +1,53 @@
+name: release
+
+# The version comes from commit messages: `feat:` = minor, `fix:` or `perf:` = patch, `feat!:` = major; anything else = no release.
+# Runs only after every CI stage passed on main, and tags exactly the commit that passed.
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+      && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+      - name: Work out the version and publish
+        run: |
+          set -euo pipefail
+          last=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+          subjects=$(git log --no-merges --format=%s ${last:+"$last"..}HEAD)
+          if   grep -qE '^[a-z]+(\([^)]*\))?!: ' <<< "$subjects"; then bump="major"
+          elif grep -qE '^feat(\([^)]*\))?: ' <<< "$subjects"; then bump="minor"
+          elif grep -qE '^(fix|perf)(\([^)]*\))?: ' <<< "$subjects"; then bump="patch"
+          else echo "Nothing to release since ${last:-the start}."; exit 0; fi
+          current=${last:-v0.0.0}
+          IFS=. read -r major minor patch <<< "${current#v}"
+          case $bump in
+            major) major=$((major + 1)); minor=0; patch=0 ;;
+            minor) minor=$((minor + 1)); patch=0 ;;
+            patch) patch=$((patch + 1)) ;;
+          esac
+          next="v$major.$minor.$patch"
+          echo "$bump: ${last:-none} -> $next" | tee -a "$GITHUB_STEP_SUMMARY"
+          gh release create "$next" --target "$SHA" --title "landfall $next" --generate-notes ${last:+--notes-start-tag "$last"}
