@@ -119,7 +119,7 @@ wrote the rest. Commits are as Junie wrote them, except that the J3 commit also 
 The longer account, including how the Claude Code chain worked and where it was wrong, is in [`AI_SHOWCASE.md`](AI_SHOWCASE.md).
 
 **PyCharm inspection, no session:** Claude Code ran PyCharm 2026.3's inspection from the command line on `model/`: 24 problems
-reported, 2 fixed (an unused parameter and redundant parentheses).
+reported, 2 fixed (an unused parameter and redundant parentheses) ([`evidence/pycharm_inspection.json`](evidence/pycharm_inspection.json)).
 
 **Not done:** no human session in PyCharm, DataGrip, WebStorm or Air is recorded for this project, so there is no `.idea`,
 `.junie` or `.air` folder in this repo and we claim none.
@@ -131,7 +131,7 @@ reported, 2 fixed (an unused parameter and redundant parentheses).
 | Python tests (`make test`) | 281, synthetic fixtures only |
 | UI tests (`cd web && npx vitest run`) | 55 |
 | Browser tests (`make e2e`) | 6 tests, each run on the real app and on the hosted copy: every ability, phase, side, map and opponent must answer without an error |
-| Hosted page (Lighthouse, desktop, 3 local runs) | performance 99, accessibility 100, best practices 100, SEO 100 |
+| Hosted build, served locally (Lighthouse, desktop, 3 runs) | performance 99, accessibility 100, best practices 100, SEO 100 ([`evidence/lighthouse.json`](evidence/lighthouse.json)) |
 | Judge fast path, GRID clone | 143.2 s from `make demo` to served, **warm uv cache, 62-series subset**, one clean run, measured at `b78b529` before later demo-script changes ([`evidence/bench.json`](evidence/bench.json)) |
 | No-data path | `make demo-synthetic`, 30.2 s, invented league ([`evidence/bench_synthetic.json`](evidence/bench_synthetic.json)) |
 | Data guard | pre-commit hook blocks data, archives and fitted-parameter files |
@@ -141,7 +141,7 @@ reported, 2 fixed (an unused parameter and redundant parentheses).
 1. The throw model failed its pre-registered bar (it did not beat the constant-range baseline: 7.22 vs 7.07 m for shock bolt, difference interval -0.11 to +0.44 m, which includes 0; 7.70 vs 6.70 m for snake bite), so no landing is shown.
 2. For shock bolt and snake bite a team's own spots were not measurably better than the league's, so the card names the
    map's usual spots, not the team's.
-3. Three spots cover about a quarter of post-plant shock-bolt team-rounds at a 2.5 m radius, and under a fifth for snake bite.
+3. At a 2.5 m radius the plan's spots held 18.1% of held-out post-plant shock-bolt team-rounds and 12.3% for snake bite, so most throws come from somewhere else.
 4. The opponent card serves two abilities and the habit view one. A context look at 79 other abilities pointed at
    pre-plant setup utility; a date-ordered check of 14 setup abilities (chosen by a written rule, protocol committed
    first) found the pooled edge small and fragile (+1.9 pp, gone at a 50% cut), every context gap smaller on later
@@ -200,7 +200,8 @@ make ci      # lint, Python and app tests, dependency audits, data guard
 make e2e     # browser tests (run make demo-synthetic and make site first)
 ```
 
-Every push runs six stages ([`ci.yml`](.github/workflows/ci.yml)); a stage starts only when the ones before it pass:
+Every push to `main` and every pull request runs these stages ([`ci.yml`](.github/workflows/ci.yml)): 1 and 2 side by side, then 3,
+then 4 and 5 side by side. Stage 6 runs only on `main`, after all the others pass.
 
 | Stage | What must pass |
 |---|---|
@@ -212,7 +213,7 @@ Every push runs six stages ([`ci.yml`](.github/workflows/ci.yml)); a stage start
 | 6 Deploy | GitHub Pages, then a check that the live site says its data is synthetic |
 
 After a green run on `main`, [`release.yml`](.github/workflows/release.yml) works out the next version from the commit messages
-(`feat:` minor, `fix:` patch) and publishes a [release](https://github.com/edycutjong/landfall/releases).
+and, if there is a `feat:` (minor) or `fix:`/`perf:` (patch) commit, publishes a [release](https://github.com/edycutjong/landfall/releases).
 
 ## 📜 Results log
 

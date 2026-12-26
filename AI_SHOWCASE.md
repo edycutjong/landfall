@@ -14,7 +14,7 @@ and what we did not do. The rule for this file: if our run records do not show i
 So the JetBrains share of this build is real but small: six Junie CLI tasks. The engine and the app are Claude Code's work.
 
 
-One more limit up front: every commit in this history carries the same git author, whoever (or whatever) wrote the
+One more limit up front: apart from Dependabot's updates, every commit in this history carries the same git author, whoever (or whatever) wrote the
 change. Authorship by tool is therefore stated in commit messages (for example "written by Junie CLI, task J1") and in
 the table below, not in the author field.
 
@@ -79,8 +79,9 @@ room, J2's subagent most of all. Its failures were visible because every task ha
 
 On 26 Dec Claude Code ran PyCharm 2026.3's code inspection from the command line (`inspect.sh`) on a copy of this repo, over `model/`.
 Nobody worked in the IDE. It reported 24 problems. Claude fixed two: a database connection that `calibrate_ability` took and
-never used, and a redundant pair of parentheses. It left the other 22: spelling and style notes, name shadowing, a short duplicated
-block, and type warnings that the tests do not bear out.
+never used, and a redundant pair of parentheses. It left the other 22:
+spelling, style and naming notes, name shadowing, protected-member access, two short duplicated blocks, a stub-package suggestion, and
+type and reference warnings. Counts: [`evidence/pycharm_inspection.json`](evidence/pycharm_inspection.json).
 
 ## Where the AI was wrong (and how it was caught)
 

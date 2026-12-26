@@ -1,0 +1,26 @@
+{
+ "tool": "PyCharm 2026.3.0.2, inspect.sh (command line)",
+ "run_by": "Claude Code, on a copy of the repo; nobody worked in the IDE",
+ "scope": "model/",
+ "date": "2026-12-26",
+ "problems": 24,
+ "by_inspection": {
+  "DuplicatedCode": 2,
+  "GrazieInspection": 2,
+  "GrazieStyle": 4,
+  "PyArgumentListInspection": 3,
+  "PyPep8NamingInspection": 1,
+  "PyProtectedMemberInspection": 2,
+  "PyRedundantParenthesesInspection": 1,
+  "PyShadowingNamesInspection": 4,
+  "PyStubPackagesAdvertiser": 1,
+  "PyTypeCheckerInspection": 2,
+  "PyUnresolvedReferencesInspection": 1,
+  "PyUnusedParameterInspection": 1
+ },
+ "fixed_in": "b50cbd9",
+ "fixed": [
+  "PyUnusedParameterInspection",
+  "PyRedundantParenthesesInspection"
+ ]
+}
