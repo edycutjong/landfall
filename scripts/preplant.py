@@ -75,14 +75,14 @@ def evaluate(d: dict[str, np.ndarray], scopes: dict[tuple, np.ndarray],
     return {ab: rows[ab] for ab in SCOPE_ABILITIES}, scopes_n
 
 
-def bonferroni(rows: list[tuple], n_boot: int) -> dict[str, Any] | None:
+def bonferroni(rows: list[tuple], n_boot: int, seed: int = T.SEED) -> dict[str, Any] | None:
     if not rows:
         return None
     ser = np.array([r[0] for r in rows])
     m = np.array([[r[2], r[3], r[4]] for r in rows], dtype=float)
-    bt = T.series_bootstrap(m[:, :2], ser, n_boot=n_boot, diffs=((0, 1),), level=BONF_LEVEL)
+    bt = T.series_bootstrap(m[:, :2], ser, n_boot=n_boot, seed=seed, diffs=((0, 1),), level=BONF_LEVEL)
     has = ~np.isnan(m[:, 2])
-    bn = (T.series_bootstrap(m[has][:, [0, 2]], ser[has], n_boot=n_boot, diffs=((0, 1),), level=BONF_LEVEL)
+    bn = (T.series_bootstrap(m[has][:, [0, 2]], ser[has], n_boot=n_boot, seed=seed, diffs=((0, 1),), level=BONF_LEVEL)
           if has.any() else None)
     vl, vn = bt["diff"][0], (bn["diff"][0] if bn else None)
     return {"level": round(BONF_LEVEL, 5),
@@ -113,6 +113,34 @@ def run_split(d, scopes, series_dates: dict[int, datetime], q: float, n_boot: in
             pa[ab] = {**s95, "bonferroni": bf, "enough_evidence": enough,
                       "passes": bool(out["holds"] and enough and bf and bf["both_above_zero"])}
         out["per_ability"] = pa
+    return out
+
+
+POSTHOC_BOOT = 100_000
+POSTHOC_SEEDS = (T.SEED, 1, 2)
+
+
+def posthoc(d, scopes, series_dates: dict[int, datetime], served: list[str], n_boot: int) -> dict[str, Any]:
+    """Checks asked for AFTER the result (QA round 1, docs/PREPLANT.md 'Post-hoc checks'). They never change the
+    verdict or what ships: (1) the served abilities' corrected interval with 100,000 draws and three seeds (Monte Carlo
+    noise of a 0.18th percentile at 2,000 draws); (2) the served abilities on their own at the 50% cut."""
+    out: dict[str, Any] = {"boot_draws": POSTHOC_BOOT, "seeds": list(POSTHOC_SEEDS), "abilities": {}}
+    _, f70 = date_split(series_dates, CUT_Q)
+    by70, _ = evaluate(d, scopes, np.array([f70.get(int(s), -1) for s in d["series_row"]], dtype=int))
+    cut50, f50 = date_split(series_dates, SENSITIVITY_CUT_Q)
+    by50, n50 = evaluate(d, scopes, np.array([f50.get(int(s), -1) for s in d["series_row"]], dtype=int))
+    for ab in served:
+        draws = [bonferroni(by70[ab], POSTHOC_BOOT, seed=sd) for sd in POSTHOC_SEEDS]
+        s50 = T.summarise(by50[ab], n50[ab], n_boot)
+        b50 = bonferroni(by50[ab], n_boot)
+        out["abilities"][ab] = {
+            "cut70_corrected_100k": [{"seed": sd, "team_minus_league": b["team_minus_league"],
+                                      "team_minus_null": b["team_minus_null"], "both_above_zero": b["both_above_zero"]}
+                                     for sd, b in zip(POSTHOC_SEEDS, draws, strict=True)],
+            "cut50": {"cut_date": cut50.date().isoformat(), **{k: s50.get(k) for k in (
+                "n_team_scopes", "n_test_rounds", "n_test_series", "hit_team", "hit_league", "team_minus_league",
+                "team_minus_null", "supported")}, "corrected": b50},
+        }
     return out
 
 
@@ -157,6 +185,8 @@ def _commit() -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--n-boot", type=int, default=T.N_BOOT)
+    ap.add_argument("--posthoc-only", action="store_true",
+                    help="add the post-hoc checks to the existing evidence/preplant.json; the pre-registered blocks stay as run")
     a = ap.parse_args(argv)
     try:
         paths = load_paths()
@@ -182,6 +212,18 @@ def main(argv: list[str] | None = None) -> int:
             series_dates[s] = parse_date(index[s].get("scheduled_start", ""))
         except (ValueError, IndexError):
             undated += 1
+    if a.posthoc_only:
+        res = json.loads(EVIDENCE.read_text())
+        t1 = time.time()
+        res["posthoc"] = {"commit": _commit(), "ran_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+                          "note": "asked for after the result; never changes the verdict or what ships",
+                          **posthoc(d, scopes, series_dates, res.get("served", []), a.n_boot)}
+        res["posthoc"]["runtime_s"] = round(time.time() - t1, 1)
+        EVIDENCE.write_text(json.dumps(res, indent=1) + "\n")
+        for ab, v in res["posthoc"]["abilities"].items():
+            print(ab, [(x["seed"], x["team_minus_league"]) for x in v["cut70_corrected_100k"]],
+                  "cut50", v["cut50"]["team_minus_league"], v["cut50"]["n_test_rounds"], v["cut50"]["supported"])
+        return 0
     res: dict[str, Any] = {
         "protocol": "docs/PREPLANT.md (committed in d13aba2 before any code or run)",
         "commit": _commit(), "ran_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
