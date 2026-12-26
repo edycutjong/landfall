@@ -126,8 +126,9 @@ def build_starter(root: Path, *, n_series: int = 3, casts_per_series: int = 40, 
 # -> setups -> timing -> calibrate -> ellipse -> app) to produce cards. Every map, team, player, cast, round, plant
 # and damage event below is INVENTED. The two maps are invented two-site layouts (rectangles), not any real map.
 # Teams throw from a few recurring spots part of the time (league-wide habits + each team's own), at spot-typical
-# times after the plant, and from anywhere near the site the rest of the time. Habit strength is deliberately modest
-# so the synthetic cards do not look stronger than the real results in evidence/.
+# times after the plant, and from anywhere near the site the rest of the time. Habit strength is modest, but the
+# synthetic verdicts are not matched to evidence/: the post-plant cards read 'same as league', and both pre-plant cards
+# read as a team habit, which the real data did not support (docs/SETUPS.md).
 # ==================================================================================================================
 
 SYNTH_HOME_TEAM = "Home (synthetic)"
@@ -136,8 +137,9 @@ SYNTH_TEAMS = (SYNTH_HOME_TEAM, "Synthetic Alpha", "Synthetic Bravo", "Synthetic
                "Synthetic Echo", "Synthetic Foxtrot", "Synthetic Golf")
 SYNTH_ABILITIES = {"shock-bolt": (20.0, 4.5, 0.2, 3.0), "snake-bite": (15.0, 3.5, 0.4, 4.0)}  # range, radius, dt window
 P_LEAGUE_SPOT = 0.17      # share of a cast's origins drawn from the league-wide habit spots
-# ... from the casting team's own spot: weak on purpose, so the every-team verdict reads like the real post-plant snake bite
-# (no team habit, docs/SETUPS.md); the home team's own habit is stronger (P_HOME_SPOT) for the self-scout tab
+# ... from the casting team's own spot: weak on purpose, so the every-team post-plant verdict is not a team habit
+# (synthetic: same_as_league; real post-plant snake bite: no_habit, docs/SETUPS.md); the home team's own habit is
+# stronger (P_HOME_SPOT) for the self-scout tab
 P_TEAM_SPOT = 0.03
 P_HOME_SPOT = 0.22
 SPOT_SIGMA_M = 0.8

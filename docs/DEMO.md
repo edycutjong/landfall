@@ -24,8 +24,8 @@ permanent "SYNTHETIC DATA — not GRID" strip sits above the app, a stamp sits o
 "Home (synthetic)", never Cloud9 GC. Every number it shows is invented and says nothing about any real team. It
 regenerates on every run (deterministic); a clean run served in 30.2 s on an Apple Silicon Mac (10 CPUs),
 dependency install not included (`evidence/bench_synthetic.json`). The README b-roll (`docs/broll.gif`) is recorded
-from this mode: two real presses of "Replay the plant clock"; the camera moves are crops of the real screen and the
-caption bar under the frame is added for the clip.
+from this mode: two real presses of "Replay the plant clock"; the camera moves are crops of the real screen, and the
+pointer (headless Chrome draws none) and the caption bar under the frame are added for the clip.
 
 ## Measured
 

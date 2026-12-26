@@ -17,7 +17,7 @@ dependency install (1 s on a warm uv cache), from a clean clone on our machine (
 <p align="center">
   <img src="docs/broll.gif" alt="landfall on an invented league: Replay the plant clock, invented casts rain in, three red rings lock onto the spots to clear, then the whole answer with its held-out check" width="100%">
   <br><sub>Recorded on <code>make demo-synthetic</code>: invented data, not GRID. No number or verdict in this loop is a real result;
-  the caption bar under the app is added for the clip, and the camera moves are crops of the real screen.
+  the pointer and the caption bar under the app are added for the clip, and the camera moves are crops of the real screen.
   On GRID data, held-out tests found no team habit for post-plant snake bite (team 7.7%, league 7.5%, 979 rounds;
   <a href="docs/SETUPS.md">SETUPS.md</a>).</sub>
 </p>
@@ -130,7 +130,7 @@ make ellipse              # nested 68/90% error-ellipse coverage, aggregates to 
 make app-full             # serve the full-scope store on http://127.0.0.1:3107 by default (make app also rebuilds the UI; needs Node)
 ```
 
-Tests: 254 Python tests (`make test`) and 32 UI tests (`cd web && npx vitest run`), all on synthetic fixtures.
+Tests: 260 Python tests (`make test`) and 34 UI tests (`cd web && npx vitest run`), all on synthetic fixtures.
 
 ## Licence
 

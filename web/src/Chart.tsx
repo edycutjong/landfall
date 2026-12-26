@@ -484,7 +484,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             the text instead of over it */}
         {!reduced &&
           card.spots.map((sp, i) => {
-            const { cx: lx, cy: ly, R } = loupeAt(i);
+            const { cx: lx, cy: ly, R, below } = loupeAt(i);
             const p = easeOutCubic((elapsed - CLOCK_MS - SETTLE_MS * 0.55 - i * 160) / LOUPE_MS);
             const after = elapsed - loupeEnd;
             const leadOp = after < 0 ? 0.55 : Math.max(0, 0.55 * (1 - after / 500)); // none once settled: number + highlight link ring and loupe
@@ -496,8 +496,15 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             const d = Math.hypot(dx, dy) || 1;
             const sx = mx + (dx / d) * ringR;
             const sy = my + (dy / d) * ringR;
-            const ex = lx - (dx / d) * (R + 4);
-            const ey = ly - (dy / d) * (R + 4);
+            let ex = lx - (dx / d) * (R + 4);
+            let ey = ly - (dy / d) * (R + 4);
+            // side-by-side close-ups: their text sits left of each circle, so the leader stops at the column edge, aimed
+            // at its close-up (the numbered badges finish the link) instead of running through the text
+            const colX = size.w - loupeW - 6;
+            if (loupeW > 0 && !below && sx < colX && ex > colX) {
+              ey = sy + ((ey - sy) * (colX - sx)) / (ex - sx);
+              ex = colX;
+            }
             const lead = Math.hypot(ex - sx, ey - sy);
             return (
               <line
@@ -562,7 +569,8 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
                 filter="url(#ink)"
               />
               {/* lock-on: while the ring draws, a wide circle contracts onto it, so the eye finds each spot as it is picked
-                  (replay only, never with reduced motion; gone well before the reveal settles) */}
+                  (only while the reveal animates: Replay or a scope change; never with reduced motion; over by
+                  CLOCK_MS + 280 + LOCK_MS = 2.52 s, well before REVEAL_MS) */}
               {!reduced && lockOn(elapsed - CLOCK_MS - i * 140) && (
                 <circle
                   cx={cx}
@@ -609,9 +617,10 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
           const w = sp.aim_spread_deg != null ? (Math.min(sp.aim_spread_deg, 60) * Math.PI) / 180 : 0;
           const L = R * 0.92;
           const cell = base.cell_cm * k;
-          // a narrow row cell (phone) has no room for the "half:" prefix; the strip caption already says what "half" means
+          // "50% in 10-14 s" = the middle half of this spot's throws; a narrow row cell (phone) has no room for the prefix,
+          // and the strip caption says what the range means
           const cellW = mode === "row" ? (size.w - 40) / Math.max(1, K) : loupeW;
-          const timeShort = sp.t_q1 != null && sp.t_q3 != null ? `${cellW < 150 ? "" : "half: "}${halfRange(sp.t_q1, sp.t_q3)} s` : "";
+          const timeShort = sp.t_q1 != null && sp.t_q3 != null ? `${cellW < 150 ? "" : "50% in "}${halfRange(sp.t_q1, sp.t_q3)} s` : "";
           const timeTxt = timeShort ? `${timeShort} ${refShort}` : "";
           const aimTxt = sp.lineup ? `lineup ±${sp.aim_spread_deg?.toFixed(0)}°` : sp.aim_spread_deg != null ? `aim ±${sp.aim_spread_deg.toFixed(0)}°` : `spread ${sp.spread_m?.toFixed(1)} m`;
           return (
@@ -721,7 +730,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
                 ? "close-ups · 6 m radius"
                 : size.w < 640
                   ? `times: middle half of throws, s ${refShort}`
-                  : `close-ups 6 m · half = middle 50% of throws, s ${refShort}`}
+                  : `close-ups 6 m · times = middle 50% of throws, s ${refShort}`}
           </text>
         )}
 
