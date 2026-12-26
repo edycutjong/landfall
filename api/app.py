@@ -11,6 +11,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -22,6 +23,8 @@ from .store import Store, StoreMissing
 DIST = Path(__file__).resolve().parents[1] / "web" / "dist"
 
 app = FastAPI(title="landfall", docs_url=None, redoc_url=None, openapi_url=None)
+# the UI bundle and the card JSON compress about 3:1; a judge on a slow laptop gets the first paint sooner
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 
 
 @lru_cache(maxsize=1)
