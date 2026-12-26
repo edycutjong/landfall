@@ -17,6 +17,7 @@ from typing import Any
 
 import numpy as np
 
+from ingest.config import self_team
 from model import selfscout
 from model import setups as S
 
@@ -75,7 +76,7 @@ class Names:
 
     def label(self, team_id: str) -> str:
         if team_id in self.c9:
-            return "Cloud9 GC"
+            return self_team()
         if self.mode == "real" and team_id in self.real:
             return self.real[team_id]
         return f"Opponent {self._letters(self.order.get(team_id, len(self.order)))}"
@@ -355,7 +356,7 @@ def scout_scopes(store: Store, names: Names) -> dict[str, Any]:
                         "k": int(r["k"]), "m_rounds": int(r["m_rounds"]), "n_rounds": int(r["n_rounds"]),
                         "n_series": int(r["n_series"]), "cover": _r(r["cover_share"]), "ladder": r["ladder"]})
     out.sort(key=lambda s: (-s["n_rounds"], -s["n_series"], s["ability"], s["phase"], s["map"], s["side"]))
-    return {"team": {"key": names.c9_key, "label": "Cloud9 GC"}, "scopes": out, "default": out[0] if out else None,
+    return {"team": {"key": names.c9_key, "label": self_team()}, "scopes": out, "default": out[0] if out else None,
             "floor": OPPONENT_FLOOR}
 
 
@@ -373,12 +374,12 @@ def scout_card(store: Store, names: Names, ability: str, phase: str, mp: str, si
     is_us = np.array([t in names.c9 for t in a["team"].tolist()], dtype=bool)
     ids_here = sorted({t for t in a["team"][is_us].tolist()})
     if len(ids_here) != 1:
-        raise LookupError("no Cloud9 GC rounds in this scope")
+        raise LookupError(f"no {self_team()} rounds in this scope")
     tid = ids_here[0]
     sel = np.flatnonzero(is_us)
     rsets = S.round_spot_sets([keys[i] for i in sel], lab[sel])
     if len(rsets) < 3:
-        raise LookupError("too few Cloud9 GC rounds in this scope")
+        raise LookupError(f"too few {self_team()} rounds in this scope")
     plan = S.greedy_cover(rsets, spot_weight=weight)
     stored = store.query("team_spots", {"team": tid, "ability": ability, "phase": phase, "map": mp, "side": side})
     matches = (len(plan) == len(stored) and all(
@@ -387,7 +388,7 @@ def scout_card(store: Store, names: Names, ability: str, phase: str, mp: str, si
     setup = next((r for r in store.query("team_setups", {"team": tid}) if (r["ability"], r["phase"], r["map"],
                   r["side"]) == (ability, phase, mp, side)), None)
     if setup is None:
-        raise LookupError("no stored Cloud9 GC plan for this scope")
+        raise LookupError(f"no stored {self_team()} plan for this scope")
     matches = matches and S.covered(rsets, plan) == int(setup["m_rounds"]) and len(rsets) == int(setup["n_rounds"])
 
     league_ids = [int(r["spot_id"]) for r in store.query("league_spots", {"ability": ability, "phase": phase,
@@ -434,7 +435,7 @@ def scout_card(store: Store, names: Names, ability: str, phase: str, mp: str, si
         "n_in_plan_casts": int((plan_rank >= 0).sum()),
         "opponents": [],
         "focus": None,
-        "scout": {"team": "Cloud9 GC", "league_k": len(league_ids), "m_league": m_league, "n_rounds": len(rsets),
+        "scout": {"team": self_team(), "league_k": len(league_ids), "m_league": m_league, "n_rounds": len(rsets),
                   "shared_spots": sum(1 for s in spots if s["league_rank"] is not None),
                   "league_card": {"k": base["plan"]["k"], "m_rounds": base["plan"]["m_rounds"],
                                   "n_rounds": base["plan"]["n_rounds"], "heldout": base["heldout"]},
@@ -454,7 +455,7 @@ def demo_views(store: Store, names: Names) -> dict[str, Any]:
     sc = scout_scopes(store, names)
     v3 = sc["default"]
     out: dict[str, Any] = {"rule": "V1 = post-plant scope x opponent with the most rounds (>= 5); V2 = calibration of "
-                                   "V1's ability; V3 = Cloud9 GC's scope with the most of its own rounds. Ties: more "
+                                   f"V1's ability; V3 = {self_team()}'s scope with the most of its own rounds. Ties: more "
                                    "series, then name order. Never chosen by K.", "views": []}
     if v1:
         team = team_key(v1["team_id"])

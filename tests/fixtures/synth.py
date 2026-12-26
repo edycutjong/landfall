@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import random
 import uuid
 from pathlib import Path
@@ -118,3 +119,288 @@ def build_starter(root: Path, *, n_series: int = 3, casts_per_series: int = 40, 
             w.writeheader()
             w.writerows(rows)
     return root
+
+
+# ==================================================================================================================
+# Synthetic LEAGUE for `make demo-synthetic`: a whole fake starter rich enough for the real pipeline (extract -> store
+# -> setups -> timing -> calibrate -> ellipse -> app) to produce cards. Every map, team, player, cast, round, plant
+# and damage event below is INVENTED. The two maps are invented two-site layouts (rectangles), not any real map.
+# Teams throw from a few recurring spots part of the time (league-wide habits + each team's own), at spot-typical
+# times after the plant, and from anywhere near the site the rest of the time. Habit strength is deliberately modest
+# so the synthetic cards do not look stronger than the real results in evidence/.
+# ==================================================================================================================
+
+SYNTH_HOME_TEAM = "Home (synthetic)"
+SYNTH_EVENT = "Synthetic League 2099"
+SYNTH_TEAMS = (SYNTH_HOME_TEAM, "Synthetic Alpha", "Synthetic Bravo", "Synthetic Charlie", "Synthetic Delta",
+               "Synthetic Echo", "Synthetic Foxtrot", "Synthetic Golf")
+SYNTH_ABILITIES = {"shock-bolt": (20.0, 4.5, 0.2, 3.0), "snake-bite": (15.0, 3.5, 0.4, 4.0)}  # range, radius, dt window
+P_LEAGUE_SPOT = 0.17      # share of a cast's origins drawn from the league-wide habit spots
+P_TEAM_SPOT = 0.12        # ... from the casting team's own spot (the home team's own habit is stronger: P_HOME_SPOT)
+P_HOME_SPOT = 0.22
+SPOT_SIGMA_M = 0.8
+P_EVIDENCED = 0.35        # share of casts followed by enemy damage near where the throw came down
+
+
+class SynthMap:
+    """An invented two-site layout. ``rects``: (x0, y0, x1, y1, floor_z_cm, traffic weight), metres."""
+
+    def __init__(self, name: str, rects: list[tuple], sites: dict[str, tuple[float, float, float]],
+                 att_spawn: tuple[float, float], def_spawn: tuple[float, float]) -> None:
+        self.name, self.rects, self.sites, self.att, self.dfn = name, rects, sites, att_spawn, def_spawn
+        self._w = [(r[2] - r[0]) * (r[3] - r[1]) * r[5] for r in rects]
+
+    def contains(self, x: float, y: float) -> bool:
+        return any(r[0] <= x <= r[2] and r[1] <= y <= r[3] for r in self.rects)
+
+    def floor(self, x: float, y: float) -> float:
+        return max((r[4] for r in self.rects if r[0] <= x <= r[2] and r[1] <= y <= r[3]), default=0.0)
+
+    def sample(self, rng: random.Random) -> tuple[float, float]:
+        r = rng.choices(self.rects, weights=self._w)[0]
+        return rng.uniform(r[0], r[2]), rng.uniform(r[1], r[3])
+
+    def near_site(self, rng: random.Random, site: str, side: str, rmin: float, rmax: float,
+                  tries: int = 400) -> tuple[float, float]:
+        """A walkable point rmin..rmax m from the site centre, on the side's own approach (closer to its spawn)."""
+        cx, cy, _ = self.sites[site]
+        home = self.att if side == "attacker" else self.dfn
+        d_site = math.hypot(cx - home[0], cy - home[1])
+        for _ in range(tries):
+            a, d = rng.uniform(0, 2 * math.pi), rng.uniform(rmin, rmax)
+            x, y = cx + d * math.cos(a), cy + d * math.sin(a)
+            if self.contains(x, y) and math.hypot(x - home[0], y - home[1]) < d_site + 4.0:
+                return x, y
+        return cx, cy
+
+
+SYNTH_MAPS = (
+    SynthMap("meridian", [
+        (-40, -46, 38, -36, 0, 0.5),      # attacker spawn
+        (-38, -36, -28, 6, 0, 1.6),       # A main
+        (-46, -26, -38, -12, 0, 0.8),     # A lobby
+        (-40, 6, -20, 22, 60, 2.6),       # A site
+        (-20, 9, -5, 14, 30, 1.6),        # A link
+        (-5, -34, 5, 32, 30, 1.4),        # mid lane
+        (-9, -6, 9, 6, 30, 1.8),          # mid court
+        (5, 10, 22, 15, 30, 1.6),         # B link
+        (22, 8, 40, 26, 0, 2.6),          # B site
+        (29, -36, 37, 8, 0, 1.6),         # B main
+        (37, -28, 46, -16, 0, 0.8),       # B lobby
+        (-32, 22, -24, 38, 60, 1.0),      # A defender link
+        (25, 26, 33, 38, 0, 1.0),         # B defender link
+        (-32, 38, 33, 46, 30, 0.5),       # defender spawn
+    ], {"A": (-30.0, 14.0, 60.0), "B": (31.0, 17.0, 0.0)}, att_spawn=(0.0, -41.0), def_spawn=(0.0, 42.0)),
+    SynthMap("saltworks", [
+        (-44, -40, -30, 30, 0, 0.5),      # attacker spawn (west)
+        (-30, 18, 8, 26, 0, 1.6),         # A long
+        (8, 14, 26, 34, 80, 2.6),         # A site (north-east)
+        (-30, -6, 12, 2, 40, 1.4),        # mid hall
+        (12, -10, 22, 4, 40, 1.2),        # mid exit
+        (-30, -34, 6, -26, 0, 1.6),       # B long
+        (6, -40, 26, -20, 0, 2.6),        # B site (south-east)
+        (-12, -26, -4, -6, 20, 1.0),      # B connector
+        (-8, 2, 0, 18, 40, 1.0),          # A connector
+        (26, -30, 34, 30, 40, 0.9),       # defender rotate
+        (34, -16, 44, 16, 40, 0.5),       # defender spawn (east)
+    ], {"A": (17.0, 24.0, 80.0), "B": (16.0, -30.0, 0.0)}, att_spawn=(-37.0, -5.0), def_spawn=(39.0, 0.0)),
+)
+
+
+def _cm(v: float) -> float:
+    return round(v * 100.0, 1)
+
+
+def _unit(rng: random.Random, bear: float, pitch_deg: float) -> dict[str, float]:
+    p = math.radians(pitch_deg)
+    return {"x": round(math.cos(bear) * math.cos(p), 5), "y": round(math.sin(bear) * math.cos(p), 5),
+            "z": round(math.sin(p), 5)}
+
+
+def _spots(rng: random.Random, m: SynthMap, site: str, side: str, phase: str, ability: str, n: int,
+           taken: list[tuple[float, float]], *, min_sep: float = 7.0) -> list[dict]:
+    rng_ab = SYNTH_ABILITIES[ability][0]
+    out = []
+    for _ in range(200):
+        if len(out) == n:
+            break
+        x, y = m.near_site(rng, site, side, 6.0, rng_ab + 6.0)
+        if all(math.hypot(x - a, y - b) >= min_sep for a, b in taken):
+            taken.append((x, y))
+            t0 = rng.uniform(2.0, 24.0) if phase == "post" else rng.uniform(4.0, 40.0)
+            out.append({"x": x, "y": y, "t0": t0, "t1": t0 + rng.uniform(2.5, 6.0), "aim": rng.uniform(0.0, 2.5)})
+    return out
+
+
+def build_league(root: Path, *, n_series: int = 60, rounds_per_game: int = 20, seed: int = 2099) -> Path:
+    """Write the synthetic league starter under ``root``; returns ``root``. Deterministic for a given seed."""
+    rng = random.Random(seed)
+    uid = lambda: str(uuid.UUID(int=rng.getrandbits(128)))  # noqa: E731
+    team_ids = [str(71000 + 37 * i) for i in range(len(SYNTH_TEAMS))]
+    players = {t: [str(5200000 + 11 * (k * 5 + j)) for j in range(5)] for k, t in enumerate(team_ids)}
+    # habit spots: league-wide (shared by every team) and per team, per (map, site, side, phase, ability)
+    league: dict[tuple, list[dict]] = {}
+    own: dict[tuple, list[dict]] = {}
+    for m in SYNTH_MAPS:
+        for site in m.sites:
+            for side in ("attacker", "defender"):
+                for phase in ("pre", "post"):
+                    for ab in SYNTH_ABILITIES:
+                        taken: list[tuple[float, float]] = []
+                        league[(m.name, site, side, phase, ab)] = _spots(rng, m, site, side, phase, ab, 3, taken)
+                        for t in team_ids:
+                            own[(t, m.name, site, side, phase, ab)] = _spots(rng, m, site, side, phase, ab, 1,
+                                                                             taken, min_sep=4.0)
+    pairs = [(a, b) for i, a in enumerate(team_ids) for b in team_ids[i + 1:]]
+    rng.shuffle(pairs)
+    series_rows, game_rows, team_rows = [], [], []
+    for s in range(n_series):
+        sid = f"{4400000 + 13 * s}"
+        t1, t2 = pairs[s % len(pairs)]
+        if s % 3 == 0 and team_ids[0] not in (t1, t2):   # the home team plays a few more series than the rest
+            t2 = team_ids[0]
+        base_ms = 4_070_908_800_000 + s * 86_400_000   # 2099-01-01 + s days
+        envs: list[tuple[int, dict]] = []
+        sup: list[tuple[int, str]] = []
+        maps = list(SYNTH_MAPS)
+        rng.shuffle(maps)
+        for gk, m in enumerate(maps):
+            gid = f"{6600000 + 29 * (2 * s + gk)}"
+            g0 = base_ms + gk * 3_600_000
+            score = {t1: 0, t2: 0}
+            for seq in range(1, rounds_per_game + 1):
+                att, dfn = (t1, t2) if seq <= rounds_per_game // 2 else (t2, t1)
+                side_of = {att: "attacker", dfn: "defender"}
+                rs = g0 + (seq - 1) * 110_000
+                envs.append((rs, {"type": "game-started-round", "actor": {"type": "game", "id": gid},
+                                  "target": {"type": "round", "id": uid(), "state": {"sequenceNumber": seq}}}))
+                site = rng.choice(list(m.sites))
+                planted = rng.random() < 0.62
+                tp = rs + int(rng.uniform(55, 95) * 1000) if planted else None
+                if planted:
+                    cx, cy, _ = m.sites[site]
+                    px, py = cx + rng.gauss(0, 2.2), cy + rng.gauss(0, 2.2)
+                    envs.append((tp, {"type": "player-completed-plantBomb",
+                                      "actor": {"type": "player", "id": players[att][rng.randrange(5)],
+                                                "state": {"side": "attacker", "teamId": att,
+                                                          "game": {"position": {"x": _cm(px), "y": _cm(py)}}}},
+                                      "target": {"type": "game", "id": gid}}))
+                for team in (att, dfn):
+                    side = side_of[team]
+                    for ab, (gate_rng, _rad, dtmin, dtmax) in SYNTH_ABILITIES.items():
+                        caster = players[team][0 if ab == "shock-bolt" else 1]
+                        for phase in ("pre", "post") if planted else ("pre",):
+                            n_casts = rng.choices((0, 1, 2), weights=(0.3, 0.5, 0.2))[0]
+                            for _ in range(n_casts):
+                                p_own = P_HOME_SPOT if team == team_ids[0] else P_TEAM_SPOT
+                                u = rng.random()
+                                spot = None
+                                if u < P_LEAGUE_SPOT:
+                                    spot = rng.choices(league[(m.name, site, side, phase, ab)], weights=(5, 3, 2))[0]
+                                elif u < P_LEAGUE_SPOT + p_own:
+                                    spot = own[(team, m.name, site, side, phase, ab)][0]
+                                if spot:
+                                    x, y = rng.gauss(spot["x"], SPOT_SIGMA_M), rng.gauss(spot["y"], SPOT_SIGMA_M)
+                                    if not m.contains(x, y):
+                                        x, y = spot["x"], spot["y"]
+                                    dt = rng.uniform(spot["t0"], spot["t1"])
+                                    jitter = spot["aim"]
+                                    speed = 15.0
+                                else:
+                                    x, y = m.near_site(rng, site, side, 3.0, gate_rng + 8.0)
+                                    dt = rng.uniform(1.5, 32.0) if phase == "post" else rng.uniform(3.0, 50.0)
+                                    jitter = 9.0
+                                    speed = rng.uniform(0, 520)
+                                if phase == "post":
+                                    t = tp + int(dt * 1000)
+                                else:
+                                    t = rs + 30_000 + int(dt * 1000)
+                                    if tp is not None and t >= tp:
+                                        t = tp - rng.randint(300, 4000)
+                                cx, cy, _ = m.sites[site]
+                                bear = math.atan2(cy - y, cx - x) + math.radians(rng.gauss(0, jitter))
+                                view = _unit(rng, bear, rng.uniform(8, 32))
+                                z = m.floor(x, y) + 120.0
+                                hv = rng.uniform(0, 2 * math.pi)
+                                vel = {"x": round(speed * math.cos(hv), 1), "y": round(speed * math.sin(hv), 1),
+                                       "z": 0.0}
+                                pos = {"x": _cm(x), "y": _cm(y), "z": round(z, 1)}
+                                gev = uid()
+                                before = -rng.randint(10, 190)
+                                sup.append((t, json.dumps({
+                                    "series_id": sid, "game_id": gid, "grid_event_id": gev, "in_grid": True,
+                                    "occurred_at": _iso(t), "player_id": caster, "ability": ab, "slot": "ABILITY_1",
+                                    "charges_consumed": 1,
+                                    "frame_before": {"offset_ms": before, "position": pos, "view": view, "velocity": vel},
+                                    "frame_after": {"offset_ms": before + 200, "position": pos, "view": view,
+                                                    "velocity": vel},
+                                    "interpolated": {"weight": 0.5, "position": pos, "view": view, "velocity": vel},
+                                    "quality": "ok" if rng.random() < 0.96 else "gap_exceeded"})))
+                                envs.append((t, {"id": gev, "type": "player-used-ability",
+                                                 "actor": {"type": "player", "id": caster,
+                                                           "state": {"side": side, "teamId": team}},
+                                                 "target": {"type": "ability", "id": ab}}))
+                                if rng.random() < P_EVIDENCED:   # enemy hurt near where the throw came down
+                                    r_land = min(max(rng.gauss(gate_rng * 0.92, 3.0), 4.0), gate_rng + 12)
+                                    lx = x + r_land * math.cos(bear) + rng.gauss(0, 1.2)
+                                    ly = y + r_land * math.sin(bear) + rng.gauss(0, 1.2)
+                                    enemy = dfn if team == att else att
+                                    envs.append((t + int(rng.uniform(dtmin + 0.1, dtmax - 0.2) * 1000),
+                                                 _damage(players[team][0 if ab == "shock-bolt" else 1], side, x, y,
+                                                         players[enemy][rng.randrange(5)], side_of[enemy], lx, ly)))
+                # gunfights all over the map: the map's walkable silhouette comes from where victims stood
+                for _ in range(rng.randint(18, 24)):
+                    a_team = rng.choice((att, dfn))
+                    v_team = dfn if a_team == att else att
+                    ax, ay = m.sample(rng)
+                    vx, vy = m.sample(rng)
+                    envs.append((rs + rng.randint(25_000, 105_000),
+                                 _damage(players[a_team][rng.randrange(2, 5)], side_of[a_team], ax, ay,
+                                         players[v_team][rng.randrange(5)], side_of[v_team], vx, vy)))
+                winner = att if (planted and rng.random() < 0.6) or (not planted and rng.random() < 0.3) else dfn
+                score[winner] += 1
+                envs.append((rs + 108_000, {"type": "team-won-round",
+                                            "actor": {"type": "team", "id": winner, "state": {"side": side_of[winner]}},
+                                            "target": {"type": "round", "id": uid(), "state": {"sequenceNumber": seq}}}))
+            game_rows.append({"title": "val", "series_id": sid, "game_id": gid, "map": m.name, "patch": "99.01",
+                              "session": "1", "session_valid": "True", "team1_id": t1, "team2_id": t2,
+                              "team1_score": score[t1], "team2_score": score[t2]})
+        envs.sort(key=lambda e: e[0])
+        lines = []
+        for k, (t, ev) in enumerate(envs, 1):
+            ev = {"id": ev.pop("id", None) or uid(), "action": ev["type"].split("-")[1], "occurredAt": _iso(t), **ev,
+                  "seriesState": {}, "seriesStateDelta": {}, "includesFullState": False}
+            lines.append(json.dumps({"id": uid(), "correlationId": uid(), "occurredAt": _iso(t), "seriesId": sid,
+                                     "sequenceNumber": k, "events": [ev]}))
+        _write_zst(root / "val" / f"events_{sid}_grid.jsonl.zst", lines)
+        _write_zst(root / "val-ability-supplements" / f"{sid}.jsonl.zst", [x for _, x in sorted(sup)])
+        names = {t: n for t, n in zip(team_ids, SYNTH_TEAMS, strict=True)}
+        series_rows.append({"series_id": sid, "event": SYNTH_EVENT, "stage": "Regular season",
+                            "scheduled_start": _iso(base_ms), "teams": f"{names[t1]} vs {names[t2]}",
+                            "file": f"val/events_{sid}_grid.jsonl.zst",
+                            "ability_supplement": f"val-ability-supplements/{sid}.jsonl.zst"})
+    for t, n in zip(team_ids, SYNTH_TEAMS, strict=True):
+        team_rows.append({"team_id": t, "name": n, "title": "val", "other_names": ""})
+    for name, rows in (("val/series.csv", series_rows), ("meta/games.csv", game_rows), ("meta/teams.csv", team_rows)):
+        p = root / name
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with p.open("w", newline="", encoding="utf-8") as fh:
+            w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+            w.writeheader()
+            w.writerows(rows)
+    (root / "SYNTHETIC.txt").write_text("Every file in this folder is invented by tests/fixtures/synth.py "
+                                        "(build_league). It is not GRID data.\n", encoding="utf-8")
+    return root
+
+
+def _iso(ms: int) -> str:
+    from datetime import UTC, datetime
+
+    return datetime.fromtimestamp(ms / 1000, tz=UTC).strftime("%Y-%m-%dT%H:%M:%S.") + f"{ms % 1000:03d}Z"
+
+
+def _damage(actor: str, a_side: str, ax: float, ay: float, victim: str, v_side: str, vx: float, vy: float) -> dict:
+    def ent(pid: str, side: str, x: float, y: float) -> dict:
+        return {"type": "player", "id": pid, "state": {"side": side, "game": {"position": {"x": _cm(x), "y": _cm(y)}}}}
+
+    return {"type": "player-damaged-player", "actor": ent(actor, a_side, ax, ay), "target": ent(victim, v_side, vx, vy)}

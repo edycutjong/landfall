@@ -72,10 +72,23 @@ def evidence_dir(env: dict[str, str] | None = None) -> Path:
     return _resolve(raw) if raw else REPO_ROOT / "evidence"
 
 
+SCOPES = ("full", "demo", "synthetic")
+SELF_TEAM = "Cloud9 GC"                    # the self-scout tab's subject on GRID data
+SYNTHETIC_SELF_TEAM = "Home (synthetic)"   # ... and on `make demo-synthetic`'s invented league (tests/fixtures/synth.py)
+
+
 def scope_name(env: dict[str, str] | None = None) -> str:
-    """``demo`` when the store was built by ``make demo`` (a rule-selected subset), else ``full``."""
+    """``demo`` when the store was built by ``make demo`` (a rule-selected subset of the judge's GRID clone),
+    ``synthetic`` when built by ``make demo-synthetic`` (invented data, no GRID file read), else ``full``."""
     env = os.environ if env is None else env
-    return "demo" if env.get("LANDFALL_SCOPE", "").lower() == "demo" else "full"
+    raw = env.get("LANDFALL_SCOPE", "").lower()
+    return raw if raw in SCOPES else "full"
+
+
+def self_team(env: dict[str, str] | None = None) -> str:
+    """The self-scout team's name: Cloud9 GC on GRID data; on synthetic data an invented team, so no invented number is
+    ever shown under a real team's name."""
+    return SYNTHETIC_SELF_TEAM if scope_name(env) == "synthetic" else SELF_TEAM
 
 
 def read_dotenv(path: Path) -> dict[str, str]:

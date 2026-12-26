@@ -16,12 +16,11 @@ from typing import Any
 
 import duckdb
 
-from ingest.config import Paths, evidence_dir, load_paths
+from ingest.config import Paths, evidence_dir, load_paths, self_team
 
 REPO = Path(__file__).resolve().parents[1]
 SQL_DIR = REPO / "sql"
 EVIDENCE_DIR = evidence_dir()
-CLOUD9_GC = "Cloud9 GC"
 
 
 class StoreMissing(RuntimeError):
@@ -82,11 +81,13 @@ class Store:
 
     def cloud9_ids(self) -> set[str]:
         """Cloud9 Game Changers team id(s), resolved from ``meta/teams.csv`` ``name`` + ``other_names`` (never from the
-        broadcast ``teams`` string), the same rule as the day-0 check 3b."""
+        broadcast ``teams`` string), the same rule as the day-0 check 3b. On the synthetic scope: the invented home
+        team (``ingest.config.self_team``)."""
         path = self.paths.meta_dir / "teams.csv"
         if not path.is_file():
             return set()
+        me = _norm(self_team())
         with path.open(newline="") as fh:
             return {t["team_id"] for t in csv.DictReader(fh) if t.get("title", "val") == "val" and (
-                _norm(t.get("name")) == _norm(CLOUD9_GC)
-                or _norm(CLOUD9_GC) in [_norm(x) for x in re.split(r"\s*;\s*", t.get("other_names") or "")])}
+                _norm(t.get("name")) == me
+                or me in [_norm(x) for x in re.split(r"\s*;\s*", t.get("other_names") or "")])}

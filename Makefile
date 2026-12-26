@@ -4,7 +4,7 @@
 PORT ?= 3107
 DEMO_ARGS ?=
 
-.PHONY: setup hooks test lint guard day0 store calibrate setups ellipse web app app-full demo clean help
+.PHONY: setup hooks test lint guard day0 store calibrate setups ellipse web app app-full demo demo-synthetic clean help
 
 help:
 	@echo "make setup  - install Python deps into .venv (uv)"
@@ -18,6 +18,7 @@ help:
 	@echo "make ellipse - nested 68/90% error-ellipse coverage (docs/ELLIPSE.md), aggregates to evidence/"
 	@echo "make app    - build the coach app and serve it on http://127.0.0.1:$(PORT) (needs make store + make setups)"
 	@echo "make demo   - JUDGE FAST PATH: your GRID clone -> coach app on http://127.0.0.1:$(PORT) in < 10 min (docs/DEMO.md)"
+	@echo "make demo-synthetic - NO GRID DATA NEEDED: the same app on an invented league (banner: SYNTHETIC DATA - not GRID)"
 	@echo "make app-full - serve the full-scope store (needs make store + make setups) without rebuilding the UI"
 
 setup: hooks
@@ -74,6 +75,11 @@ demo:
 	uv sync --frozen --quiet && \
 	echo "[demo] dependencies installed in $$(python3 -c "import time; print(round(time.time() - $$start, 1))") s (not counted in the demo budget)" && \
 	PORT=$(PORT) uv run --frozen python -m scripts.demo --install-started $$start $(DEMO_ARGS)
+
+# No-data path: the same stages and the same coach app on an invented league from tests/fixtures/synth.py. STL_DATA_DIR is
+# overridden (no GRID file is read); writes only to LANDFALL_SYNTH_DIR (default ~/Data/landfall-derived/synthetic).
+demo-synthetic:
+	@uv sync --frozen --quiet && PORT=$(PORT) uv run --frozen python -m scripts.demo --synthetic $(DEMO_ARGS)
 
 clean:
 	rm -rf .pytest_cache .ruff_cache .hypothesis

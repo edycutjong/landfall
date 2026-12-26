@@ -14,7 +14,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from ingest.config import ConfigError, scope_name
+from ingest.config import ConfigError, scope_name, self_team
 
 from . import engine
 from .store import Store, StoreMissing
@@ -48,11 +48,11 @@ def health() -> dict:
     try:
         s = _store()
     except (StoreMissing, ConfigError) as exc:
-        return {"status": "store_missing", "missing": str(exc)}
+        return {"status": "store_missing", "missing": str(exc), "scope": scope_name(), "self_team": self_team()}
     h = s.query("health")[0]
     return {"status": "ok", "store": "landfall.duckdb + setups.duckdb", "store_version": h["store_version"],
             "built_at": h["built_at"], "series_loaded": int(h["series_loaded"]), "names": _names().mode,
-            "scope": scope_name(), "cloud9_ids_resolved": len(s.cloud9_ids())}
+            "scope": scope_name(), "self_team": self_team(), "cloud9_ids_resolved": len(s.cloud9_ids())}
 
 
 @app.get("/api/scopes")

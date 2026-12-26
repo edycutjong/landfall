@@ -1,0 +1,66 @@
+{
+ "scope": "synthetic",
+ "served_seconds": 29.7,
+ "budget_seconds": 600,
+ "within_budget": true,
+ "install_seconds": null,
+ "stages_seconds": {
+  "generate": 2.5,
+  "store": 1.1,
+  "setups": 3.3,
+  "timing": 0.6,
+  "calibrate": 14.2,
+  "ellipse": 7.1,
+  "serve": 0.8
+ },
+ "workers": 8,
+ "clean_run": true,
+ "subset": {
+  "rows": 60,
+  "synthetic": true
+ },
+ "store_rows": {
+  "series": 60,
+  "games": 120,
+  "casts": 13454,
+  "damage": 55355,
+  "rounds": 2400,
+  "wins": 2400,
+  "plants": 1489,
+  "footprint": 2856
+ },
+ "views": [
+  {
+   "id": "V1",
+   "kind": "scout-opponent",
+   "ability": "snake-bite",
+   "phase": "post",
+   "map": "meridian",
+   "side": "defender",
+   "n_rounds": 76,
+   "n_series": 16
+  },
+  {
+   "id": "V2",
+   "kind": "calibration",
+   "ability": "snake-bite"
+  },
+  {
+   "id": "V3",
+   "kind": "self-scout",
+   "ability": "snake-bite",
+   "phase": "pre",
+   "map": "saltworks",
+   "side": "attacker",
+   "n_rounds": 222,
+   "n_series": 30
+  }
+ ],
+ "machine": {
+  "os": "Darwin",
+  "arch": "arm64",
+  "cpus": 10,
+  "python": "3.11.15"
+ },
+ "ran_at": "2026-12-26 07:30"
+}
