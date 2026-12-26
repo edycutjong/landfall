@@ -1,0 +1,39 @@
+{
+  "name": "landfall",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1.1.3": {},
+    "ghcr.io/devcontainers/features/python:1.8.2": {
+      "version": "3.12"
+    },
+    "ghcr.io/devcontainers/features/node:2.1.2": {
+      "version": "22"
+    }
+  },
+  "postCreateCommand": "pip install uv && uv sync --frozen && npm ci --prefix web",
+  "forwardPorts": [
+    3107
+  ],
+  "portsAttributes": {
+    "3107": {
+      "label": "landfall",
+      "onAutoForward": "notify"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "github.vscode-github-actions",
+        "ms-python.python",
+        "charliermarsh.ruff",
+        "dbaeumer.vscode-eslint"
+      ]
+    },
+    "codespaces": {
+      "openFiles": [
+        "README.md"
+      ]
+    }
+  },
+  "postAttachCommand": "echo 'Run: make demo-synthetic   (the whole app on an invented league, about 30 s to a minute; opens on port 3107)'"
+}
