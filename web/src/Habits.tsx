@@ -5,7 +5,6 @@ import { ChipGroup } from "./ChipGroup";
 import { nf, pct, titleCase } from "./format";
 import { habitCall, habitCover, habitHeadline, habitHeldHeading, habitHeldoutCaption, habitHeldoutDetail, habitHeldoutFirst, habitLimits, hasOwnSpot } from "./habit";
 
-const OPPONENT_CHIPS = 14;
 const SIDE_LABEL: Record<Side, string> = { attacker: "Attackers", defender: "Defenders" };
 
 interface HSel {
@@ -39,6 +38,7 @@ export function HabitsPage({ reduced, stamp, synthetic = false, onOpponent }: { 
   const [hovered, setHovered] = useState<number | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [replay, setReplay] = useState(0);
+  const [scopeOpen, setScopeOpen] = useState(false);
 
   useEffect(() => {
     const ac = new AbortController();
@@ -83,7 +83,7 @@ export function HabitsPage({ reduced, stamp, synthetic = false, onOpponent }: { 
 
   const list = scopes?.scopes ?? [];
   const maps = useMemo(() => Array.from(new Set(list.filter((s) => s.ability === sel?.ability).map((s) => s.map))).sort(), [list, sel?.ability]);
-  const teams = useMemo(() => (sel ? list.filter((s) => same(s, sel)).slice(0, OPPONENT_CHIPS) : []), [list, sel]);
+  const teams = useMemo(() => (sel ? list.filter((s) => same(s, sel)) : []), [list, sel]);
 
   // keep the opponent when it exists in the new scope, else take that scope's opponent with the most rounds
   const choose = (patch: Partial<HSel>) => {
@@ -151,7 +151,16 @@ export function HabitsPage({ reduced, stamp, synthetic = false, onOpponent }: { 
   return (
     <>
       {scopes && sel && (
-        <nav className="controls" aria-label="Habit scope">
+        <div className={`scope-wrap${scopeOpen ? " is-open" : ""}`}>
+        <button type="button" className="scope-toggle" aria-expanded={scopeOpen} aria-controls="habit-scope-controls" onClick={() => setScopeOpen((o) => !o)}>
+          <span className="scope-toggle-k">Scope</span>
+          <span className="scope-toggle-v">
+            {titleCase(sel.map)} · {scopes.abilities[sel.ability]?.label ?? sel.ability} · set up by {sel.side === "attacker" ? "attackers" : "defenders"} ·{" "}
+            {teams.find((t) => t.team === sel.team)?.label ?? "opponent"}
+          </span>
+          <span className="scope-toggle-cta">{scopeOpen ? "Done" : "Change"}</span>
+        </button>
+        <nav id="habit-scope-controls" className="controls" aria-label="Habit scope">
           <ChipGroup
             label="Ability"
             value={sel.ability}
@@ -179,6 +188,7 @@ export function HabitsPage({ reduced, stamp, synthetic = false, onOpponent }: { 
             </select>
           </div>
         </nav>
+        </div>
       )}
 
       {err && (
@@ -203,9 +213,6 @@ export function HabitsPage({ reduced, stamp, synthetic = false, onOpponent }: { 
                 stamp={stamp}
                 onSettled={() => undefined}
               />
-              <p className="habit-key small" aria-hidden="true">
-                <span className="habit-key-red">○</span> their spot · <span className="habit-key-blue">◌</span> league&rsquo;s usual spot
-              </p>
               <button type="button" className="replay" onClick={() => setReplay((r) => r + 1)}>
                 <span aria-hidden="true">↻</span> Replay the round clock
               </button>
@@ -217,6 +224,11 @@ export function HabitsPage({ reduced, stamp, synthetic = false, onOpponent }: { 
           )}
           {loading && card && <div className="busy" aria-hidden="true" />}
         </section>
+        {card && base && (
+          <p className="habit-key small" aria-hidden="true">
+            <span className="habit-key-red">○</span> their spot · <span className="habit-key-blue">◌</span> league&rsquo;s usual spot
+          </p>
+        )}
 
         {card && h && ab && head && (
           <aside className="log" aria-label="Habit view: team vs league">
@@ -225,7 +237,7 @@ export function HabitsPage({ reduced, stamp, synthetic = false, onOpponent }: { 
                 <span className="eyebrow-team">Habit view · team vs league · </span>
                 {titleCase(ab.map)} · set up by {h.team.label}, {ab.side === "attacker" ? "attacking" : "defending"} · {ab.ability_label} ({ab.agent}) · {ab.phase_label}
               </p>
-              <h1 className="headline">
+              <h1 className="headline headline-long">
                 {head.k != null ? (
                   <>
                     {head.lead} <span className="headline-these">{head.these}</span> <span className="k">{head.k}</span> {head.tail}
@@ -280,7 +292,7 @@ export function HabitsPage({ reduced, stamp, synthetic = false, onOpponent }: { 
                         <span className="habit-spot-n">{s.rank + 1}</span>
                         <span className={s.league_rank == null ? "habit-badge habit-own" : "habit-badge habit-league"}>{s.league_rank == null ? "not a league usual" : "league's usual too"}</span>
                         <span className="habit-spot-t">
-                          {s.n_rounds} of their rounds · {s.n_series} series
+                          {s.n_rounds} of their {nf.format(card.plan.n_rounds)} rounds · {s.n_series} series
                           {s.t_q1 != null && s.t_q3 != null ? ` · cast ${s.t_q1.toFixed(0)}–${s.t_q3.toFixed(0)} s after round start` : ""}
                         </span>
                       </button>

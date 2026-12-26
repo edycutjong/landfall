@@ -10,6 +10,11 @@ const ROW_H = 48;
 const W = 480;
 const PAD = 8;
 
+/** The pre-registered gate rule as a list: split on its own " AND "s, "<=" printed as "≤"; no other word changes. */
+function gateParts(rule: string): string[] {
+  return rule.split(/\s+AND\s+/).map((p) => p.replace(/<=/g, "≤").trim());
+}
+
 /** A vertical reference line drawn only through each row's mark band (never through the label line above it). */
 function BandLine({ x, n, className }: { x: number; n: number; className: string }) {
   return (
@@ -90,21 +95,32 @@ export function CalibrationPage(props: {
       </div>
 
       {a.gate_rule && (
-        <p className="small cal-rule">
-          Gate rule, fixed before the test: {a.gate_rule}. In the chart, median-range is the &ldquo;Constant range&rdquo; baseline and aim-ray is &ldquo;Aim ray to the floor&rdquo;. Here c is the contamination estimate: the time-shifted placebo&rsquo;s evidence yield divided by the real yield.
-        </p>
+        <div className="small cal-rule">
+          <p>Gate rule, fixed before the test. The model passes only if all {gateParts(a.gate_rule).length} hold:</p>
+          <ol className="cal-rule-list">
+            {gateParts(a.gate_rule).map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ol>
+          <p>
+            In the chart, median-range is the &ldquo;Constant range&rdquo; baseline and aim-ray is &ldquo;Aim ray to the floor&rdquo;. Here c is the contamination estimate: the time-shifted placebo&rsquo;s evidence yield divided by the real yield.
+          </p>
+        </div>
       )}
 
       <div className="cal-panels">
       <section className="cal-panel" aria-label="Held-out landing error">
         <h2 className="section-h">How far off, on held-out series</h2>
         <p className="small muted">
-          Median distance from each guess to the damage-evidenced landing (dot, 95% interval as the whisker; tick = 80th percentile). Evidence: {nf.format(a.evidenced)} of {nf.format(a.casts)} casts
+          Median distance from each guess to the damage-evidenced point, the proxy for where it landed (dot, 95% interval as the whisker; tick = 80th percentile). Evidence: {nf.format(a.evidenced)} of {nf.format(a.casts)} casts
           ({pct(a.yield, 1)}) over {nf.format(a.series)} series. Lower is better.
         </p>
         <ErrorPlot rows={a.errors} floor={a.noise_floor_m} />
         {a.noise_floor_m != null && (
-          <p className="small muted">Dashed line: proxy noise floor, {a.noise_floor_m} m. The damage evidence itself is this uncertain, so no guess can score below it.</p>
+          <p className="small muted">
+            Dashed line: proxy noise floor, {a.noise_floor_m} m (split-half spread of the damage evidence itself), so gaps smaller than it are inside the proxy&rsquo;s own noise.
+            {cur === "snake-bite" ? " For snake bite it comes from repeated ticks on one spot, so it is not a precision measure." : ""}
+          </p>
         )}
       </section>
 
@@ -113,7 +129,7 @@ export function CalibrationPage(props: {
         {a.coverage.length ? (
           <>
             <p className="small muted">
-              Share of held-out landings inside the 68% and 90% ellipses (dot, 95% interval; dashed line = the claim). ✓ when the interval holds the claim. {coverageSummary(a.coverage)}
+              Share of held-out damage-evidenced points inside the 68% and 90% ellipses (dot, 95% interval; dashed line = the claim). ✓ when the interval holds the claim. {coverageSummary(a.coverage)}
             </p>
             <CoveragePlot rows={a.coverage} />
           </>

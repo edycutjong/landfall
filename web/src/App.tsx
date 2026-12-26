@@ -16,6 +16,8 @@ import {
   scoutReading,
   scoutSentence,
   elsewhereSentence,
+  hasInterval,
+  heldoutInterval,
   headline,
   heldoutSentence,
   interval,
@@ -408,7 +410,7 @@ export function App() {
                 value={sel.map}
                 options={maps.map((m) => ({ value: m, label: titleCase(m), enabled: has({ map: m }) }))}
                 onChange={(v) => choose({ map: v })}
-                note={view === "scout" ? `dashed: no ${selfTeam} plan here (fewer than 3 of our rounds, or no league card)` : "dashed: no card (under 30 held-out rounds)"}
+                note={view === "scout" ? `dashed: no ${selfTeam} plan here (fewer than 3 of our rounds, no repeated spot, or no league card)` : "dashed: no tested card for this choice"}
               />
             </nav>
             </div>
@@ -570,7 +572,7 @@ function Log(props: {
             {card.floorView ? (
               <section className="heldout heldout-off" aria-label="Held-out check">
                 <p className="small">
-                  The held-out check ({pct(card.heldout.hit, 1)} of {nf.format(card.heldout.n_rounds)} held-out rounds) scored the plan as built, with all {card.floorView.k_full} spots. It does not describe this shorter list, so it is
+                  The held-out check ({pct(card.heldout.hit, 1)} of {nf.format(card.heldout.n_rounds)} held-out rounds) scored the full rule, with spots re-picked without each held-out series and no floor. It does not describe this shorter list, so it is
                   not shown. Put the floor back to {FLOOR_DEFAULT} to see it.
                 </p>
               </section>
@@ -578,12 +580,12 @@ function Log(props: {
             <section className="heldout" aria-label="Held-out check" title={heldoutSentence(card)}>
               <div className="heldout-big">
                 <span className="sounding-big">{pct(card.heldout.hit, 1)}</span>
-                <span className="heldout-cap">of held-out rounds had a throw from these spots</span>
+                <span className="heldout-cap">of held-out rounds had a throw from spots picked without their series</span>
               </div>
               <CoverBars train={train} held={card.heldout.hit} lo={card.heldout.lo} hi={card.heldout.hi} />
               <p className="small">
-                95% interval {interval(card.heldout.lo, card.heldout.hi)} · {nf.format(card.heldout.n_rounds)} rounds · {nf.format(card.heldout.n_series)} series, each scored on spots picked
-                without it. {elsewhereSentence(card)}
+                {heldoutInterval(card.heldout)} · {nf.format(card.heldout.n_rounds)} rounds · {nf.format(card.heldout.n_series)} series, each scored on spots picked by the
+                same rule without it. {elsewhereSentence(card)}
               </p>
             </section>
             )}
@@ -629,7 +631,7 @@ function Log(props: {
                       {near && <span className="ledger-near"> · {near.m.toFixed(0)} m from plant area {near.id}</span>}
                     </span>
                     <span className="ledger-n">
-                      <em>{card.focus ? `${card.focus.per_spot[i]} of ${card.focus.n_rounds}` : sc ? `${sp.n_rounds} of ${card.plan.n_rounds}` : nf.format(sp.n_rounds)}</em> rds
+                      <em>{card.focus ? `${card.focus.per_spot[i]} of ${card.focus.n_rounds}` : `${nf.format(sp.n_rounds)} of ${nf.format(card.plan.n_rounds)}`}</em> rds
                     </span>
                   </div>
                   {sc && (
@@ -749,9 +751,10 @@ function DuelRow({ label, m, n, rate, lo, hi, tone }: { label: string; m: number
   );
 }
 
-function CoverBars({ train, held, lo, hi }: { train: number; held: number; lo: number; hi: number }) {
+function CoverBars({ train, held, lo, hi }: { train: number; held: number; lo: number | null; hi: number | null }) {
+  const ci = hasInterval(lo, hi);
   return (
-    <div className="bars" role="img" aria-label={`Cover of the rounds the plan was built from ${pct(train, 0)}; held out ${pct(held, 1)} (${interval(lo, hi)})`}>
+    <div className="bars" role="img" aria-label={`Cover of the rounds the plan was built from ${pct(train, 0)}; held out ${pct(held, 1)} (${ci ? `95% interval ${interval(lo, hi)}` : "no interval"})`}>
       <div className="bar-row">
         <span className="bar-label">Series used to pick</span>
         <div className="bar-track">
@@ -762,7 +765,7 @@ function CoverBars({ train, held, lo, hi }: { train: number; held: number; lo: n
       <div className="bar-row">
         <span className="bar-label">Series held out</span>
         <div className="bar-track">
-          <div className="bar-ci" style={{ left: `${lo * 100}%`, width: `${(hi - lo) * 100}%` }} />
+          {ci && <div className="bar-ci" style={{ left: `${lo! * 100}%`, width: `${(hi! - lo!) * 100}%` }} />}
           <div className="bar-fill held" style={{ transform: `scaleX(${held})` }} />
         </div>
         <span className="bar-val mono">{pct(held, 0)}</span>
@@ -815,10 +818,13 @@ function Footer({ card, synthetic, onCalibration }: { card: Card; synthetic: boo
           <strong>Landing layer: off.</strong> Spots are where the thrower stood ({synthetic ? "the synthetic feed records that, as GRID does" : "GRID records that"}), not where the throw landed. <span className="how">How this is computed</span>
         </summary>
         <p>
-          GRID gives the cast point but not the landing. The pre-registered throw model did not beat a constant-range baseline on held-out series
-          {cal && cal.medrange_median_m != null ? ` (${cal.model_median_m.toFixed(2)} m vs ${cal.medrange_median_m.toFixed(2)} m median error, ${nf.format(cal.n)} casts)` : ""}, so
-          this card shows only measured origins. Spots: discs of {card.plan.radius_m} m found in every team's casts; the plan is a greedy round cover (stop at{" "}
-          {pct(card.plan.cover_target, 0)} or 3 spots). Held-out: each series scored by a plan built on the others. &ldquo;Covers&rdquo; means &ldquo;was the origin in&rdquo;; no causal
+          {synthetic ? "The synthetic feed, like GRID, gives" : "GRID gives"} the cast point but not the landing.{" "}
+          {card.calibration.verdict === "FAIL" ? "The pre-registered throw model failed its gate on held-out series" : "The landing layer stays off by the pre-registered call"}
+          {cal && cal.medrange_median_m != null
+            ? ` (${cal.model_median_m < cal.medrange_median_m ? "beat" : "did not beat"} a constant-range baseline: ${cal.model_median_m.toFixed(2)} m vs ${cal.medrange_median_m.toFixed(2)} m median error, ${nf.format(cal.n)} casts)`
+            : ""}
+          , so this card shows only measured origins. Spots: discs of {card.plan.radius_m} m found in every team's casts; the plan is a greedy round cover (stop at{" "}
+          {pct(card.plan.cover_target, 0)} or 3 spots). Held-out: series split at random into 5 folds; each fold scored by a plan built on the other 4. &ldquo;Covers&rdquo; means &ldquo;was the origin in&rdquo;; no causal
           claim.{" "}
           <button type="button" className="linkish" onClick={onCalibration}>
             See the calibration page
@@ -860,6 +866,7 @@ function ErrorState({ error }: { error: { status: number; detail: unknown } }) {
           {d.missing && <p className="mono error-missing">missing: {d.missing}</p>}
           <p>Set STL_DATA_DIR to your clone of the GRID starter, then build a small store and serve this app in one step (timings in docs/DEMO.md):</p>
           <pre className="mono">make demo</pre>
+          <p className="small muted">Stop this server first (Ctrl-C in its terminal): make demo starts its own on the same port.</p>
           <p className="small muted">
             No GRID clone? <code>make demo-synthetic</code> runs the same app on an invented league. The full store: <code>make store &amp;&amp; make setups &amp;&amp; make app</code>.
           </p>
@@ -873,7 +880,7 @@ function ErrorState({ error }: { error: { status: number; detail: unknown } }) {
         <p className="eyebrow">landfall</p>
         <h1 className="headline">The local API returned an error</h1>
         <p>
-          {text ? `${text}. ` : ""}The terminal that runs <code>make app</code> or <code>make demo</code> shows the details.
+          {text ? `${text}. ` : ""}For a server error, the terminal running <code>make app-full</code> or <code>make demo</code> shows the traceback.
         </p>
         <p>
           <button type="button" className="print-btn" onClick={() => window.location.reload()}>

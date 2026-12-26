@@ -14,8 +14,21 @@ export function pp(x: number, digits = 1): string {
   return `${v > 0 ? "+" : v < 0 ? "−" : ""}${s.replace("-", "")} pp`;
 }
 
-export function interval(lo: number, hi: number, digits = 1): string {
-  return `${(lo * 100).toFixed(digits)}–${(hi * 100).toFixed(digits)}%`;
+/** True when both ends of an interval exist (the API sends null when there are under 5 series to bootstrap). */
+export function hasInterval(lo: number | null | undefined, hi: number | null | undefined): boolean {
+  return lo != null && hi != null && Number.isFinite(lo) && Number.isFinite(hi);
+}
+
+export function interval(lo: number | null | undefined, hi: number | null | undefined, digits = 1): string {
+  if (!hasInterval(lo, hi)) return "no interval";
+  return `${(lo! * 100).toFixed(digits)}–${(hi! * 100).toFixed(digits)}%`;
+}
+
+/** The interval clause of a held-out line; never prints an interval nobody computed. */
+export function heldoutInterval(h: { lo: number | null; hi: number | null; n_series: number }): string {
+  return hasInterval(h.lo, h.hi)
+    ? `95% interval ${interval(h.lo, h.hi)}`
+    : `no interval: ${plural(h.n_series, "series", "series")}, under the 5 a bootstrap needs`;
 }
 
 export function secs(x: number | null | undefined, digits = 1): string {
@@ -90,17 +103,17 @@ export function decisionSentence(card: Card): string {
   )} series)${p.ladder === "spots" ? ". Clear them." : "."}`;
 }
 
+/** Held-out spots are re-picked by the same rule on the other folds, so the line names those spots, not the drawn plan. */
 export function heldoutSentence(card: Card): string {
   const h = card.heldout;
-  return `On series the plan never saw, the throw came from one of these spots in ${pct(h.hit)} of ${nf.format(h.n_rounds)} ${roundSet(card)} (${interval(
-    h.lo,
-    h.hi,
-  )}, 95%, ${nf.format(h.n_series)} series).`;
+  return `Held out: in ${pct(h.hit)} of ${nf.format(h.n_rounds)} ${roundSet(card)} (${heldoutInterval(h)}; ${nf.format(
+    h.n_series,
+  )} series), a throw came from spots picked by the same rule without that series.`;
 }
 
-/** The complement, said plainly: in this share of held-out rounds no throw came from the spots. */
+/** The complement, said plainly: in this share of held-out rounds no throw came from the spots picked without them. */
 export function elsewhereSentence(card: Card): string {
-  return `In the other ${pct(1 - card.heldout.hit, 0)}, no throw came from these spots.`;
+  return `In the other ${pct(1 - card.heldout.hit, 0)} of those rounds, no throw came from them.`;
 }
 
 /** One short line beside the headline, driven by the pre-registered verdict for this ability and phase. */
@@ -140,9 +153,9 @@ export function verdictSentence(card: Card): string {
   const tl = v.team_minus_league;
   if (v.reading === "habit") return `${base}: a team's own spots beat these league spots (${pp(tl.point)} [${pp(tl.lo)}, ${pp(tl.hi)}]).`;
   if (v.reading === "same_as_league")
-    return `${base}: a team's own spots predicted its next series no better than these league spots (${pp(tl.point)} [${pp(tl.lo)}, ${pp(
-      tl.hi,
-    )}]).`;
+    return `${base}: a team's own spots from its other series caught its held-out rounds no better than these league spots (${pp(tl.point)} [${pp(
+      tl.lo,
+    )}, ${pp(tl.hi)}]; series split at random, not by date).`;
   return `${base}: no team habit found; a team's own spots did no better than other teams' or the league's.`;
 }
 

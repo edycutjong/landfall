@@ -83,7 +83,8 @@ export interface Card {
     side_label: string;
   };
   plan: { k: number; m_rounds: number; n_rounds: number; n_series: number; ladder: "spots" | "one_area"; radius_m: number; cover_target: number; close_pairs?: number[][] };
-  heldout: { hit: number; lo: number; hi: number; n_rounds: number; n_series: number };
+  /** lo/hi are null when the held-out rounds come from under 5 series (no bootstrap). */
+  heldout: { hit: number; lo: number | null; hi: number | null; n_rounds: number; n_series: number };
   plan_matches_store: boolean;
   spots: Spot[];
   casts: { x: number[]; y: number[]; t: (number | null)[]; spot: number[]; team: number[]; unit?: number[] };

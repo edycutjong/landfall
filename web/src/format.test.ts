@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Card, Focus } from "./api";
 import { placePins } from "./Chart";
-import { appearAt, clockMax, decisionSentence, elsewhereSentence, headline, interval, LOCK_MS, lockOn, nearestArea, opponentSentence, pct, pp, verdictShort, verdictSentence } from "./format";
+import { appearAt, clockMax, decisionSentence, elsewhereSentence, headline, heldoutInterval, heldoutSentence, interval, LOCK_MS, lockOn, nearestArea, opponentSentence, pct, pp, verdictShort, verdictSentence } from "./format";
 
 // Synthetic card: every number below is made up for the test, not taken from GRID data.
 function card(over: Partial<Card> = {}): Card {
@@ -71,7 +71,9 @@ describe("decision sentence", () => {
 
 describe("verdict + opponent wording", () => {
   it("says the team's own spots did no better than the league's, without overstating shared location", () => {
-    expect(verdictSentence(card())).toContain("predicted its next series no better than these league spots");
+    expect(verdictSentence(card())).toContain("caught its held-out rounds no better than these league spots");
+    expect(verdictSentence(card())).toContain("not by date");
+    expect(verdictSentence(card())).not.toContain("next series");
     expect(verdictSentence(card())).not.toContain("everyone throws");
   });
   it("never gives a share below the evidence floor", () => {
@@ -83,7 +85,16 @@ describe("verdict + opponent wording", () => {
   it("gives a short verdict line per reading and the held-out complement", () => {
     expect(verdictShort(card())).toContain("teams' own spots did no better than the league's");
     expect(verdictShort(card({ verdict: { ...card().verdict, reading: "no_habit" } }))).toContain("no team habit");
-    expect(elsewhereSentence(card())).toBe("In the other 80%, no throw came from these spots.");
+    expect(elsewhereSentence(card())).toBe("In the other 80% of those rounds, no throw came from them.");
+  });
+  it("never prints an interval nobody computed (under 5 series the API sends null)", () => {
+    const c = card();
+    const noCi = card({ heldout: { ...c.heldout, lo: null, hi: null, n_series: 3 } });
+    expect(heldoutSentence(noCi)).toContain("no interval: 3 series, under the 5 a bootstrap needs");
+    expect(heldoutSentence(noCi)).not.toMatch(/0\.0–0\.0%/);
+    expect(heldoutInterval(c.heldout)).toMatch(/^95% interval \d/);
+    expect(interval(null, 0.2)).toBe("no interval");
+    expect(heldoutSentence(c)).toContain("spots picked by the same rule without that series");
   });
 });
 
