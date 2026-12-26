@@ -6,7 +6,7 @@
   <br/>
   <p>A VALORANT scouting app for coaches, built on your own clone of the GRID data for <b>Sky's the Limit 2026 (Cloud9 x JetBrains), Category 1</b>.<br/>
   <b>The result:</b> for each map and side it names up to 3 origin spots for an ability, each with its round count. On series held out from picking them, the post-plant Sova shock-bolt spots held <b>18.1%</b> of team-rounds (24.4% on the series they were picked from; 3,297 team-rounds, 569 series; <a href="docs/SETUPS.md">SETUPS.md</a>). It is a league-wide plan: a team's own spots were not measurably better than the league's (15.4% vs 16.5%).<br/>
-  <b>Self-scout, Cloud9 GC:</b> no edge we can prove (held out, our spots caught 15 of 35 rounds, the league's 12 of 35; 95% interval -3.0 to +17.1 points).<br/>
+  <b>Self-scout, Cloud9 GC</b> (one view: snake bite, before the plant, attacking, 7 series): no edge we can prove (held out, our spots caught 15 of 35 rounds, the league's 12 of 35; 95% interval -3.0 to +17.1 points).<br/>
   Our own throw model failed its pre-registered test, so no landing is drawn. <a href="#-jetbrains-tools-what-each-tool-did">JetBrains: 6 Junie CLI tasks, commits listed below.</a></p>
 
   [![Devpost](https://img.shields.io/badge/Devpost-Sky's_the_Limit_2026-003e54?style=for-the-badge)](https://cloud9.devpost.com/)
@@ -78,7 +78,7 @@ behind each box, what the plate's numbers mean and what the drawing leaves out.
 Stated from our run log, not from intention. The engine, the throw model and the app were **written by Claude Code**
 (headless sessions, not a JetBrains tool). **Junie CLI** (26.11.4, run headless in this repo) wrote six bounded pieces;
 each is a commit in this history. Junie wrote guards, scorers, ellipse primitives and tests, none of the app; Claude Code
-wrote the rest. Commits are as Junie wrote them; any later fix by Claude is named in the row.
+wrote the rest. Commits are as Junie wrote them, except that the J3 commit also carries a Claude-written `docs/SETUPS.md` addendum; later fixes by Claude are named in the row.
 
 | # | Commit | What Junie did | Where Junie was wrong or needed a correction |
 |---|---|---|---|
@@ -87,7 +87,7 @@ wrote the rest. Commits are as Junie wrote them; any later fix by Claude is name
 | J3 | [`8c64913`](https://github.com/edycutjong/landfall/commit/8c64913) | property-based tests for the setups step (10, one strict xfail) | Its xfail was a real float-rounding defect (fixed in `ae8e3d4`). It missed a larger one: one-cast spots counted as "lineups" (`ae8e3d4`, found by reading the run's aggregates). No written final report. |
 | J4 | [`b9941e7`](https://github.com/edycutjong/landfall/commit/b9941e7) | error-ellipse primitives `model/ellipse.py` + 36 tests | Right twice: it corrected our task prompt (a Gaussian radius over-covers Student-t errors with a second-moment shape) and flagged that shape and radius share residuals; we disclosed that in [`docs/ELLIPSE.md`](docs/ELLIPSE.md). |
 | J5 | [`4339491`](https://github.com/edycutjong/landfall/commit/4339491) | 15 API tests on a synthetic store (`tests/test_api.py`; 20 tests there now) | Its brute-force check assumes well-separated spots, so overlapping spots are not exercised. |
-| J6 | [`bd5f7c1`](https://github.com/edycutjong/landfall/commit/bd5f7c1) | judge-path dry run with no data; `tests/test_demo_cli.py`, docs corrected | Found real doc/code mismatches we had written. It dropped the README test count instead of updating it, and did not run the full suite (it said so). |
+| J6 | [`bd5f7c1`](https://github.com/edycutjong/landfall/commit/bd5f7c1) | judge-path dry run with no data; `tests/test_demo_cli.py`, docs corrected | Found real doc/code mismatches we had written. It dropped the README test count instead of updating it, and did not run the full suite (it said so). Claude restored the count and fixed the `--record` traceback in `e439e45`. |
 
 **Not done:** no human session in PyCharm, DataGrip, WebStorm or Air is recorded for this project, so there is no `.idea`,
 `.junie` or `.air` folder in this repo and we claim none.
@@ -113,7 +113,7 @@ wrote the rest. Commits are as Junie wrote them; any later fix by Claude is name
    52.6%, 14,071 rounds). Treat it as a lead, not a result.
 5. Error ellipses are the right size on average but are long lanes (19-29 m), not spots.
 6. The 143 s figure is one warm-cache run on 62 series, not a promise for a cold install.
-7. CI is written ([`ci.yml`](.github/workflows/ci.yml)) but runs only once the repo is public; it has not run yet.
+7. CI is written ([`ci.yml`](.github/workflows/ci.yml)); its job is gated to run only once the repo is public, so no CI job has executed yet (every push so far was skipped).
 
 ## 🚀 Getting Started
 
@@ -135,16 +135,16 @@ cp .env.example .env      # if you don't already have .env; then set STL_DATA_DI
 make setup                # uv sync + pre-commit data guard
 make test                 # unit tests, synthetic fixtures
 make day0                 # day-0 checks on your clone (~20 min on first run); aggregates only, id-like strings are blocked
-make store                # derived DuckDB store outside the repo (about a minute once the day-0 extracts exist; not timed)
-make calibrate            # pre-registered calibration + diagnostics + the post-hoc range curve (about a minute; not timed)
-make setups               # held-out setups test, league card, timing, setup tables outside the repo (~12-20 min: recorded part times sum to ~11.5 min; one earlier run took 19 min)
+make store                # derived DuckDB store outside the repo (about 15 s on 8 processes once the day-0 extracts exist; `evidence/store.json`)
+make calibrate            # pre-registered calibration + diagnostics + the post-hoc range curve (calibration step 21.7 s, `evidence/calibration.json`; diagnostics and post-hoc curve not timed)
+make setups               # held-out setups test, league card, timing, setup tables outside the repo (~12-20 min: recorded part times sum to ~11.4 min; one earlier run took 19 min)
 make ellipse              # nested 68/90% error-ellipse coverage, aggregates to evidence/ (~1 min; recorded runs took 37 and 51 s)
 make app-full             # serve the full-scope store on http://127.0.0.1:3107 by default (make app also rebuilds the UI; needs Node)
 ```
 
 ### Data licence boundary
 
-The Junie prompts held no data path, and Claude Code sessions were told to print aggregates only (a rule we set, not one a tool enforces); they wrote and ran code that read the data.
+The Junie tasks ran on synthetic fixtures and read no GRID file, and Claude Code sessions were told to print aggregates only (a rule we set, not one a tool enforces); they wrote and ran code that read the data.
 
 This repo contains code, documentation and aggregate results (`evidence/`: counts, rates, distances; no rows,
 coordinates or identifiers, and no fitted model parameters). The GRID data is licensed to each participant and is
