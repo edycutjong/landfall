@@ -970,12 +970,21 @@ body {
   font-weight: 500;
   font-size: 24px;
   fill: var(--ink);
+  /* paper halo: a reveal leader passes behind the close-up text, never through it */
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
 }
 
 .loupe-meta {
   font-family: var(--font-data);
   font-size: 16px;
   fill: var(--muted);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
 }
 
 .loupe-cap {

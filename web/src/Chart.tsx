@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Card, MapBase } from "./api";
-import { appearAt, clockMax, easeOutBack, easeOutCubic, halfRange, nf } from "./format";
+import { appearAt, clockMax, easeOutBack, easeOutCubic, halfRange, lockOn, nf } from "./format";
 
 // The settling fix (design.md §5, origin version, no landing drawn): the plant clock runs and every cast appears where
 // the caster stood, in the order it was thrown; the casts outside the plan fade, red rings ink in around the spots,
@@ -358,7 +358,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
     card.focus ? `${named ? `${focusShort}: ` : ""}${card.focus.per_spot[i]} of ${card.focus.n_rounds}` : nf.format(card.spots[i].n_rounds);
 
   const areaLabels: { id: number; x: number; y: number; box: Box }[] = [];
-  // a landmark label never sits on a spot ring: the rings are the answer
+  // a landmark label avoids the spot rings when any slot is free (dy 82 is the fallback, taken even if it overlaps): the rings are the answer
   const ringBoxes: Box[] = card.spots.map((sp) => {
     const r = ringR + 6;
     return { x0: px(sp.x) - r, y0: py(sp.y) - r, x1: px(sp.x) + r, y1: py(sp.y) + r };
@@ -479,6 +479,42 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
           </text>
         ))}
 
+        {/* leaders: drawn once during the reveal, then gone (no permanent wiring across the map); drawn under the
+            spots and every loupe, and the pin labels and close-up text carry a paper halo, so a line passes behind
+            the text instead of over it */}
+        {!reduced &&
+          card.spots.map((sp, i) => {
+            const { cx: lx, cy: ly, R } = loupeAt(i);
+            const p = easeOutCubic((elapsed - CLOCK_MS - SETTLE_MS * 0.55 - i * 160) / LOUPE_MS);
+            const after = elapsed - loupeEnd;
+            const leadOp = after < 0 ? 0.55 : Math.max(0, 0.55 * (1 - after / 500)); // none once settled: number + highlight link ring and loupe
+            if (p <= 0 || leadOp <= 0) return null;
+            const mx = px(sp.x);
+            const my = py(sp.y);
+            const dx = lx - mx;
+            const dy = ly - my;
+            const d = Math.hypot(dx, dy) || 1;
+            const sx = mx + (dx / d) * ringR;
+            const sy = my + (dy / d) * ringR;
+            const ex = lx - (dx / d) * (R + 4);
+            const ey = ly - (dy / d) * (R + 4);
+            const lead = Math.hypot(ex - sx, ey - sy);
+            return (
+              <line
+                key={`ld${sp.rank}`}
+                x1={sx}
+                y1={sy}
+                x2={ex}
+                y2={ey}
+                stroke={C.after}
+                strokeWidth={1.1}
+                strokeDasharray={lead}
+                strokeDashoffset={lead * (1 - p)}
+                opacity={active != null && active !== sp.rank ? leadOp * 0.5 : leadOp}
+              />
+            );
+          })}
+
         {/* spots: red rings at the true 2.5 m radius, numbered pins, n as italic soundings (faded in at their real value) */}
         {card.spots.map((sp, i) => {
           const cx = px(sp.x);
@@ -525,6 +561,20 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
                 transform={`rotate(-90 ${cx} ${cy})`}
                 filter="url(#ink)"
               />
+              {/* lock-on: while the ring draws, a wide circle contracts onto it, so the eye finds each spot as it is picked
+                  (replay only, never with reduced motion; gone well before the reveal settles) */}
+              {!reduced && lockOn(elapsed - CLOCK_MS - i * 140) && (
+                <circle
+                  cx={cx}
+                  cy={cy}
+                  r={ringR * lockOn(elapsed - CLOCK_MS - i * 140)!.scale}
+                  fill="none"
+                  stroke={C.after}
+                  strokeWidth={2}
+                  opacity={lockOn(elapsed - CLOCK_MS - i * 140)!.opacity}
+                  pointerEvents="none"
+                />
+              )}
               {local > 0.9 && (
                 <g stroke={C.after} strokeWidth={1.2}>
                   <line x1={cx - 5} y1={cy} x2={cx + 5} y2={cy} />
@@ -545,41 +595,6 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             </g>
           );
         })}
-
-        {/* leaders: drawn once during the reveal, then gone (no permanent wiring across the map); one pass under
-            every loupe, so a line never strikes through another loupe's caption */}
-        {!reduced &&
-          card.spots.map((sp, i) => {
-            const { cx: lx, cy: ly, R } = loupeAt(i);
-            const p = easeOutCubic((elapsed - CLOCK_MS - SETTLE_MS * 0.55 - i * 160) / LOUPE_MS);
-            const after = elapsed - loupeEnd;
-            const leadOp = after < 0 ? 0.55 : Math.max(0, 0.55 * (1 - after / 500)); // none once settled: number + highlight link ring and loupe
-            if (p <= 0 || leadOp <= 0) return null;
-            const mx = px(sp.x);
-            const my = py(sp.y);
-            const dx = lx - mx;
-            const dy = ly - my;
-            const d = Math.hypot(dx, dy) || 1;
-            const sx = mx + (dx / d) * ringR;
-            const sy = my + (dy / d) * ringR;
-            const ex = lx - (dx / d) * (R + 4);
-            const ey = ly - (dy / d) * (R + 4);
-            const lead = Math.hypot(ex - sx, ey - sy);
-            return (
-              <line
-                key={`ld${sp.rank}`}
-                x1={sx}
-                y1={sy}
-                x2={ex}
-                y2={ey}
-                stroke={C.after}
-                strokeWidth={1.1}
-                strokeDasharray={lead}
-                strokeDashoffset={lead * (1 - p)}
-                opacity={active != null && active !== sp.rank ? leadOp * 0.5 : leadOp}
-              />
-            );
-          })}
 
         {/* loupes ("walk-up cards"): 6 m radius around each spot: the walkable footprint (observed positions, walls are
             what is left), the real casts sized by how many stack on one position, the measured aim fan, the 2.5 m ring */}

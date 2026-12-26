@@ -22,9 +22,10 @@ The same app and the same pipeline from `store` onward, on an invented league (a
 `LANDFALL_SYNTH_DIR`), and the pipeline reads only that: `STL_DATA_DIR` is overridden, so no GRID file is read. A
 permanent "SYNTHETIC DATA — not GRID" strip sits above the app, a stamp sits on the chart, and the self-scout team is
 "Home (synthetic)", never Cloud9 GC. Every number it shows is invented and says nothing about any real team. It
-regenerates on every run (deterministic); a clean run served in 29.7 s on an Apple Silicon Mac (10 CPUs),
+regenerates on every run (deterministic); a clean run served in 30.2 s on an Apple Silicon Mac (10 CPUs),
 dependency install not included (`evidence/bench_synthetic.json`). The README b-roll (`docs/broll.gif`) is recorded
-from this mode.
+from this mode: two real presses of "Replay the plant clock"; the camera moves are crops of the real screen and the
+caption bar under the frame is added for the clip.
 
 ## Measured
 

@@ -136,7 +136,9 @@ SYNTH_TEAMS = (SYNTH_HOME_TEAM, "Synthetic Alpha", "Synthetic Bravo", "Synthetic
                "Synthetic Echo", "Synthetic Foxtrot", "Synthetic Golf")
 SYNTH_ABILITIES = {"shock-bolt": (20.0, 4.5, 0.2, 3.0), "snake-bite": (15.0, 3.5, 0.4, 4.0)}  # range, radius, dt window
 P_LEAGUE_SPOT = 0.17      # share of a cast's origins drawn from the league-wide habit spots
-P_TEAM_SPOT = 0.12        # ... from the casting team's own spot (the home team's own habit is stronger: P_HOME_SPOT)
+# ... from the casting team's own spot: weak on purpose, so the every-team verdict reads like the real post-plant snake bite
+# (no team habit, docs/SETUPS.md); the home team's own habit is stronger (P_HOME_SPOT) for the self-scout tab
+P_TEAM_SPOT = 0.03
 P_HOME_SPOT = 0.22
 SPOT_SIGMA_M = 0.8
 P_EVIDENCED = 0.35        # share of casts followed by enemy damage near where the throw came down

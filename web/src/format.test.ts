@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Card, Focus } from "./api";
 import { placePins } from "./Chart";
-import { appearAt, clockMax, decisionSentence, elsewhereSentence, headline, interval, nearestArea, opponentSentence, pct, pp, verdictShort, verdictSentence } from "./format";
+import { appearAt, clockMax, decisionSentence, elsewhereSentence, headline, interval, LOCK_MS, lockOn, nearestArea, opponentSentence, pct, pp, verdictShort, verdictSentence } from "./format";
 
 // Synthetic card: every number below is made up for the test, not taken from GRID data.
 function card(over: Partial<Card> = {}): Card {
@@ -135,5 +135,23 @@ describe("pin layout", () => {
     expect(p.dx).toBeGreaterThan(0);
     expect(p.dy).toBeLessThan(0);
     expect(p.left).toBe(false);
+  });
+});
+
+describe("lockOn", () => {
+  it("is off before the ring starts and after the pulse", () => {
+    expect(lockOn(-1)).toBeNull();
+    expect(lockOn(0)).toBeNull();
+    expect(lockOn(LOCK_MS)).toBeNull();
+    expect(lockOn(Number.NaN)).toBeNull();
+  });
+  it("contracts from wide onto the ring and fades out", () => {
+    const early = lockOn(10)!;
+    const late = lockOn(LOCK_MS - 10)!;
+    expect(early.scale).toBeGreaterThan(3.2);
+    expect(late.scale).toBeLessThan(1.01);
+    expect(late.scale).toBeGreaterThanOrEqual(1);
+    expect(lockOn(0.2 * LOCK_MS)!.opacity).toBeCloseTo(0.75, 5);
+    expect(late.opacity).toBeLessThan(0.05);
   });
 });

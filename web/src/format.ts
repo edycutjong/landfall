@@ -172,6 +172,18 @@ export function easeOutBack(x: number): number {
   return 1 + (s + 1) * (c - 1) ** 3 + s * (c - 1) ** 2;
 }
 
+export const LOCK_MS = 640;
+
+/** Lock-on pulse for a spot ring, `ms` after its ring starts drawing: a circle that contracts from 3.4x the ring's
+ *  radius onto it, fading in fast and out slowly. null outside the pulse (before it starts, after LOCK_MS). */
+export function lockOn(ms: number): { scale: number; opacity: number } | null {
+  if (!(ms > 0) || ms >= LOCK_MS) return null;
+  const t = ms / LOCK_MS;
+  const scale = 1 + 2.4 * (1 - easeOutCubic(t));
+  const opacity = 0.75 * (t < 0.2 ? t / 0.2 : 1 - (t - 0.2) / 0.8);
+  return { scale, opacity };
+}
+
 // ---------------------------------------------------------------- self-scout (Cloud9 GC): "what we give away"
 
 /** Self-scout headline: the held-out verdict leads (the in-sample plan is context, never the claim). */
