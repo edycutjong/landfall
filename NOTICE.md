@@ -6,7 +6,8 @@ official Sky's The Limit 2026 data starter.
 
 `evidence/` and `hosted/` hold results we computed from that data for this hackathon: counts, rates, spots, map outlines and plotted
 cast marks. They contain no GRID file and no player, series, game or team id, and the MIT licence does not cover them. They were made by
-`scripts/setups.py`, `scripts/preplant.py`, `scripts/calibrate.py`, `scripts/ellipse.py`, `scripts/timing_summary.py`,
+`scripts/setups.py`, `scripts/preplant.py`, `scripts/calibrate.py`, `scripts/diagnose_calibration.py`,
+`scripts/calibrate_v2_posthoc.py`, `scripts/store_summary.py`, `scripts/ellipse.py`, `scripts/timing_summary.py`,
 `scripts/day0/`, `scripts/demo.py` and `scripts/export_static.py`.
 
 landfall is an independent hackathon entry. It is not made, owned or endorsed by GRID, Cloud9, JetBrains or Riot Games.

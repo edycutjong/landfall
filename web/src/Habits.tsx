@@ -100,7 +100,7 @@ export function HabitsPage({ reduced, stamp, provenance = null, synthetic = fals
         <h1 className="headline">{synthetic ? "Setup habits needs the real GRID data" : "No habit view on this scope"}</h1>
         <p className="decision">
           {synthetic
-            ? "This tab sets one team's pre-plant setup spots beside the league's usual spots, and shows an ability only if it passed a date-ordered check written down before the run (docs/PREPLANT.md). The invented league has shock bolt and snake bite casts only, no setup utility, so the check has nothing to run on. The tab stays empty rather than borrow a real result."
+            ? "This tab sets one team's pre-plant setup spots beside the league's usual spots, and shows an ability only if it passed a date-ordered check written down before the run (docs/PREPLANT.md). That check was run on GRID data only, so the tab stays empty here rather than borrow a real result."
             : scopes.ran
               ? "No setup ability passed the pre-registered date-ordered check, so no team habit is drawn (docs/PREPLANT.md)."
               : "The pre-plant check (make preplant, docs/PREPLANT.md) has not been run on this store, so no team habit is drawn."}

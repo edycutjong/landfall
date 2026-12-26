@@ -200,7 +200,7 @@ every team's toxic-screen scopes ("all teams together"), never a figure for the 
 rounds in which the team cast toxic screen before the plant.
 
 `make demo` (a rule-picked subset of your GRID clone) does not run this check; its habit tab shows the committed
-full-data result and says so. `make demo-synthetic` shows no habit tab content: invented data has no setup utility, and
+full-data result and says so. `make demo-synthetic` shows no habit tab content: this check was run on GRID data only, and
 real GRID figures are never shown on the synthetic scope.
 
 ### Post-hoc checks (26 Dec 2026, asked for by QA after the result; they never change the verdict or what ships)

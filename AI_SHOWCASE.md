@@ -21,9 +21,9 @@ the table below, not in the author field.
 ## What landfall is, in one paragraph
 
 landfall is a VALORANT scouting app for coaches (Cloud9 x JetBrains "Sky's the Limit" 2026, Category 1). It names up to
-3 origin spots to clear for an ability, with round counts and a held-out check. Our own throw model, which was meant to
-predict where utility lands, **failed its pre-registered gate**, so landfall draws where utility is thrown from and
-never where it lands. The README has the numbers; this file is about the workflow that produced that outcome.
+3 spots players use an ability from, with round counts and a held-out check. Our own throw model, which was meant to
+predict where utility lands, **failed its pre-registered gate**, so landfall draws where the player stood,
+never where the utility lands or the device sits. The README has the numbers; this file is about the workflow that produced that outcome.
 
 ## How the work was organised
 
@@ -111,9 +111,9 @@ degraded branch: origin spots only, no landing, no metres. Later phases built th
 
 ## The data claim, worded exactly
 
-No GRID data file was ever committed here or uploaded. Since 27 Dec the live demo shows results derived from it (`hosted/`), which the organisers allow. **Claude Code agents wrote and
+No GRID data file was ever committed here or uploaded. Since 27 Dec the live demo shows results derived from it (`hosted/`); we read Cloud9's Discord answers on heatmaps, match summaries and precomputed reports as allowing that. **Claude Code agents wrote and
 ran code that read the data; what they printed into their sessions was limited to aggregates** (counts, rates, sample
-sizes, fit metrics). That limit was a rule we set, not something a tool enforces; the repo is scanned for data files, but we did not audit the Claude Code session transcripts. The Junie tasks
+sizes, fit metrics). Since the live demo was built on 27 Dec, sessions have also displayed what it publishes (spots, map cells, plotted cast marks). That limit was a rule we set, not something a tool enforces; the repo is scanned for data files, but we did not audit the Claude Code session transcripts. The Junie tasks
 ran on synthetic fixtures and read no GRID file. Outside model reviewers were sent code, README or spec text, with the GRID figures withheld by a bundle script. One reviewer's file tools also read the unscrubbed README, screenshots of the app on real data and private working files; none of the raw or derived data files were reached. Data sharing was on in that reviewer's tool when we checked later that day. We then switched on its no-training mode and blocked its access to our files. We have logged that for the licence check rather than hide it.
 
 On 26 Dec 2026 we rewrote this repo's history once, to remove tables of figures derived from the licensed data from three evidence files in six early commits. Commit dates, order and messages were kept; commit IDs changed, so older versions of these docs quote IDs that no longer exist.

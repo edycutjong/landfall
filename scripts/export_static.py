@@ -10,8 +10,9 @@ name files the same way as ``static_path`` here).
 ``--scope`` must match what the API reports on both calls that carry it, so invented and real numbers cannot be mixed up.
 The ``full`` answers are results derived from GRID data: spots, counts, held-out rates and the plotted cast marks. They
 hold no GRID file and no player, series or game id; opponents are "Opponent A, B, ...", team keys are replaced, and cast
-marks are rounded to 10 cm. The hackathon's organisers cleared public derived results on 18 Dec 2026, on condition that
-the script that makes them is public too: this is that script.
+marks are rounded to 10 cm. Cloud9 staff said on Discord that heatmaps and match summaries may be public
+(18 Dec 2026) and that precomputed team reports may be in a public repo with the aggregation script (22 Dec): this is
+that script.
 """
 
 from __future__ import annotations

@@ -25,7 +25,7 @@ from model import setups as S
 
 from .store import Store, evidence
 
-# Placeables first: the utility Cloud9 said coaches ask for first (docs/SETUPS.md addendum B). For them a spot is where
+# Placeables first: the Category 1 brief gives them priority (docs/SETUPS.md addendum B). For them a spot is where
 # the player STOOD while placing the device, never where the device is.
 ABILITIES = {
     "trapwire": {"label": "Trapwire", "agent": "Cypher", "kind": "placed"},

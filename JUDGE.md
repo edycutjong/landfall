@@ -1,11 +1,12 @@
 # For judges: landfall in 30 seconds
 
-**Where VALORANT utility gets set up and thrown from, with the sample size and a held-out check.**
+**Where VALORANT players stand to set up and throw utility, with the sample size and a held-out check.**
 
 ## Click path (nothing to install)
 
 1. Open the **[live demo](https://edycutjong.github.io/landfall/)**. It opens on Cypher trapwires, Haven attack: 3 spots, each with
    its round count, and 65.5% of 4,784 held-out rounds had a setup from spots picked without their series.
+   That is the scope with the most rounds, not a typical one: all trapwire scopes pooled give 45.0%.
 2. Press **Watch every cast in order**. Every cast appears on the plant clock and the red rings close on the usual spots.
 3. Change **Ability** (Killjoy alarmbot, Vyse shear, Chamber trademark, ...), **Map** or **Side**: the plan and its held-out check change. Change **Opponent**: the spots stay the league's, and
    the card counts that opponent's rounds from them.

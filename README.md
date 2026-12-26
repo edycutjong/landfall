@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/assets/icon.svg" alt="landfall icon" width="120">
   <h1>landfall 🎯</h1>
-  <p><em>Where VALORANT utility gets set up and thrown from, with the sample size and a held-out check.</em></p>
+  <p><em>Where VALORANT players stand to set up and throw utility, with the sample size and a held-out check.</em></p>
   <img src="docs/assets/readme-hero-animated.svg" alt="landfall: blue cast points pile up; red rings ink in around the usual spots to clear; the strays fade." width="100%">
   <br/>
 
@@ -23,7 +23,7 @@
 
   <p>A VALORANT scouting app for coaches, built on your own clone of the GRID data for <b>Sky's the Limit 2026 (Cloud9 x JetBrains), Category 1</b>.<br/>
   A coach asks what to clear first; GRID says where the player stood, never where the utility ended up.<br/>
-  <b>What a coach gets:</b> pick a map, side and ability; landfall names up to 3 spots players use it from, each with its round count and when the middle half of the casts happen. <b>Placeables come first</b>, because Cloud9 said that is what coaches ask for: Cypher trapwire, Killjoy alarmbot, Vyse shear, Chamber trademark. Every plan is checked on series held out from learning: usual trapwire spots re-picked without them held <b>45.0%</b> of 21,113 team-rounds, all maps and sides pooled; Haven attack, the scope with the most rounds and the one the app opens on, held 65.5% of 4,784 (<a href="docs/SETUPS.md">SETUPS.md</a>).<br/>
+  <b>What a coach gets:</b> pick a map, side and ability; landfall names up to 3 spots players use it from, each with its round count and when the middle half of the casts happen. <b>Placeables come first</b>, because the Category 1 brief gives them priority: Cypher trapwire, Killjoy alarmbot, Vyse shear, Chamber trademark. Every league plan is checked on series held out from learning: usual trapwire spots re-picked without them held <b>45.0%</b> of 21,113 team-rounds, all maps and sides pooled; Haven attack, the scope with the most rounds and the one the app opens on, held 65.5% of 4,784 (<a href="docs/SETUPS.md">SETUPS.md</a>).<br/>
   <b>It also says no.</b> Before the plant, 1 of 14 setup abilities held up as a team habit on later series: Viper's toxic screen (in later rounds with that cast, teams' own earlier spots were the origin in 72.8% vs the league's 68.0%; 3,143 rounds). Pooled over all 14 the edge is small and fragile; a date-ordered stability check, not a confirmation (<a href="docs/PREPLANT.md">PREPLANT.md</a>). For the four placeables no team habit passed that check, so their cards show the league's spots. After the plant, for shock bolt and snake bite, the same: on random held-out series a team's own spots were not measurably better (shock bolt 15.4% vs 16.5%; snake bite 7.7% vs 7.5%). <b>Self-scout, Cloud9 GC</b> (one view: shear, Lotus, attacking, 7 series): no edge we can prove (held out, our spots caught 46 of 70 rounds, the league's 41 of 70; 95% interval -4.5 to +20.6 points).<br/>
   Our own throw model failed its pre-registered test, so landfall draws where the player stood, never where the utility lands or the device sits, and its Calibration page shows the miss. <a href="#-jetbrains-tools-what-each-tool-did">JetBrains: 6 Junie CLI tasks, commits listed below.</a></p>
 
@@ -94,7 +94,7 @@ crop of the map still says what it shows.
 
 ## 🏗️ Architecture & Tech Stack
 
-<a href="docs/ARCHITECTURE.md"><img src="docs/architecture.png" alt="landfall architecture as built: it maps where the utility is thrown from, and its own throw model failed its pre-registered test, so no landing is drawn. Your GRID clone streams into a derived DuckDB store outside the repo; the clearing plan (red; post-plant Sova shock bolt, one plan per map and side, 5 series folds: 18.1% of held-out team-rounds, 24.4% on the training folds) and the throw model (stamped GATE FAIL) read it; a local FastAPI server on 127.0.0.1:3107 serves the coach app, and only derived results are hosted, never a GRID file; the scripts write only aggregates to evidence/*.json, and a pre-commit guard checks the names and sizes of the files being committed." width="100%"></a>
+<a href="docs/ARCHITECTURE.md"><img src="docs/architecture.png" alt="landfall architecture, drawn before the placeables were added: it maps where the utility is thrown from, and its own throw model failed its pre-registered test, so no landing is drawn. Your GRID clone streams into a derived DuckDB store outside the repo; the clearing plan (red; post-plant Sova shock bolt, one plan per map and side, 5 series folds: 18.1% of held-out team-rounds, 24.4% on the training folds) and the throw model (stamped GATE FAIL) read it; a local FastAPI server on 127.0.0.1:3107 serves the coach app, and only derived results are hosted, never a GRID file; the scripts write only aggregates to evidence/*.json, and a pre-commit guard checks the names and sizes of the files being committed." width="100%"></a>
 
 landfall maps where the player stood. Red is its call, from a method scored on held-out series (plans re-picked without a series; the drawn plan uses all series): 18.1% of
 post-plant shock-bolt team-rounds, all maps and sides pooled, came from the plan's spots (24.4% on the training folds). The throw model
@@ -140,7 +140,7 @@ reported, 2 fixed (an unused parameter and redundant parentheses) ([`evidence/py
 
 | Check | Result |
 |---|---|
-| Python tests (`make test`) | 290: synthetic fixtures, plus a check that every hosted card repeats the committed evidence and holds no id |
+| Python tests (`make test`) | 290: synthetic fixtures, plus a check that the hosted league cards repeat the committed held-out figures and no hosted answer holds an id-like string |
 | UI tests (`cd web && npx vitest run`) | 60 |
 | Browser tests (`make e2e`) | 6 tests, each run on the app, on the hosted invented league and on the hosted GRID results: every ability, phase, side, map and opponent must answer without an error |
 | Hosted build, served locally (Lighthouse, desktop, 3 runs) | performance 94, accessibility 100, best practices 100, SEO 100 ([`evidence/lighthouse.json`](evidence/lighthouse.json)) |
@@ -162,7 +162,7 @@ reported, 2 fixed (an unused parameter and redundant parentheses) ([`evidence/py
    confirmation, and the origin is where the player stood, not where the device went ([`docs/PREPLANT.md`](docs/PREPLANT.md)).
 5. Error ellipses are the right size on average but are long lanes (19-29 m), not spots.
 6. The 76 s figure is one warm-cache run on 62 series, not a promise for a cold install.
-7. CI has no GRID data, so it cannot re-measure a number. It checks that the hosted answers match the committed runs in `evidence/`; re-measuring needs your own clone.
+7. CI has no GRID data, so it cannot re-measure a number. It checks the hosted league cards' held-out figures against `evidence/`; re-measuring needs your own clone.
 
 ## 🚀 Getting Started
 
@@ -187,7 +187,7 @@ make test                 # unit tests, synthetic fixtures
 make day0                 # day-0 checks on your clone (~20 min on first run); aggregates only, id-like strings are blocked
 make store                # derived DuckDB store outside the repo (about 15 s on 8 processes once the day-0 extracts exist; `evidence/store.json`)
 make calibrate            # pre-registered calibration + diagnostics + the post-hoc range curve (calibration step 21.7 s, `evidence/calibration.json`; diagnostics and post-hoc curve not timed)
-make setups               # held-out setups test, league card, timing, setup tables outside the repo (~12-20 min: recorded part times sum to ~11.4 min; one earlier run took 19 min)
+make setups               # held-out setups test, league card, timing, setup tables outside the repo (~12-20 min: recorded part times sum to ~9.6 min; one earlier run took 19 min)
 make ellipse              # nested 68/90% error-ellipse coverage, aggregates to evidence/ (~1 min; recorded runs took 37 and 51 s)
 make preplant             # pre-plant setup-utility check, date-ordered, then its post-hoc checks (docs/PREPLANT.md; 17.8 s + 10.9 s after make setups)
 make app-full             # serve the full-scope store on http://127.0.0.1:3107 by default (make app also rebuilds the UI; needs Node)
@@ -199,9 +199,9 @@ The Junie tasks ran on synthetic fixtures and read no GRID file, and Claude Code
 
 This repo contains code, documentation and results: `evidence/` (counts, rates, distances) and `hosted/` (the live demo's
 saved answers: spots, counts, held-out rates, map outlines and the plotted cast marks, rounded to 10 cm). It has no GRID file, no player,
-series, game or team id and no fitted model parameters. The hackathon organisers confirmed on Discord (18 Dec 2026) that derived results and
-heatmaps may be public, asked that the script behind them be public too, and that the data files must not be
-reuploaded. The GRID data itself is licensed to each participant and is never committed here:
+series, game or team id and no fitted model parameters. On the hackathon Discord, Cloud9 staff said heatmaps and match summaries
+may be kept in public materials (18 Dec 2026), that small precomputed team reports may be in a public repo with their aggregation script (22 Dec),
+and that what matters is not re-uploading the files as given (24 Dec). We read that as covering `hosted/`; nobody has reviewed this demo. The GRID data itself is licensed to each participant and is never committed here:
 
 - Point `STL_DATA_DIR` at your own clone of the official data starter (kept outside this repo).
 - Derived data goes to `LANDFALL_DERIVED_DIR` (default `~/Data/landfall-derived`), also outside the repo; the code refuses a

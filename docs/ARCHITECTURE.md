@@ -18,7 +18,7 @@ Blue is what GRID gives (where each ability was cast from); red is landfall’s 
 | **Aggregate evidence** | `evidence/*.json`: counts, rates, distances, times; the throw model's fitted parameter values stay in the derived store |
 | **Data guard** | `scripts/guard_no_data.py` (pre-commit hook, installed by `make setup`; also `.pre-commit-config.yaml`) and `.gitignore`. It checks file names and sizes, not contents |
 | **Judge path** | `make demo` (`scripts/demo.py`) runs store, setups (verdict, league and product parts), timing, calibration and ellipses on a rule-selected subset of your clone, then serves the app; 76.0 s after install in `evidence/bench.json`. It writes its data outputs, its evidence included, to `$LANDFALL_DEMO_DIR`, outside the repo |
-| **Live demo** | `scripts/export_static.py` saves the server's answers; `hosted/` is the full-data copy (`make hosted`), `make site` builds both pages. Team keys are replaced, cast marks rounded to 10 cm, and anything id-like stops the export |
+| **Live demo** | `scripts/export_static.py` saves the server's answers; `hosted/` is the full-data copy (`make hosted`), `make site` builds both pages. Team keys are replaced, cast marks rounded to 10 cm, and any id-like string stops the export |
 
 ## What the plate's numbers mean
 

@@ -279,10 +279,10 @@ Spot radius r = 1.5 m and 4 m; cover target 70% and 90%. Verdict abilities only.
    97a0d42 with the context step skipped (the Makefile target cannot pass that flag). Its "reported below" now means
    above, under Results.
 
-## Addendum B: league cards for placeable utility (written 27 Dec 2026, before its code and its run)
+## Addendum B: league cards for placeable utility (committed 27 Dec 2026, before its code commit and its run)
 
-**Why.** On 17 Dec 2026 a Cloud9 organiser said in the hackathon Discord which utility coaches want first: placeables,
-naming "Cypher trapwires, Killjoy alarm bots, Vyse walls, Chamber trips". The app's league card served only two thrown
+**Why.** The Category 1 brief gives "Placeable" utility priority, and on 17 Dec 2026 a Cloud9 organiser repeated it in
+the hackathon Discord, naming "Cypher trapwires, Killjoy alarm bots, Vyse walls, Chamber trips". The app's league card served only two thrown
 abilities. This addendum gives those four the same card.
 
 **Abilities, fixed by that message, not by any result:** `trapwire` (Cypher), `alarmbot` (Killjoy), `shear` (Vyse's
@@ -301,8 +301,11 @@ The team-versus-league line comes from `docs/PREPLANT.md`'s date-ordered check w
 four passed it, so no card for them may claim a team habit; the league's usual spots are shown, with one opponent's own
 round counts beside them. An opponent's share is a count from all its series, never a held-out figure.
 
-**Default view.** The app opens on a placeable scope because coaches asked for those first, and on the one with the most
+**Default view.** The app opens on a placeable scope because placeables have priority (see Why), and on the one with the most
 rounds, never the best rate.
+
+*Wording corrected after the run, 27 Dec 2026: the first version said coaches had asked for placeables. The sources are
+the brief and an organiser; no rule, ability or method changed.*
 
 ### Addendum B results (run 27 Dec 2026, rules committed in cc7b816 before the code in the next commit and this run)
 
