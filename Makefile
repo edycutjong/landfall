@@ -4,7 +4,7 @@
 PORT ?= 3107
 DEMO_ARGS ?=
 
-.PHONY: setup hooks test lint guard day0 store calibrate setups preplant ellipse web app app-full demo demo-synthetic clean help
+.PHONY: site e2e audit ci setup hooks test lint guard day0 store calibrate setups preplant ellipse web app app-full demo demo-synthetic clean help
 
 help:
 	@echo "make setup  - install Python deps into .venv (uv)"
@@ -18,6 +18,10 @@ help:
 	@echo "make preplant - pre-plant setup-utility stability check, date-ordered (docs/PREPLANT.md)"
 	@echo "make ellipse - nested 68/90% error-ellipse coverage (docs/ELLIPSE.md), aggregates to evidence/"
 	@echo "make app    - build the coach app and serve it on http://127.0.0.1:$(PORT) (needs make store + make setups)"
+	@echo "make site   - the hosted demo as static files in site/ (needs make demo-synthetic running, and Node)"
+	@echo "make e2e    - browser tests against make demo-synthetic and site/"
+	@echo "make audit  - known vulnerabilities in the Python and npm dependencies"
+	@echo "make ci     - lint, tests, audits and the data guard, as CI runs them"
 	@echo "make demo   - JUDGE FAST PATH: your GRID clone -> coach app on http://127.0.0.1:$(PORT) in < 10 min (docs/DEMO.md)"
 	@echo "make demo-synthetic - NO GRID DATA NEEDED: the same app on an invented league (banner: SYNTHETIC DATA - not GRID)"
 	@echo "make app-full - serve the full-scope store (needs make store + make setups) without rebuilding the UI"
@@ -85,6 +89,26 @@ demo:
 # overridden (no GRID file is read); writes only to LANDFALL_SYNTH_DIR (default ~/Data/landfall-derived/synthetic).
 demo-synthetic:
 	@uv sync --frozen --quiet && PORT=$(PORT) uv run --frozen python -m scripts.demo --synthetic $(DEMO_ARGS)
+
+# The hosted demo (https://edycutjong.github.io/landfall/): the same app with every API answer saved as a file. Needs a
+# running `make demo-synthetic` and Node; the exporter refuses any data that is not the invented league.
+site:
+	cd web && npx vite build --mode static
+	cp docs/assets/og-image.png site/og-image.png
+	uv run --frozen python -m scripts.export_static --base http://127.0.0.1:$(PORT) --out site
+
+# Browser tests. Need a running `make demo-synthetic`, and `make site` for the hosted copy.
+e2e:
+	cd web && npx playwright test
+
+audit:
+	uv export --frozen --no-hashes --quiet -o .audit-requirements.txt
+	uvx pip-audit@2.10.1 --no-deps --disable-pip -r .audit-requirements.txt; s=$$?; rm -f .audit-requirements.txt; exit $$s
+	cd web && npm audit --audit-level=high
+
+ci: lint test audit
+	uv run --frozen python scripts/guard_no_data.py --all
+	cd web && npm run typecheck && npm test
 
 clean:
 	rm -rf .pytest_cache .ruff_cache .hypothesis

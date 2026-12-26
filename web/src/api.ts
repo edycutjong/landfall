@@ -297,8 +297,18 @@ export class ApiError extends Error {
   }
 }
 
+/** The hosted demo has no server: each API answer is a file named after its question (scripts/export_static.py
+ * `static_path` writes them, so both must agree). `/api/scope?side=attacker&map=X` -> `<base>api/scope/X.attacker.json`. */
+export function staticPath(path: string, base: string): string {
+  const [name, query = ""] = path.split("?");
+  const values = [...new URLSearchParams(query)].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([, v]) => v.replace(/[^A-Za-z0-9_-]/g, "_"));
+  return `${base}${name.replace(/^\//, "")}${values.length ? `/${values.join(".")}` : ""}.json`;
+}
+
+const STATIC = import.meta.env.MODE === "static";
+
 async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const res = await fetch(path, { signal });
+  const res = await fetch(STATIC ? staticPath(path, import.meta.env.BASE_URL) : path, { signal });
   if (!res.ok) {
     let detail: unknown = null;
     try {
