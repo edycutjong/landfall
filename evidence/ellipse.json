@@ -1,7 +1,7 @@
 {
- "protocol": "docs/ELLIPSE.md (bc7e970, before any run)",
+ "protocol": "docs/ELLIPSE.md (9ee8fe4, before any run)",
  "scored_against": "damage-evidenced proxy (method B), held-out series; not the unobserved true landing",
- "code_commit": "b4c0147",
+ "code_commit": "c20d821",
  "n_boot": 2000,
  "abilities": {
   "sova_shock_bolt": {

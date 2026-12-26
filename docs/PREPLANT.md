@@ -1,6 +1,6 @@
 # Pre-plant setup utility: does a team's habit hold on later series?
 
-## Status: RUN (protocol committed in d13aba2 before any code; code in 2ac12d1 before the first run). Results are at the end of this page; the protocol sections are unchanged since d13aba2 (only this status block changed).
+## Status: RUN (protocol committed in 3731e1b before any code; code in 93ac61c before the first run). Results are at the end of this page; the protocol sections are unchanged since 3731e1b (only this status block changed).
 
 ## Why this test exists, and what it can and cannot show
 
@@ -124,7 +124,7 @@ context run's random-fold gap (`evidence/setups.json` `context`). This is descri
 The script prints and writes aggregates only (counts, rates, intervals, the cut date), into `evidence/preplant.json`.
 No coordinates, rosters or rows. No outside model sees any number from this test.
 
-## Results (26 Dec 2026, `make preplant` at 2ac12d1, 17.8 s; `evidence/preplant.json`)
+## Results (26 Dec 2026, `make preplant` at 93ac61c, 17.8 s; `evidence/preplant.json`)
 
 **Result in one line:** pooled over the 14 abilities the habit holds on later series, but barely (+1.9 pp) and not at a
 50% cut; every context gap shrinks; only **Viper toxic screen** passes its own corrected test, so it is the only ability
@@ -205,7 +205,7 @@ real GRID figures are never shown on the synthetic scope.
 
 ### Post-hoc checks (26 Dec 2026, asked for by QA after the result; they never change the verdict or what ships)
 
-Run with `uv run python -m scripts.preplant --posthoc-only` at c6a6b14 (10.9 s), stored under `posthoc` in
+Run with `uv run python -m scripts.preplant --posthoc-only` at 5b6983e (10.9 s), stored under `posthoc` in
 `evidence/preplant.json`; the pre-registered blocks were left exactly as run (checked byte for byte).
 
 - **Monte Carlo noise of the corrected bound.** The 0.18th percentile of 2,000 draws rests on about 4 draws. With

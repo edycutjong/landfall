@@ -1,4 +1,4 @@
-"""Nested error-ellipse coverage (docs/ELLIPSE.md, protocol bc7e970 written before this code ran).
+"""Nested error-ellipse coverage (docs/ELLIPSE.md, protocol 9ee8fe4 written before this code ran).
 
 For each calibrated ability and each estimator (ballistic model, median-range baseline, post-hoc range curve), builds the
 68% / 90% ellipses from inner out-of-fold residuals of the training series only and scores them on the held-out series.
@@ -40,7 +40,7 @@ from model.rangecurve import RangeCurve
 from model.throw import start_params
 
 OUT = evidence_dir() / "ellipse.json"
-PROTOCOL_COMMIT = "bc7e970"
+PROTOCOL_COMMIT = "9ee8fe4"
 LEVELS = (0.68, 0.90)
 RULES = ("gaussian", "conformal")
 ESTIMATORS = {

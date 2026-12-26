@@ -18,12 +18,12 @@ held-out hit rate, naming no team.
 
 ## Results (25 Dec 2026)
 
-Commits, in order: protocol 1e033ca -> code 4ee24cb (first run, context step skipped; its output file was written at
-19:02 WIB, local file time) -> addendum A 8c64913 -> first run's results committed 3eacaa7 -> addendum code ae8e3d4 ->
-second run 04e1ff7 (verdict re-run identical; context, league card, product tables) -> QA fixes 33df91f (errata 2 and
-5) -> third run (verdict, sensitivity, context, league card at 33df91f). Each part's commit and time are under `runs`
+Commits, in order: protocol b448aac -> code 97a0d42 (first run, context step skipped; its output file was written at
+19:02 WIB, local file time) -> addendum A 988c3b0 -> first run's results committed c01f2f3 -> addendum code 7f1abf0 ->
+second run f9dde9d (verdict re-run identical; context, league card, product tables) -> QA fixes 5b21dfd (errata 2 and
+5) -> third run (verdict, sensitivity, context, league card at 5b21dfd). Each part's commit and time are under `runs`
 in [`../evidence/setups.json`](../evidence/setups.json) as the run's start time; the third run's parts also record their
-commit (33df91f). The product tables come from the second run (started 19:23:36 WIB, just after ae8e3d4 was committed
+commit (5b21dfd). The product tables come from the second run (started 19:23:36 WIB, just after 7f1abf0 was committed
 at 19:23:27; its record predates the commit field); the fixes do not touch them. `runs[*].abilities` lists the verdict
 abilities passed with `--abilities`, not the abilities a part covered. Timing: [`../evidence/timing.json`](../evidence/timing.json). Population: 1,160,087 casts with a known
 side, 723 series, 157 teams, 13 maps. Intervals: 95%, 2,000 whole-series bootstrap draws.
@@ -209,11 +209,11 @@ derived store outside this repo, never committed:
 - Code: `model/setups.py` (spots, cover, ladder), `scripts/setups.py` (test, sensitivity, product tables),
   `make setups`. Seed 20261225 everywhere.
 
-### Addendum A (committed 2026-12-25 19:21 WIB in 8c64913, after the first run finished (local file time, see Results), before any of the runs below)
+### Addendum A (committed 2026-12-25 19:21 WIB in 988c3b0, after the first run finished (local file time, see Results), before any of the runs below)
 
 (This header first said "19:45", a mistake made when it was written; the commit time is the record.)
 
-The verdict run (`make setups` at 4ee24cb, run with the context step skipped) finished; its result is reported below
+The verdict run (`make setups` at 97a0d42, run with the context step skipped) finished; its result is reported below
 and this addendum does not change it. Three additions, fixed here before they run:
 
 1. **League card, held out.** The verdict says what the card shows when team-specific setups are not supported: the
@@ -230,7 +230,7 @@ and this addendum does not change it. Three additions, fixed here before they ru
    other ability with >= 30 evaluable team scopes, 2,000 draws. Context only.
 3. **Aim spread needs >= 3 distinct rounds.** The verdict run's product tables computed a spot's aim spread from
    however many casts the team threw from it; for a spot with one cast the spread is 0 by definition, so 4,481 of
-   6,161 plan spots of the two verdict abilities had fewer than 3 casts [added after the runs, 63bfd69: 4,481 is a derived-store
+   6,161 plan spots of the two verdict abilities had fewer than 3 casts [added after the runs, 8eac0db: 4,481 is a derived-store
    query; the later committed evidence gives 4,693 of 6,161 with casts from fewer than 3 distinct rounds] and most were labelled "lineup" for free. Fix:
    aim spread (and so "lineup") is computed only for a spot with casts from >= 3 distinct rounds (the spot rule's own
    minimum); below that the spot is an "origin spot". This only removes labels. Rounding noise in the circular
@@ -257,10 +257,10 @@ Spot radius r = 1.5 m and 4 m; cover target 70% and 90%. Verdict abilities only.
    split would test forecasting; it was not run.
 2. **The other-team null (and the league plan) were not always "forced to the same K".** Padding drew only from spots
    the comparator's own training rounds used, so a one-spot comparator gave a 1-spot plan against a 3-spot team plan,
-   which made it too weak. Fixed in 33df91f: the null and the league plan now both pad from the scope's spot list,
+   which made it too weak. Fixed in 5b21dfd: the null and the league plan now both pad from the scope's spot list,
    ranked by training cast count (which includes the tested team's casts, so a padded spot can follow that team's own
    habit; this favours the comparator, i.e. it is conservative for the verdict). Third run. First run's null hit rates
-   were 11.7% / 21.9% / 5.9% / 15.1% (team minus null +4.2 / +11.0 / +2.8 / +8.5 pp; git 3eacaa7); after the fix 13.2%
+   were 11.7% / 21.9% / 5.9% / 15.1% (team minus null +4.2 / +11.0 / +2.8 / +8.5 pp; git c01f2f3); after the fix 13.2%
    / 22.1% / 8.1% / 16.0%. Snake bite post-plant no longer beats the null. The verdict rows' league figures did not
    move; in the context run 9 league rates moved (by at most 1.0 pp) and 8 team-minus-league differences, and no
    supported flag changed.
@@ -269,12 +269,12 @@ Spot radius r = 1.5 m and 4 m; cover target 70% and 90%. Verdict abilities only.
 4. **Eligible rounds N** (product tables only, not in any result above) count games in which the team cast *this*
    ability, not any of the agent's abilities as the protocol text says; N can be too small. Open: an agent map.
 5. **The league card's training cover** was first printed as an unweighted mean of per-scope means (24.9 / 29.2 /
-   17.7 / 24.3%); it is now pooled over units (33df91f).
+   17.7 / 24.3%); it is now pooled over units (5b21dfd).
 6. League-card held-out rates exist only for the two verdict abilities; the league product rows of other abilities
    carry none, and the app must not show a league card without one.
 7. Open: plants in rolled-back rounds are still in the store, so a few post-plant N values may count a false plant
    round; first-damage timing is matched to casts without an ability key (its counts equal the calibration's evidence
    counts in this data, which is not guaranteed by construction).
-8. **Addendum A's own wording:** it says the verdict run was "`make setups` at 4ee24cb"; it was `scripts.setups` at
-   4ee24cb with the context step skipped (the Makefile target cannot pass that flag). Its "reported below" now means
+8. **Addendum A's own wording:** it says the verdict run was "`make setups` at 97a0d42"; it was `scripts.setups` at
+   97a0d42 with the context step skipped (the Makefile target cannot pass that flag). Its "reported below" now means
    above, under Results.

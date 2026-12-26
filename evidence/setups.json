@@ -1,5 +1,5 @@
 {
- "protocol": "docs/SETUPS.md (pre-registered in commit 1e033ca, before any run; addendum A in 8c64913)",
+ "protocol": "docs/SETUPS.md (pre-registered in commit b448aac, before any run; addendum A in 988c3b0)",
  "params": {
   "spot_radius_m": 2.5,
   "min_spot_casts": 5,
@@ -948,7 +948,7 @@
  "runs": {
   "verdict": {
    "at": "2026-12-25T19:53:37+0700",
-   "commit": "33df91f",
+   "commit": "5b21dfd",
    "runtime_s": 9,
    "n_boot": 2000,
    "abilities": [
@@ -958,7 +958,7 @@
   },
   "context": {
    "at": "2026-12-25T19:53:37+0700",
-   "commit": "33df91f",
+   "commit": "5b21dfd",
    "runtime_s": 261,
    "n_boot": 2000,
    "abilities": [
@@ -968,7 +968,7 @@
   },
   "league": {
    "at": "2026-12-25T19:53:37+0700",
-   "commit": "33df91f",
+   "commit": "5b21dfd",
    "runtime_s": 4,
    "n_boot": 2000,
    "abilities": [
@@ -982,7 +982,7 @@
   },
   "sensitivity": {
    "at": "2026-12-25T19:53:37+0700",
-   "commit": "33df91f",
+   "commit": "5b21dfd",
    "runtime_s": 32,
    "n_boot": 2000,
    "abilities": [

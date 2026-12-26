@@ -225,7 +225,7 @@ def main(argv: list[str] | None = None) -> int:
                   "cut50", v["cut50"]["team_minus_league"], v["cut50"]["n_test_rounds"], v["cut50"]["supported"])
         return 0
     res: dict[str, Any] = {
-        "protocol": "docs/PREPLANT.md (committed in d13aba2 before any code or run)",
+        "protocol": "docs/PREPLANT.md (committed in 3731e1b before any code or run)",
         "commit": _commit(), "ran_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
         "abilities": list(SCOPE_ABILITIES), "phase": PHASE,
         "params": {"spot_radius_m": S.SPOT_RADIUS_CM / 100, "min_spot_casts": S.MIN_SPOT_CASTS,

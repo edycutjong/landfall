@@ -589,7 +589,7 @@ def main(argv: list[str] | None = None) -> int:
     all_scopes = scope_index(d, None if "context" in parts or "product" in parts else set(verdict_ab))
     res: dict[str, Any] = {} if full or not EVIDENCE.exists() else json.loads(EVIDENCE.read_text())
     res.update({
-        "protocol": "docs/SETUPS.md (pre-registered in commit 1e033ca, before any run; addendum A in 8c64913)",
+        "protocol": "docs/SETUPS.md (pre-registered in commit b448aac, before any run; addendum A in 988c3b0)",
         "params": {"spot_radius_m": S.SPOT_RADIUS_CM / 100, "min_spot_casts": S.MIN_SPOT_CASTS,
                    "min_spot_rounds": S.MIN_SPOT_ROUNDS, "cover_target": S.COVER_TARGET, "k_max": S.K_MAX,
                    "folds": N_FOLDS, "null_draws": N_NULL, "n_boot": a.n_boot, "seed": SEED,

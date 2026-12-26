@@ -96,11 +96,11 @@ prompt (with a second-moment shape, a 90% Gaussian radius over-covers Student-t3
 | # | Commit | What Junie did | Where Junie was wrong or needed a correction |
 |---|---|---|---|
 | J1 | [`5521f65`](https://github.com/edycutjong/landfall/commit/5521f65) | pre-commit data guard + tests (`scripts/guard_no_data.py`) | Nothing wrong in review. The prompt missed archive and fitted-parameter file types; Claude added them in `3ab7742`. |
-| J2 | [`6654268`](https://github.com/edycutjong/landfall/commit/6654268) | baselines + held-out scorer (`model/baselines.py`, `model/scoring.py`) | A Junie subagent first wrote a different API than asked, plus helpers outside the task, and the first smoke run broke; Junie's final pass replaced it with the requested API. |
-| J3 | [`8c64913`](https://github.com/edycutjong/landfall/commit/8c64913) | property-based tests for the setups step (10, one strict xfail) | Its xfail was a real float-rounding defect (fixed in `ae8e3d4`). It missed a larger one: one-cast spots counted as "lineups" (`ae8e3d4`, found by reading the run's aggregates). No written final report. |
-| J4 | [`b9941e7`](https://github.com/edycutjong/landfall/commit/b9941e7) | error-ellipse primitives `model/ellipse.py` + 36 tests | Right twice: it corrected our task prompt (a Gaussian radius over-covers Student-t errors with a second-moment shape) and flagged that shape and radius share residuals; we disclosed that in [`docs/ELLIPSE.md`](docs/ELLIPSE.md). |
-| J5 | [`4339491`](https://github.com/edycutjong/landfall/commit/4339491) | 15 API tests on a synthetic store (`tests/test_api.py`; 21 tests there now) | Its brute-force check assumes well-separated spots, so overlapping spots are not exercised. |
-| J6 | [`bd5f7c1`](https://github.com/edycutjong/landfall/commit/bd5f7c1) | judge-path dry run with no data; `tests/test_demo_cli.py`, docs corrected | Found real doc/code mismatches we had written. It dropped the README test count instead of updating it, and did not run the full suite (it said so). Claude restored the count and fixed the `--record` traceback in `e439e45`. |
+| J2 | [`15ee02e`](https://github.com/edycutjong/landfall/commit/15ee02e) | baselines + held-out scorer (`model/baselines.py`, `model/scoring.py`) | A Junie subagent first wrote a different API than asked, plus helpers outside the task, and the first smoke run broke; Junie's final pass replaced it with the requested API. |
+| J3 | [`988c3b0`](https://github.com/edycutjong/landfall/commit/988c3b0) | property-based tests for the setups step (10, one strict xfail) | Its xfail was a real float-rounding defect (fixed in `7f1abf0`). It missed a larger one: one-cast spots counted as "lineups" (`7f1abf0`, found by reading the run's aggregates). No written final report. |
+| J4 | [`30b13dc`](https://github.com/edycutjong/landfall/commit/30b13dc) | error-ellipse primitives `model/ellipse.py` + 36 tests | Right twice: it corrected our task prompt (a Gaussian radius over-covers Student-t errors with a second-moment shape) and flagged that shape and radius share residuals; we disclosed that in [`docs/ELLIPSE.md`](docs/ELLIPSE.md). |
+| J5 | [`2485b9a`](https://github.com/edycutjong/landfall/commit/2485b9a) | 15 API tests on a synthetic store (`tests/test_api.py`; 21 tests there now) | Its brute-force check assumes well-separated spots, so overlapping spots are not exercised. |
+| J6 | [`11ee573`](https://github.com/edycutjong/landfall/commit/11ee573) | judge-path dry run with no data; `tests/test_demo_cli.py`, docs corrected | Found real doc/code mismatches we had written. It dropped the README test count instead of updating it, and did not run the full suite (it said so). Claude restored the count and fixed the `--record` traceback in `1c83dc9`. |
 
 Stated from our run log, not from intention. The engine, the throw model and the app were **written by Claude Code**
 (headless sessions, not a JetBrains tool). **Junie CLI** (26.11.4, run headless in this repo) wrote six bounded pieces;
@@ -118,7 +118,7 @@ The longer account, including how the Claude Code chain worked and where it was 
 |---|---|
 | Python tests (`make test`) | 275, synthetic fixtures only |
 | UI tests (`cd web && npx vitest run`) | 53 |
-| Judge fast path, GRID clone | 143.2 s from `make demo` to served, **warm uv cache, 62-series subset**, one clean run, measured at `a51868e` before later demo-script changes ([`evidence/bench.json`](evidence/bench.json)) |
+| Judge fast path, GRID clone | 143.2 s from `make demo` to served, **warm uv cache, 62-series subset**, one clean run, measured at `b78b529` before later demo-script changes ([`evidence/bench.json`](evidence/bench.json)) |
 | No-data path | `make demo-synthetic`, 30.2 s, invented league ([`evidence/bench_synthetic.json`](evidence/bench_synthetic.json)) |
 | Data guard | pre-commit hook blocks data, archives and fitted-parameter files |
 

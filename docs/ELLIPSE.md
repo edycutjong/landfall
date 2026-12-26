@@ -77,7 +77,7 @@ residuals are slightly larger than the scored ones (this errs toward over-covera
 
 ---
 
-## Results (25 Dec 2026; first run 22:37 WIB at 2c75f93, re-runs at c3a7b66 and b4c0147 with the same figures)
+## Results (25 Dec 2026; first run 22:37 WIB at 84b0a42, re-runs at a0e1eb5 and c20d821 with the same figures)
 
 Figures from [`evidence/ellipse.json`](../evidence/ellipse.json). Held-out casts scored against the damage-evidenced
 proxy; brackets are 95% series-bootstrap intervals (2,000 resamples). Sova shock bolt: 3,786 casts in 578 series;
@@ -160,10 +160,10 @@ range per fold). The range curve's under-10 m bins are tiny (14 and 7 casts, all
   246 / 210 / 231 m², snake bite 202 / 185 / 174 m²).
 - The protocol expected heavy tails ("error tails here are heavy"). They do not show in the 90% radius: the conformal
   squared radius exceeds the chi-square 4.605 only for shock bolt ballistic (median over held-out casts of their fold radius 5.00; the others
-  4.09-4.57; from `evidence/ellipse.json` as committed in 3984a58, before that field was dropped).
+  4.09-4.57; from `evidence/ellipse.json` as committed in 7bc21cf, before that field was dropped).
 - "Inner residuals are slightly larger than the scored ones" (protocol) was not measured.
-- The first run's figures (2c75f93) were printed to the console and not committed; c3a7b66 changed only the printed
-  precision (4 decimals) and b4c0147 only dropped an unused `radius_sq_median` field (QA round 3); each re-run gave
+- The first run's figures (84b0a42) were printed to the console and not committed; a0e1eb5 changed only the printed
+  precision (4 decimals) and c20d821 only dropped an unused `radius_sq_median` field (QA round 3); each re-run gave
   the same coverage, intervals and sizes.
 - QA round 3 added leak spy tests for `scripts/ellipse.py` (exact training masks per outer fold; corrupting the scored
   fold's evidence leaves its radius unchanged), both mutation-checked. The map's landing-plane heights

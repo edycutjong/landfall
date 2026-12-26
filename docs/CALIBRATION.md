@@ -10,11 +10,11 @@ Everything on this page is an aggregate (counts, rates, distances in metres). No
 
 ## Status: RUN on the full GRID data (25 Dec 2026) — the pre-registered gate FAILS
 
-The protocol below was committed (`3730add`) before any model was fitted or scored on GRID data. The first real
+The protocol below was committed (`99c0a03`) before any model was fitted or scored on GRID data. The first real
 numbers: on series the model never saw, the ballistic model misses the damage-evidenced proxy by a median of
 **7.22 m** for Sova shock bolt and **7.70 m** for Viper snake bite. Neither is within 6 m, and neither is below
 the plain baseline "the training median distance along the aim" (7.07 m and 6.70 m), so **neither ability passes**.
-The first run (`0f6f806`) gave 8.05 m and 7.54 m with the same verdict; a fold-assignment bug was fixed since (see
+The first run (`4336d2c`) gave 8.05 m and 7.54 m with the same verdict; a fold-assignment bug was fixed since (see
 "Deviations and corrections"). As pre-registered, the project does not switch on its own: the team decides between
 the timing-only card and the fallback. All figures: [`evidence/calibration.json`](../evidence/calibration.json).
 
@@ -221,7 +221,7 @@ landing) still apply, and it had no ellipse when this section was written (added
 
 ## Deviations and corrections (after the first run)
 
-- **Fold assignment (fixed, re-run).** The first run (`0f6f806`) assigned folds separately for each evidence set
+- **Fold assignment (fixed, re-run).** The first run (`4336d2c`) assigned folds separately for each evidence set
   (method B, method A, placebos, radius sensitivity), so a series could sit in different folds in different sets: the
   placebo reference, the method-A scores and the method-A fit were not series-held-out. The corrected code uses one
   seeded-hash series-to-fold map over every series with an in-scope cast, for every set. The primary B scoring was

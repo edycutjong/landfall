@@ -1,6 +1,6 @@
 {
- "protocol": "docs/PREPLANT.md (committed in d13aba2 before any code or run)",
- "commit": "2ac12d1",
+ "protocol": "docs/PREPLANT.md (committed in 3731e1b before any code or run)",
+ "commit": "93ac61c",
  "ran_at": "2026-12-26T09:05:32+0700",
  "abilities": [
   "alarmbot",
@@ -1166,7 +1166,7 @@
  ],
  "runtime_s": 17.8,
  "posthoc": {
-  "commit": "c6a6b14",
+  "commit": "5b6983e",
   "ran_at": "2026-12-26T09:44:01+0700",
   "note": "asked for after the result; never changes the verdict or what ships",
   "boot_draws": 100000,

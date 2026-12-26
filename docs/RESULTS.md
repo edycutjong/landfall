@@ -5,7 +5,7 @@ model had not learned from.)
 
 **Pre-plant setup utility (26 Dec 2026): the team habit mostly does not last; toxic screen does.** The 25 Dec context
 look had found the largest team-vs-league gaps before the plant, on setup utility. We wrote a protocol first
-([`d13aba2`](https://github.com/edycutjong/landfall/commit/d13aba2)): 14 abilities that leave a persistent device, picked
+([`3731e1b`](https://github.com/edycutjong/landfall/commit/3731e1b)): 14 abilities that leave a persistent device, picked
 by a written rule from the 79 names, learned on the 507 series up to 2026-04-03 and scored on the 216 after it, with the
 setups test's spot and hit rules. Pooled, teams' own spots beat the league's by +1.9 pp [+0.3, +3.6] (45.0% vs 43.2%,
 16,262 rounds, 142 series), which passes the pre-registered rule, but at a 50% cut it is +0.4 pp [-0.9, +1.5]. All 14
