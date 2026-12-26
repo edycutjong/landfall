@@ -3,7 +3,7 @@ import { ApiError, api, type Card, type HabitScope, type HabitScopesResponse, ty
 import { CLOCK_MS, Chart } from "./Chart";
 import { ChipGroup } from "./ChipGroup";
 import { nf, pct, titleCase } from "./format";
-import { habitCover, habitHeadline, habitHeldoutCaption, habitHeldoutDetail, habitLimits, hasOwnSpot } from "./habit";
+import { habitCall, habitCover, habitHeadline, habitHeldHeading, habitHeldoutCaption, habitHeldoutDetail, habitHeldoutFirst, habitLimits, hasOwnSpot } from "./habit";
 
 const OPPONENT_CHIPS = 14;
 const SIDE_LABEL: Record<Side, string> = { attacker: "Attackers", defender: "Defenders" };
@@ -185,23 +185,27 @@ export function HabitsPage({ reduced, stamp }: { reduced: boolean; stamp: string
               <h1 className="headline">
                 {head.k != null ? (
                   <>
-                    {head.lead} <span className="headline-these">these</span> <span className="k">{head.k}</span> {head.tail}
+                    {head.lead} <span className="headline-these">{head.these}</span> <span className="k">{head.k}</span> {head.tail}
                   </>
                 ) : (
                   head.lead
                 )}
               </h1>
-              <p className="decision">{habitCover(card)}</p>
+              {habitCall(card) && <p className="verdict-short habit-call">{habitCall(card)}</p>}
 
               <section className="heldout habit-held" aria-label="Checked on later series">
-                <h2 className="section-h">Checked on later series</h2>
+                <h2 className="section-h">{habitHeldHeading(h)}</h2>
                 <div className="heldout-big">
                   <span className="sounding-big">{pct(h.check.ability.hit_team, 1)}</span>
-                  <span className="heldout-cap">{habitHeldoutCaption(h)}</span>
+                  <span className="heldout-cap">{habitHeldoutCaption(h, ab.ability_label)}</span>
                 </div>
-                <p className="small">{habitHeldoutDetail(h)}</p>
+                <p className="small habit-held-first">{habitHeldoutFirst(h)}</p>
               </section>
+            </div>
 
+            <div className="habit-detail fade-in" key={`d${revealKey}`} style={{ animationDelay: `${delay}ms` }}>
+              <p className="decision">{habitCover(card)}</p>
+              <p className="small">{habitHeldoutDetail(h)}</p>
               <ul className="habit-limits small" aria-label="Limits">
                 {habitLimits(h, ab.ability_label, ab.agent).map((t) => (
                   <li key={t}>{t}</li>

@@ -1,10 +1,6 @@
 # Pre-plant setup utility: does a team's habit hold on later series?
 
-## Status: RUN (protocol committed in d13aba2 before any code; code in 2ac12d1 before the first run; results at the end of this page, the protocol text above them is unchanged)
-
-**Result in one line:** pooled over the 14 abilities the habit holds on later series, but barely (+1.9 pp) and not at a
-50% cut; every context gap shrinks; only **Viper toxic screen** passes its own corrected test, so it is the only ability
-the habit view shows.
+## Status: RUN (protocol committed in d13aba2 before any code; code in 2ac12d1 before the first run). Results are at the end of this page; the protocol sections are unchanged since d13aba2 (only this status block changed).
 
 ## Why this test exists, and what it can and cannot show
 
@@ -130,6 +126,10 @@ No coordinates, rosters or rows. No outside model sees any number from this test
 
 ## Results (26 Dec 2026, `make preplant` at 2ac12d1, 17.8 s; `evidence/preplant.json`)
 
+**Result in one line:** pooled over the 14 abilities the habit holds on later series, but barely (+1.9 pp) and not at a
+50% cut; every context gap shrinks; only **Viper toxic screen** passes its own corrected test, so it is the only ability
+the habit view shows.
+
 Population: 254,161 pre-plant casts of the 14 abilities, 723 series (0 without a date), 157 teams, 318 scopes. Cut
 **2026-04-03**: 507 earlier series learn, 216 later series test. 16,262 later rounds from 142 series had an evaluable
 team scope (713 team scopes).
@@ -140,18 +140,21 @@ team scope (713 team scopes).
 |---|---|---|---|---|---|
 | 14 abilities pooled | 45.0% [42.8, 47.4] | 43.2% [41.3, 45.1] | 36.4% [34.8, 38.1] | **+1.9 pp [+0.3, +3.6]** | +8.7 pp [+7.2, +10.2] |
 
-Both intervals are above 0, so by the rule fixed above the habit **holds**. Two things weaken it, and both are printed
-wherever the result is used:
+Both intervals are above 0, so by the rule fixed above the habit **holds**. Two things weaken it; the app's habit card
+prints both, and so do the README's Honest limits item 4 and its 26 Dec log entry:
 
 - **50% cut (sensitivity, does not change the verdict):** cut 2025-08-31, 362 / 361 series, 21,600 later rounds from
   210 series: team 41.8% vs league 41.4%, **+0.4 pp [-0.9, +1.5]**, which would not hold. The team still beats another
   team's history (+7.0 pp [+5.9, +8.1]).
 - **Every context gap shrinks.** All 14 date-split team-minus-league gaps are smaller than the same ability's gap in the
-  random-fold context run. The random folds put series from the same event on both sides, which the date split does not,
-  so much of the context look's gap was carry-over inside a period, not a habit that lasts.
+  random-fold context run. The random folds mix series of the same event across learn and test; the single date cut
+  keeps most of an event on one side (not an event that runs across the cut), and it also learns from fewer series.
+  Some of the context gap may have been carry-over inside a period; that was not tested separately.
 
-What survives everywhere is the weaker statement the setups test already made: a team's own past spots predict it better
-than **another team's** spots do (+8.7 pp), but usually not better than the league's usual spots.
+What survives pooled, at both cuts, is the weaker statement the setups test already made: a team's own past spots
+predict it better than **another team's** spots do (+8.7 pp; +7.0 pp at the 50% cut). Per ability this holds (95%
+interval above 0) for 11 of the 14, not for arc rose, rendezvous or trademark. It is usually not better than the
+league's usual spots.
 
 ### Per ability (Bonferroni level 99.64%; served only if both corrected intervals are above 0 and >= 100 rounds / 20 series)
 
@@ -176,11 +179,10 @@ Gaps in percentage points. For arc rose (and, uncorrected, shear) a team's own e
 league's on later series.
 
 **Viper poison cloud, the README's earlier example, does not pass:** its gap falls from +16.2 pp in the context run to
-+4.9 pp on later series, and the corrected interval includes 0. It is not served and is no longer quoted as a team habit.
++4.9 pp on later series, and the corrected interval includes 0. It is not served. The README keeps its 25 Dec context figure, with a note that it shrank on later series.
 
-**Toxic screen** is cast early (median 12.8 s after round start, quartiles 9.5-20.4 s), so it is setup rather than
-early fighting. The screen is a wall that starts at Viper's position, so its origin is close to where the wall begins,
-though not to where it ends.
+**Toxic screen** is cast early (median 12.8 s after round start, quartiles 9.5-20.4 s). The feed records where Viper
+stood at the cast; whether a cast is the first placement or a later re-activation is not separated here.
 
 ### Cast timing (seconds after round start, q1 / median / q3)
 
@@ -192,5 +194,23 @@ rendezvous 38.9 / 56.8 / 91.1 · arc rose 37.3 / 60.2 / 93.9.
 ### What ships
 
 By the rule fixed above: a habit view for **toxic screen** only, with this test's held-out line and both limits (the
-stability-check caveat and the 50% cut) on the card. Nothing for the other 13.
+stability-check caveat and the 50% cut) on the card. Nothing for the other 13. The card's held-out figure is pooled over
+every team's toxic-screen scopes ("all teams together"), never a figure for the opponent on screen, and its "rounds" are
+rounds in which the team cast toxic screen before the plant.
+
+`make demo` (a rule-picked subset of your GRID clone) does not run this check; its habit tab shows the committed
+full-data result and says so. `make demo-synthetic` shows no habit tab content: invented data has no setup utility, and
+real GRID figures are never shown on the synthetic scope.
+
+### Post-hoc checks (26 Dec 2026, asked for by QA after the result; they never change the verdict or what ships)
+
+Run with `uv run python -m scripts.preplant --posthoc-only` at c6a6b14 (10.9 s), stored under `posthoc` in
+`evidence/preplant.json`; the pre-registered blocks were left exactly as run (checked byte for byte).
+
+- **Monte Carlo noise of the corrected bound.** The 0.18th percentile of 2,000 draws rests on about 4 draws. With
+  100,000 draws and three seeds (20261225, 1, 2) toxic screen's corrected interval vs the league is +0.3 / +0.4 / +0.3 to
+  +9.2 pp: still above 0, by a hair.
+- **Toxic screen alone at the 50% cut** (2025-08-31): 74.7% vs 73.1%, **+1.6 pp [+0.2, +3.2]**, 2,817 later rounds from
+  103 series (84 team scopes); team minus null +4.9 pp [+3.3, +6.5]. Both 95% conditions hold, but the corrected
+  interval vs the league (-0.2 to +4.1 pp) includes 0. The card prints this line.
 

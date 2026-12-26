@@ -11,13 +11,15 @@ addressed by an opaque key and shown under a display label (anonymous by default
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 import os
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 
-from ingest.config import self_team
+from ingest.config import scope_name, self_team
 from model import selfscout
 from model import setups as S
 
@@ -457,18 +459,40 @@ HABIT_LABELS = {
 HABIT_PHASE = "pre"
 
 
+REPO_EVIDENCE = Path(__file__).resolve().parents[1] / "evidence"
+
+
 def _preplant() -> dict[str, Any] | None:
+    """The pre-plant check's evidence for this store. ``make demo`` (a subset of the judge's GRID clone) does not run
+    the check, so it falls back to the committed full-data result and says so (``where: full``). The synthetic scope
+    never borrows real GRID figures."""
     try:
-        return evidence("preplant")
+        return {**evidence("preplant"), "where": "store"}
     except FileNotFoundError:
+        if scope_name() == "demo" and (REPO_EVIDENCE / "preplant.json").is_file():
+            return {**json.loads((REPO_EVIDENCE / "preplant.json").read_text()), "where": "full"}
         return None
 
 
 def _habit_check(pp: dict[str, Any], ability: str) -> dict[str, Any]:
     m, s50 = pp["main"], pp["sensitivity_cut50"]
     a, p = m["per_ability"][ability], m["primary"]
+    ph = pp.get("posthoc", {}).get("abilities", {}).get(ability)
+    cg = pp.get("context_gaps_random_folds", {})
+    ctx = cg.get(ability, {}).get("team_minus_league")
     return {
-        "ability": {"hit_team": a["hit_team"]["rate"], "hit_league": a["hit_league"]["rate"],
+        "where": pp.get("where", "store"), "full_series": pp.get("population", {}).get("series"),
+        "context_gap": ctx["point"] if ctx else None,
+        "gaps_total": len(m["per_ability"]),
+        "gaps_smaller": sum(1 for k, v in m["per_ability"].items() if k in cg and v.get("team_minus_league")
+                            and v["team_minus_league"]["point"] < cg[k]["team_minus_league"]["point"]),
+        "posthoc": ({"cut50": {k: ph["cut50"][k] for k in ("cut_date", "n_test_rounds", "n_test_series")}
+                     | {"team_minus_league": ph["cut50"]["team_minus_league"],
+                        "corrected_above_zero": bool(ph["cut50"]["corrected"]["both_above_zero"])},
+                     "corrected_100k_lo": min(x["team_minus_league"]["lo"] for x in ph["cut70_corrected_100k"])}
+                    if ph else None),
+        "ability": {"hit_team": a["hit_team"]["rate"], "hit_team_ci": a["hit_team"]["ci"],
+                    "hit_league": a["hit_league"]["rate"],
                     "team_minus_league": a["team_minus_league"], "team_minus_null": a["team_minus_null"],
                     "corrected": a["bonferroni"], "n_rounds": a["n_test_rounds"], "n_series": a["n_test_series"],
                     "n_team_scopes": a["n_team_scopes"]},
@@ -573,7 +597,7 @@ def habit_card(store: Store, names: Names, ability: str, mp: str, side: str, tea
                  "ladder": setup["ladder"], "radius_m": S.SPOT_RADIUS_CM / 100.0, "cover_target": S.COVER_TARGET,
                  "close_pairs": _close_pairs(kept)},
         # the card's held-out block is the ability-level date-ordered check, never a per-team number
-        "heldout": {"hit": ab["hit_team"], "lo": ab["team_minus_league"]["lo"], "hi": ab["team_minus_league"]["hi"],
+        "heldout": {"hit": ab["hit_team"], "lo": ab["hit_team_ci"][0], "hi": ab["hit_team_ci"][1],
                     "n_rounds": ab["n_rounds"], "n_series": ab["n_series"]},
         "plan_matches_store": bool(matches),
         "spots": spots,
@@ -592,6 +616,9 @@ def habit_card(store: Store, names: Names, ability: str, mp: str, side: str, tea
         "habit": {"team": {"key": team, "label": label}, "k_full": len(plan), "hidden": len(plan) - len(kept),
                   "m_full": S.covered(rsets, plan), "league_k": len(league), "m_league": m_league,
                   "shared_spots": sum(1 for s in spots if s["league_rank"] is not None),
+                  "league_spots": [{"rank": i, "x": float(centres[sp][0]), "y": float(centres[sp][1]),
+                                    "theirs": sp in kept_ids, "n_rounds": sum(1 for ss in lsets.values() if sp in ss)}
+                                   for i, sp in enumerate(league)],
                   "floor": S.MIN_SPOT_ROUNDS, "check": chk},
     }
 

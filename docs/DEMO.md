@@ -10,13 +10,17 @@ STL_DATA_DIR=/path/to/your/stl-hackathon-2026-grid-starter make demo
 You need Python 3.11 or 3.12, [uv](https://docs.astral.sh/uv/) and your clone of the official GRID starter. You do **not**
 need Node: the built UI is committed in `web/dist`. Stop it with Ctrl-C.
 
+The Setup habits tab on `make demo` uses the committed full-data result of the pre-plant check
+(`evidence/preplant.json`, [`PREPLANT.md`](PREPLANT.md)) and says so on the card; the demo subset is too small to rerun it,
+while the spots it draws come from your subset.
+
 ## No GRID clone? `make demo-synthetic`
 
 ```bash
 make demo-synthetic
 ```
 
-The same app and the same pipeline from `store` onward, on an invented league (a `generate` step replaces
+The same app (its Setup habits tab stays empty: invented data has no setup utility) and the same pipeline from `store` onward, on an invented league (a `generate` step replaces
 `select`, and every invented series is loaded). `tests/fixtures/synth.py` (`build_league`) writes a fake starter
 (60 series, two invented two-site maps, eight invented teams) into `~/Data/landfall-derived/synthetic` (or
 `LANDFALL_SYNTH_DIR`), and the pipeline reads only that: `STL_DATA_DIR` is overridden, so no GRID file is read. A
@@ -128,7 +132,7 @@ says "Demo scope". Any screenshot or video we publish from the full data is buil
 The same code on every series with a supplement (about 20 minutes for the first extract, then a few minutes per step):
 
 ```bash
-make day0 && make store && make setups && make calibrate && make ellipse && make app-full
+make day0 && make store && make setups && make calibrate && make ellipse && make preplant && make app-full
 ```
 
 ## Names

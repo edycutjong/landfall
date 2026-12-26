@@ -1164,5 +1164,110 @@
  "served": [
   "toxic-screen"
  ],
- "runtime_s": 17.8
+ "runtime_s": 17.8,
+ "posthoc": {
+  "commit": "c6a6b14",
+  "ran_at": "2026-12-26T09:44:01+0700",
+  "note": "asked for after the result; never changes the verdict or what ships",
+  "boot_draws": 100000,
+  "seeds": [
+   20261225,
+   1,
+   2
+  ],
+  "abilities": {
+   "toxic-screen": {
+    "cut70_corrected_100k": [
+     {
+      "seed": 20261225,
+      "team_minus_league": {
+       "point": 0.048,
+       "lo": 0.003,
+       "hi": 0.092
+      },
+      "team_minus_null": {
+       "point": 0.103,
+       "lo": 0.06,
+       "hi": 0.144
+      },
+      "both_above_zero": true
+     },
+     {
+      "seed": 1,
+      "team_minus_league": {
+       "point": 0.048,
+       "lo": 0.004,
+       "hi": 0.092
+      },
+      "team_minus_null": {
+       "point": 0.103,
+       "lo": 0.06,
+       "hi": 0.145
+      },
+      "both_above_zero": true
+     },
+     {
+      "seed": 2,
+      "team_minus_league": {
+       "point": 0.048,
+       "lo": 0.003,
+       "hi": 0.092
+      },
+      "team_minus_null": {
+       "point": 0.103,
+       "lo": 0.06,
+       "hi": 0.145
+      },
+      "both_above_zero": true
+     }
+    ],
+    "cut50": {
+     "cut_date": "2025-08-31",
+     "n_team_scopes": 84,
+     "n_test_rounds": 2817,
+     "n_test_series": 103,
+     "hit_team": {
+      "rate": 0.747,
+      "ci": [
+       0.698,
+       0.796
+      ]
+     },
+     "hit_league": {
+      "rate": 0.731,
+      "ci": [
+       0.682,
+       0.78
+      ]
+     },
+     "team_minus_league": {
+      "point": 0.016,
+      "lo": 0.002,
+      "hi": 0.032
+     },
+     "team_minus_null": {
+      "point": 0.049,
+      "lo": 0.033,
+      "hi": 0.065
+     },
+     "supported": true,
+     "corrected": {
+      "level": 0.99643,
+      "team_minus_league": {
+       "point": 0.016,
+       "lo": -0.002,
+       "hi": 0.041
+      },
+      "team_minus_null": {
+       "point": 0.049,
+       "lo": 0.024,
+       "hi": 0.073
+      },
+      "both_above_zero": false
+     }
+    }
+   }
+  },
+  "runtime_s": 10.9
+ }
 }

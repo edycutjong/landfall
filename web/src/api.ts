@@ -120,10 +120,21 @@ export interface Habit {
   league_k: number;
   m_league: number;
   shared_spots: number;
+  league_spots: { rank: number; x: number; y: number; theirs: boolean; n_rounds: number }[];
   floor: number;
   check: {
+    where: "store" | "full";
+    full_series: number | null;
+    context_gap: number | null;
+    gaps_total: number;
+    gaps_smaller: number;
+    posthoc: {
+      cut50: { cut_date: string; n_test_rounds: number; n_test_series: number; team_minus_league: Interval; corrected_above_zero: boolean };
+      corrected_100k_lo: number;
+    } | null;
     ability: {
       hit_team: number;
+      hit_team_ci: [number, number];
       hit_league: number;
       team_minus_league: Interval;
       team_minus_null: Interval;

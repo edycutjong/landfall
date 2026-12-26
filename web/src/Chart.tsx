@@ -522,6 +522,29 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             );
           })}
 
+        {/* habit view: the league's usual spots (forced to the team's K) as dashed blue rings, so a coach sees where the
+            team differs; a red ring with no blue dash around it is the team's own spot */}
+        {card.mode === "habit" &&
+          (card.habit?.league_spots ?? []).map((ls, i) => {
+            const op = reduced ? 1 : clamp01((elapsed - CLOCK_MS - i * 140) / (SETTLE_MS - 280));
+            return (
+              <circle
+                key={`l${ls.rank}`}
+                className="league-ring"
+                cx={px(ls.x)}
+                cy={py(ls.y)}
+                r={ringR + 5}
+                fill="none"
+                stroke={C.before}
+                strokeWidth={1.6}
+                strokeDasharray="4 3"
+                style={{ opacity: op * (active != null ? 0.5 : 1) }}
+              >
+                <title>{`League's usual spot ${ls.rank + 1}: ${ls.n_rounds} rounds of other teams`}</title>
+              </circle>
+            );
+          })}
+
         {/* spots: red rings at the true 2.5 m radius, numbered pins, n as italic soundings (faded in at their real value) */}
         {card.spots.map((sp, i) => {
           const cx = px(sp.x);
@@ -762,6 +785,14 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             <text x={420}>aim spread</text>
             <text x={520} className="kx">×</text>
             <text x={534}>spike plants</text>
+            {card.mode === "habit" && (
+              <>
+                <circle cx={keyTwo ? 9 : 676} cy={keyTwo ? -29 : -5} r={8} fill="none" stroke={C.before} strokeWidth={1.6} strokeDasharray="4 3" />
+                <text x={keyTwo ? 24 : 690} y={keyTwo ? -24 : 0}>
+                  league&rsquo;s usual spot
+                </text>
+              </>
+            )}
             {card.focus && (
               <>
                 <circle cx={keyTwo ? 5 : 672} cy={keyTwo ? -29 : -5} r={5.5} fill={C.before} fillOpacity={0.6} stroke={C.ink} strokeWidth={1.3} />

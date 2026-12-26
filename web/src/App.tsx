@@ -293,7 +293,8 @@ export function App() {
             Self-scout <span className="tab-team">{selfTeam}</span>
           </button>
           <button type="button" role="tab" aria-selected={view === "habits"} className="tab" title="Pre-plant setup habits: one opponent's own spots vs the league's, checked on later series" onClick={() => goView("habits")}>
-            Setup habits
+            <span className="tab-long">Setup habits</span>
+            <span className="tab-short">Habits</span>
           </button>
           <button type="button" role="tab" aria-selected={view === "calibration"} className="tab" onClick={() => goView("calibration")}>
             Calibration

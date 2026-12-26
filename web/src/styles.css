@@ -738,7 +738,7 @@ body {
 
 .focus-line {
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 17px;
   margin: 10px 0 6px;
 }
 
@@ -1199,7 +1199,7 @@ body {
 }
 .duel-read {
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 17px;
   line-height: 1.3;
   margin: 6px 0;
 }
@@ -1635,8 +1635,43 @@ body {
 
 @media (max-width: 1279px) {
   /* same order as the league card: plan, chart, then the spot ledger */
-  .habit-ledger {
+  .habit-detail {
     order: 3;
     padding-top: 14px;
+  }
+  .habit-ledger {
+    order: 4;
+    padding-top: 14px;
+  }
+}
+
+.habit-call {
+  font-size: 17px;
+}
+
+.habit-held-first {
+  margin-top: 6px;
+}
+
+.tab-short {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  /* the label keeps its own width; the chip row scrolls beside it, never under it */
+  .chipgroup-label {
+    flex: 0 0 auto;
+  }
+  .controls .chips {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 479px) {
+  .tab-long {
+    display: none;
+  }
+  .tab-short {
+    display: inline;
   }
 }

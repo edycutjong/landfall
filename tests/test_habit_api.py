@@ -94,7 +94,7 @@ class FakeNames:
 
 def _pp(served=("toxic-screen",)):
     iv = {"point": 0.048, "lo": 0.017, "hi": 0.078}
-    ab = {"hit_team": {"rate": 0.728}, "hit_league": {"rate": 0.68}, "team_minus_league": iv,
+    ab = {"hit_team": {"rate": 0.728, "ci": [0.686, 0.771]}, "hit_league": {"rate": 0.68}, "team_minus_league": iv,
           "team_minus_null": {"point": 0.1, "lo": 0.07, "hi": 0.13}, "bonferroni": {"both_above_zero": True},
           "n_test_rounds": 3143, "n_test_series": 99, "n_team_scopes": 108, "passes": True}
     return {"abilities": ["toxic-screen", "poison-cloud"], "served": list(served),
@@ -135,6 +135,11 @@ def test_habit_card_matches_store_and_forces_league_k(evidence):
     assert c["heldout"]["hit"] == 0.728 and c["heldout"]["n_rounds"] == 3143  # ability-level check, not this team
     assert h["check"]["cut50"]["holds"] is False and h["check"]["pooled"]["n_abilities"] == 2
     assert set(c["casts"]["spot"]) <= {-1, 0, 1} and len(c["casts"]["x"]) == 12
+    assert (c["heldout"]["lo"], c["heldout"]["hi"]) == (0.686, 0.771)  # the rate's own interval, not a difference
+    ls = h["league_spots"]
+    assert len(ls) == 3 and [x["n_rounds"] for x in ls] == [15, 5, 3]  # league over B, C, D: shared, other, rare
+    assert [x["theirs"] for x in ls] == [True, False, False]          # rare is A's spot but hidden by the floor
+    assert h["check"]["where"] == "store"
 
 
 def test_tampered_stored_spot_is_flagged(evidence):
@@ -157,3 +162,14 @@ def test_only_served_abilities_and_known_teams(evidence):
     assert hs["ran"] is False and hs["served"] == []
     with pytest.raises(KeyError):
         engine.habit_card(store, FakeNames(), "toxic-screen", "synthmap", "defender", "key-a")
+
+
+def test_demo_scope_falls_back_to_the_full_data_check_and_synthetic_never_does(evidence, monkeypatch, tmp_path):
+    del evidence["preplant"]
+    (tmp_path / "preplant.json").write_text(__import__("json").dumps(_pp()))
+    monkeypatch.setattr(engine, "REPO_EVIDENCE", tmp_path)
+    monkeypatch.setattr(engine, "scope_name", lambda: "demo")
+    c = engine.habit_card(FakeStore(), FakeNames(), "toxic-screen", "synthmap", "defender", "key-a")
+    assert c["habit"]["check"]["where"] == "full"
+    monkeypatch.setattr(engine, "scope_name", lambda: "synthetic")
+    assert engine.habit_scopes(FakeStore(), FakeNames())["ran"] is False

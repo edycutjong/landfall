@@ -5,7 +5,7 @@
   <img src="docs/assets/readme-hero-animated.svg" alt="landfall: blue cast points pile up; red rings ink in around the usual spots to clear; the strays fade." width="100%">
   <br/>
   <p>A VALORANT scouting app for coaches, built on your own clone of the GRID data for <b>Sky's the Limit 2026 (Cloud9 x JetBrains), Category 1</b>.<br/>
-  <b>The result:</b> for each map and side it names up to 3 origin spots for an ability, each with its round count. On series held out from picking them, the post-plant Sova shock-bolt spots held <b>18.1%</b> of team-rounds (24.4% on the series they were picked from; 3,297 team-rounds, 569 series; <a href="docs/SETUPS.md">SETUPS.md</a>). It is a league-wide plan: a team's own spots were not measurably better than the league's (15.4% vs 16.5%). Before the plant, one setup ability held up as a team habit on later series: Viper's toxic screen (teams' own spots 72.8% vs the league's 68.0%, 3,143 rounds; a date-ordered stability check, not a confirmation; <a href="docs/PREPLANT.md">PREPLANT.md</a>).<br/>
+  <b>The result:</b> for each map and side it names up to 3 origin spots for an ability, each with its round count. On series held out from picking them, the post-plant Sova shock-bolt spots held <b>18.1%</b> of team-rounds (24.4% on the series they were picked from; 3,297 team-rounds, 569 series; <a href="docs/SETUPS.md">SETUPS.md</a>). It is a league-wide plan: a team's own spots were not measurably better than the league's (15.4% vs 16.5%). Before the plant, 1 of 14 setup abilities held up as a team habit on later series: Viper's toxic screen (in later rounds with that cast, teams' own earlier spots were the origin in 72.8% vs the league's 68.0%; 3,143 rounds). Pooled over all 14 the edge is small and fragile; a date-ordered stability check, not a confirmation (<a href="docs/PREPLANT.md">PREPLANT.md</a>).<br/>
   <b>Self-scout, Cloud9 GC</b> (one view: snake bite, before the plant, attacking, 7 series): no edge we can prove (held out, our spots caught 15 of 35 rounds, the league's 12 of 35; 95% interval -3.0 to +17.1 points).<br/>
   Our own throw model failed its pre-registered test, so no landing is drawn. <a href="#-jetbrains-tools-what-each-tool-did">JetBrains: 6 Junie CLI tasks, commits listed below.</a></p>
 
@@ -52,11 +52,13 @@ landfall is a coach app with no typing and no chat box. It ships four views:
 2. **Cloud9 GC self-scout** ("what do we give away?"), tested one series at a time with that series left out. Verdict: **not
    settled**. At full scope one of three snake-bite spots is Cloud9 GC's alone; held out, our spots caught 15 of 35 rounds
    and the league's 12 of 35 (95% interval -3.0 to +17.1 points, which includes zero) ([`docs/DEMO.md`](docs/DEMO.md)).
-3. **Setup habits, before the plant** (team vs league). One opponent's own Viper toxic-screen spots beside the league's
-   usual spots, with the date-ordered check on the card: on series after 2026-04-03, teams' own earlier spots were the
-   origin in 72.8% of rounds vs the league's 68.0% (+4.8 pp, 95% interval +1.7 to +7.8; corrected for 14 abilities
-   +0.4 to +8.8; 3,143 rounds, 99 series). Toxic screen is the only one of 14 setup abilities that passed, so it is the
-   only one shown ([`docs/PREPLANT.md`](docs/PREPLANT.md)).
+3. **Setup habits, before the plant** (team vs league). One opponent's own Viper toxic-screen spots (red rings) with the
+   league's usual spots as dashed blue rings, the spot that is theirs alone named with its timing, and the date-ordered
+   check on the card, pooled over all teams: on series after 2026-04-03, in the rounds where a team cast toxic screen
+   before the plant, its own earlier spots were the origin in 72.8% vs the league's 68.0% (+4.8 pp, 95% interval +1.7
+   to +7.8; corrected for 14 abilities +0.4 to +8.8; 3,143 rounds, 99 series). Toxic screen is the only one of 14 setup
+   abilities that passed, so it is the only one shown ([`docs/PREPLANT.md`](docs/PREPLANT.md)). `make demo` shows the
+   committed full-data check, labelled as such; `make demo-synthetic` leaves this tab empty.
 4. **Calibration page.** We also tried to infer the landing with a pre-registered throw model. It did not beat a
    constant-range guess (median miss 7.2 m shock bolt, 7.7 m snake bite), so the landing layer stays off and this page
    shows the miss.
@@ -132,7 +134,8 @@ git clone https://github.com/edycutjong/landfall && cd landfall
 STL_DATA_DIR=/path/to/your/stl-hackathon-2026-grid-starter make demo   # 143.2 s, warm uv cache, 62-series subset
 ```
 
-**No GRID clone?** `make demo-synthetic` serves the same app on an invented league, with a permanent
+**No GRID clone?** `make demo-synthetic` serves the same app on an invented league (the Setup habits tab stays empty:
+invented data has no setup utility, and real GRID figures are never shown there), with a permanent
 "SYNTHETIC DATA — not GRID" banner (30.2 s). Every number it shows is invented.
 
 **Full scope** (every series with a supplement):
@@ -146,6 +149,7 @@ make store                # derived DuckDB store outside the repo (about 15 s on
 make calibrate            # pre-registered calibration + diagnostics + the post-hoc range curve (calibration step 21.7 s, `evidence/calibration.json`; diagnostics and post-hoc curve not timed)
 make setups               # held-out setups test, league card, timing, setup tables outside the repo (~12-20 min: recorded part times sum to ~11.4 min; one earlier run took 19 min)
 make ellipse              # nested 68/90% error-ellipse coverage, aggregates to evidence/ (~1 min; recorded runs took 37 and 51 s)
+make preplant             # pre-plant setup-utility check, date-ordered (docs/PREPLANT.md; 17.8 s after make setups)
 make app-full             # serve the full-scope store on http://127.0.0.1:3107 by default (make app also rebuilds the UI; needs Node)
 ```
 
