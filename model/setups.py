@@ -65,7 +65,7 @@ def find_spots(xy: np.ndarray, rounds: Sequence[Hashable], *, r_cm: float = SPOT
         labels[members] = len(centres)
         free[members] = False
         centres.append(xy[i].copy())
-    return (np.array(centres, dtype=float).reshape(-1, 2), labels)
+    return np.array(centres, dtype=float).reshape(-1, 2), labels
 
 
 def assign_spots(xy: np.ndarray, centres: np.ndarray, *, r_cm: float = SPOT_RADIUS_CM) -> np.ndarray:

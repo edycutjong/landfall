@@ -142,7 +142,7 @@ def _yield(ev: Evidence, ac: AbilityCasts) -> float:
     return len(ev) / ac.n_casts if ac.n_casts else 0.0
 
 
-def calibrate_ability(con, fp: Footprint, ac: AbilityCasts, dmg: dict, *, n_boot: int = N_BOOT,
+def calibrate_ability(fp: Footprint, ac: AbilityCasts, dmg: dict, *, n_boot: int = N_BOOT,
                       sensitivities: bool = True) -> tuple[dict[str, Any], dict[str, Any]]:
     """Returns (aggregates for evidence/calibration.json, private fitted parameters for the derived store)."""
     gate = ac.gate
@@ -325,7 +325,7 @@ def run(con, *, abilities: tuple[str, ...] = CALIBRATED, n_boot: int = N_BOOT,
     dmg = load_damage(con, {i for ac in acs.values() for i in ac.by_series})
     results, private = {}, []
     for name, ac in acs.items():
-        res, priv = calibrate_ability(con, fp, ac, dmg, n_boot=n_boot, sensitivities=sensitivities)
+        res, priv = calibrate_ability(fp, ac, dmg, n_boot=n_boot, sensitivities=sensitivities)
         results[name] = res
         if priv:
             private.append(priv)
