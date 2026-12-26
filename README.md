@@ -104,7 +104,7 @@ wrote the rest. Commits are as Junie wrote them, except that the J3 commit also 
 | Check | Result |
 |---|---|
 | Python tests (`make test`) | 274, synthetic fixtures only |
-| UI tests (`cd web && npx vitest run`) | 40 |
+| UI tests (`cd web && npx vitest run`) | 45 |
 | Judge fast path, GRID clone | 143.2 s from `make demo` to served, **warm uv cache, 62-series subset**, one clean run ([`evidence/bench.json`](evidence/bench.json)) |
 | No-data path | `make demo-synthetic`, 30.2 s, invented league ([`evidence/bench_synthetic.json`](evidence/bench_synthetic.json)) |
 | Data guard | pre-commit hook blocks data, archives and fitted-parameter files |
