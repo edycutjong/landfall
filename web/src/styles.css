@@ -983,6 +983,10 @@ body {
   font-style: italic;
   font-size: 18px;
   fill: var(--muted);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
 }
 
 .verdict-short {

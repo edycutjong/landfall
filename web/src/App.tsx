@@ -270,7 +270,7 @@ export function App() {
             <circle cx="17.75" cy="14.5" r="7.4" fill="none" stroke="var(--after)" strokeWidth="2.2" />
           </svg>
           <span className="wordmark">landfall</span>
-          <span className="tagline">where the utility is thrown from · spots picked on some series, scored on others</span>
+          <span className="tagline">where the utility is thrown from · spot picking tested on held-out series</span>
         </div>
         <nav className="tabs" role="tablist" aria-label="View">
           <button type="button" role="tab" aria-selected={view === "opponent"} className="tab" onClick={() => goView("opponent")}>

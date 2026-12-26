@@ -358,12 +358,17 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
     card.focus ? `${named ? `${focusShort}: ` : ""}${card.focus.per_spot[i]} of ${card.focus.n_rounds}` : nf.format(card.spots[i].n_rounds);
 
   const areaLabels: { id: number; x: number; y: number; box: Box }[] = [];
+  // a landmark label never sits on a spot ring: the rings are the answer
+  const ringBoxes: Box[] = card.spots.map((sp) => {
+    const r = ringR + 6;
+    return { x0: px(sp.x) - r, y0: py(sp.y) - r, x1: px(sp.x) + r, y1: py(sp.y) + r };
+  });
   for (const a of base.plant_areas) {
     const x = px(a.x);
     for (const dy of [34, -26, 58, -50, 82]) {
       const y = py(a.y) + dy;
       const box = { x0: x - 62, y0: y - 18, x1: x + 62, y1: y + 6 };
-      if (dy === 82 || !areaLabels.some((o) => hit(o.box, box))) {
+      if (dy === 82 || (!areaLabels.some((o) => hit(o.box, box)) && !ringBoxes.some((r) => hit(r, box)))) {
         areaLabels.push({ id: a.id, x, y, box });
         break;
       }
@@ -541,6 +546,41 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
           );
         })}
 
+        {/* leaders: drawn once during the reveal, then gone (no permanent wiring across the map); one pass under
+            every loupe, so a line never strikes through another loupe's caption */}
+        {!reduced &&
+          card.spots.map((sp, i) => {
+            const { cx: lx, cy: ly, R } = loupeAt(i);
+            const p = easeOutCubic((elapsed - CLOCK_MS - SETTLE_MS * 0.55 - i * 160) / LOUPE_MS);
+            const after = elapsed - loupeEnd;
+            const leadOp = after < 0 ? 0.55 : Math.max(0, 0.55 * (1 - after / 500)); // none once settled: number + highlight link ring and loupe
+            if (p <= 0 || leadOp <= 0) return null;
+            const mx = px(sp.x);
+            const my = py(sp.y);
+            const dx = lx - mx;
+            const dy = ly - my;
+            const d = Math.hypot(dx, dy) || 1;
+            const sx = mx + (dx / d) * ringR;
+            const sy = my + (dy / d) * ringR;
+            const ex = lx - (dx / d) * (R + 4);
+            const ey = ly - (dy / d) * (R + 4);
+            const lead = Math.hypot(ex - sx, ey - sy);
+            return (
+              <line
+                key={`ld${sp.rank}`}
+                x1={sx}
+                y1={sy}
+                x2={ex}
+                y2={ey}
+                stroke={C.after}
+                strokeWidth={1.1}
+                strokeDasharray={lead}
+                strokeDashoffset={lead * (1 - p)}
+                opacity={active != null && active !== sp.rank ? leadOp * 0.5 : leadOp}
+              />
+            );
+          })}
+
         {/* loupes ("walk-up cards"): 6 m radius around each spot: the walkable footprint (observed positions, walls are
             what is left), the real casts sized by how many stack on one position, the measured aim fan, the 2.5 m ring */}
         {card.spots.map((sp, i) => {
@@ -550,19 +590,6 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
           const k = (R * 0.94) / LOUPE_RADIUS_CM;
           const on = active === sp.rank;
           const pinned = selected === sp.rank;
-          const mx = px(sp.x);
-          const my = py(sp.y);
-          const dx = lx - mx;
-          const dy = ly - my;
-          const d = Math.hypot(dx, dy) || 1;
-          const sx = mx + (dx / d) * ringR;
-          const sy = my + (dy / d) * ringR;
-          const ex = lx - (dx / d) * (R + 4);
-          const ey = ly - (dy / d) * (R + 4);
-          const lead = Math.hypot(ex - sx, ey - sy);
-          // leaders: drawn once during the reveal, then gone (no permanent wiring across the map)
-          const after = elapsed - loupeEnd;
-          const leadOp = reduced ? 0 : after < 0 ? 0.55 : Math.max(0, 0.55 * (1 - after / 500)); // none once settled: number + highlight link ring and loupe
           const heading = sp.heading_deg != null && sp.aim_spread_deg != null ? (sp.heading_deg * Math.PI) / 180 : null;
           const w = sp.aim_spread_deg != null ? (Math.min(sp.aim_spread_deg, 60) * Math.PI) / 180 : 0;
           const L = R * 0.92;
@@ -593,9 +620,6 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
                 }
               }}
             >
-              {leadOp > 0 && (
-                <line x1={sx} y1={sy} x2={ex} y2={ey} stroke={C.after} strokeWidth={1.1} strokeDasharray={lead} strokeDashoffset={lead * (1 - p)} opacity={leadOp} />
-              )}
               <g transform={`translate(${lx} ${ly}) scale(${0.6 + 0.4 * p}) translate(${-lx} ${-ly})`}>
                 <circle cx={lx} cy={ly} r={R} fill="#CFC7AE" />
                 <g clipPath={`url(#lp${i})`}>

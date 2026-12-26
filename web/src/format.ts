@@ -107,7 +107,7 @@ export function elsewhereSentence(card: Card): string {
 export function verdictShort(card: Card): string {
   switch (card.verdict.reading) {
     case "habit":
-      return "Team habit beats the league on held-out series.";
+      return "Teams' own spots beat the league's on held-out series.";
     case "same_as_league":
       return "League spots: on held-out series, teams' own spots did no better than the league's.";
     default:

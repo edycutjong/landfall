@@ -76,7 +76,7 @@ demo:
 	echo "[demo] dependencies installed in $$(python3 -c "import time; print(round(time.time() - $$start, 1))") s (not counted in the demo budget)" && \
 	PORT=$(PORT) uv run --frozen python -m scripts.demo --install-started $$start $(DEMO_ARGS)
 
-# No-data path: the same stages and the same coach app on an invented league from tests/fixtures/synth.py. STL_DATA_DIR is
+# No-data path: the same coach app and the same pipeline from store on, on an invented league from tests/fixtures/synth.py. STL_DATA_DIR is
 # overridden (no GRID file is read); writes only to LANDFALL_SYNTH_DIR (default ~/Data/landfall-derived/synthetic).
 demo-synthetic:
 	@uv sync --frozen --quiet && PORT=$(PORT) uv run --frozen python -m scripts.demo --synthetic $(DEMO_ARGS)

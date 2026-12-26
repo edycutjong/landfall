@@ -14,6 +14,11 @@ pre-registered throw model; it did not beat a constant-range guess, so the landi
 page shows the miss. **Judges: `STL_DATA_DIR=/path/to/your/grid-starter make demo` serves the app in 143 s after the
 dependency install (1 s on a warm uv cache), from a clean clone on our machine ([`docs/DEMO.md`](docs/DEMO.md)).**
 
+<p align="center">
+  <img src="docs/broll.gif" alt="landfall on an invented league: the plant clock replays, the casts settle, and three red rings mark the spots to clear" width="100%">
+  <br><sub>Recorded on <code>make demo-synthetic</code>: invented data, not GRID. No number in this loop is a real result.</sub>
+</p>
+
 ## Status
 
 **Where we are (25 Dec 2026), in plain words.** Measured on the full GRID data, on matches each model had not learned from:
