@@ -1,0 +1,1168 @@
+{
+ "protocol": "docs/PREPLANT.md (committed in d13aba2 before any code or run)",
+ "commit": "2ac12d1",
+ "ran_at": "2026-12-26T09:05:32+0700",
+ "abilities": [
+  "alarmbot",
+  "arc-rose",
+  "cyber-cage",
+  "nanoswarm",
+  "poison-cloud",
+  "razorvine",
+  "rendezvous",
+  "shear",
+  "sonic-sensor",
+  "spycam",
+  "toxic-screen",
+  "trademark",
+  "trapwire",
+  "turret"
+ ],
+ "phase": "pre",
+ "params": {
+  "spot_radius_m": 2.5,
+  "min_spot_casts": 5,
+  "min_spot_rounds": 3,
+  "cover_target": 0.8,
+  "k_max": 3,
+  "min_train_rounds": 4,
+  "min_train_series": 2,
+  "null_draws": 20,
+  "n_boot": 2000,
+  "seed": 20261225,
+  "bonferroni_level": 0.99643,
+  "serve_min_test_rounds": 100,
+  "serve_min_test_series": 20
+ },
+ "population": {
+  "casts": 254161,
+  "series": 723,
+  "undated_series": 0,
+  "scopes": 318,
+  "teams": 157
+ },
+ "main": {
+  "cut_quantile": 0.7,
+  "cut_date": "2026-04-03",
+  "train_series": 507,
+  "test_series": 216,
+  "primary": {
+   "n_team_scopes": 713,
+   "n_test_rounds": 16262,
+   "n_test_series": 142,
+   "n_test_rounds_with_null": 16238,
+   "hit_team": {
+    "rate": 0.45,
+    "ci": [
+     0.428,
+     0.474
+    ]
+   },
+   "hit_league": {
+    "rate": 0.432,
+    "ci": [
+     0.413,
+     0.451
+    ]
+   },
+   "hit_null": {
+    "rate": 0.364,
+    "ci": [
+     0.348,
+     0.381
+    ]
+   },
+   "hit_team_on_null_rows": 0.451,
+   "team_minus_league": {
+    "point": 0.019,
+    "lo": 0.003,
+    "hi": 0.036
+   },
+   "team_minus_null": {
+    "point": 0.087,
+    "lo": 0.072,
+    "hi": 0.102
+   },
+   "supported": true
+  },
+  "holds": true,
+  "per_ability": {
+   "alarmbot": {
+    "n_team_scopes": 39,
+    "n_test_rounds": 795,
+    "n_test_series": 38,
+    "n_test_rounds_with_null": 795,
+    "hit_team": {
+     "rate": 0.449,
+     "ci": [
+      0.38,
+      0.519
+     ]
+    },
+    "hit_league": {
+     "rate": 0.435,
+     "ci": [
+      0.367,
+      0.499
+     ]
+    },
+    "hit_null": {
+     "rate": 0.352,
+     "ci": [
+      0.295,
+      0.407
+     ]
+    },
+    "hit_team_on_null_rows": 0.449,
+    "team_minus_league": {
+     "point": 0.014,
+     "lo": -0.05,
+     "hi": 0.069
+    },
+    "team_minus_null": {
+     "point": 0.097,
+     "lo": 0.053,
+     "hi": 0.135
+    },
+    "supported": false,
+    "bonferroni": {
+     "level": 0.99643,
+     "team_minus_league": {
+      "point": 0.014,
+      "lo": -0.078,
+      "hi": 0.096
+     },
+     "team_minus_null": {
+      "point": 0.097,
+      "lo": 0.032,
+      "hi": 0.153
+     },
+     "both_above_zero": false
+    },
+    "enough_evidence": true,
+    "passes": false
+   },
+   "arc-rose": {
+    "n_team_scopes": 46,
+    "n_test_rounds": 640,
+    "n_test_series": 45,
+    "n_test_rounds_with_null": 640,
+    "hit_team": {
+     "rate": 0.114,
+     "ci": [
+      0.084,
+      0.143
+     ]
+    },
+    "hit_league": {
+     "rate": 0.173,
+     "ci": [
+      0.137,
+      0.212
+     ]
+    },
+    "hit_null": {
+     "rate": 0.116,
+     "ci": [
+      0.095,
+      0.139
+     ]
+    },
+    "hit_team_on_null_rows": 0.114,
+    "team_minus_league": {
+     "point": -0.059,
+     "lo": -0.093,
+     "hi": -0.03
+    },
+    "team_minus_null": {
+     "point": -0.002,
+     "lo": -0.026,
+     "hi": 0.021
+    },
+    "supported": false,
+    "bonferroni": {
+     "level": 0.99643,
+     "team_minus_league": {
+      "point": -0.059,
+      "lo": -0.11,
+      "hi": -0.016
+     },
+     "team_minus_null": {
+      "point": -0.002,
+      "lo": -0.037,
+      "hi": 0.029
+     },
+     "both_above_zero": false
+    },
+    "enough_evidence": true,
+    "passes": false
+   },
+   "cyber-cage": {
+    "n_team_scopes": 61,
+    "n_test_rounds": 1555,
+    "n_test_series": 63,
+    "n_test_rounds_with_null": 1555,
+    "hit_team": {
+     "rate": 0.303,
+     "ci": [
+      0.265,
+      0.345
+     ]
+    },
+    "hit_league": {
+     "rate": 0.316,
+     "ci": [
+      0.278,
+      0.355
+     ]
+    },
+    "hit_null": {
+     "rate": 0.249,
+     "ci": [
+      0.217,
+      0.284
+     ]
+    },
+    "hit_team_on_null_rows": 0.303,
+    "team_minus_league": {
+     "point": -0.014,
+     "lo": -0.045,
+     "hi": 0.019
+    },
+    "team_minus_null": {
+     "point": 0.054,
+     "lo": 0.028,
+     "hi": 0.081
+    },
+    "supported": false,
+    "bonferroni": {
+     "level": 0.99643,
+     "team_minus_league": {
+      "point": -0.014,
+      "lo": -0.057,
+      "hi": 0.029
+     },
+     "team_minus_null": {
+      "point": 0.054,
+      "lo": 0.013,
+      "hi": 0.093
+     },
+     "both_above_zero": false
+    },
+    "enough_evidence": true,
+    "passes": false
+   },
+   "nanoswarm": {
+    "n_team_scopes": 38,
+    "n_test_rounds": 632,
+    "n_test_series": 38,
+    "n_test_rounds_with_null": 632,
+    "hit_team": {
+     "rate": 0.286,
+     "ci": [
+      0.23,
+      0.345
+     ]
+    },
+    "hit_league": {
+     "rate": 0.293,
+     "ci": [
+      0.237,
+      0.35
+     ]
+    },
+    "hit_null": {
+     "rate": 0.2,
+     "ci": [
+      0.172,
+      0.229
+     ]
+    },
+    "hit_team_on_null_rows": 0.286,
+    "team_minus_league": {
+     "point": -0.006,
+     "lo": -0.06,
+     "hi": 0.043
+    },
+    "team_minus_null": {
+     "point": 0.086,
+     "lo": 0.037,
+     "hi": 0.132
+    },
+    "supported": false,
+    "bonferroni": {
+     "level": 0.99643,
+     "team_minus_league": {
+      "point": -0.006,
+      "lo": -0.083,
+      "hi": 0.067
+     },
+     "team_minus_null": {
+      "point": 0.086,
+      "lo": 0.016,
+      "hi": 0.151
+     },
+     "both_above_zero": false
+    },
+    "enough_evidence": true,
+    "passes": false
+   },
+   "poison-cloud": {
+    "n_team_scopes": 107,
+    "n_test_rounds": 2398,
+    "n_test_series": 99,
+    "n_test_rounds_with_null": 2398,
+    "hit_team": {
+     "rate": 0.578,
+     "ci": [
+      0.532,
+      0.623
+     ]
+    },
+    "hit_league": {
+     "rate": 0.529,
+     "ci": [
+      0.481,
+      0.578
+     ]
+    },
+    "hit_null": {
+     "rate": 0.425,
+     "ci": [
+      0.388,
+      0.462
+     ]
+    },
+    "hit_team_on_null_rows": 0.578,
+    "team_minus_league": {
+     "point": 0.049,
+     "lo": -0.0,
+     "hi": 0.099
+    },
+    "team_minus_null": {
+     "point": 0.153,
+     "lo": 0.111,
+     "hi": 0.196
+    },
+    "supported": false,
+    "bonferroni": {
+     "level": 0.99643,
+     "team_minus_league": {
+      "point": 0.049,
+      "lo": -0.017,
+      "hi": 0.128
+     },
+     "team_minus_null": {
+      "point": 0.153,
+      "lo": 0.095,
+      "hi": 0.222
+     },
+     "both_above_zero": false
+    },
+    "enough_evidence": true,
+    "passes": false
+   },
+   "razorvine": {
+    "n_team_scopes": 46,
+    "n_test_rounds": 809,
+    "n_test_series": 45,
+    "n_test_rounds_with_null": 809,
+    "hit_team": {
+     "rate": 0.334,
+     "ci": [
+      0.286,
+      0.388
+     ]
+    },
+    "hit_league": {
+     "rate": 0.288,
+     "ci": [
+      0.246,
+      0.333
+     ]
+    },
+    "hit_null": {
+     "rate": 0.233,
+     "ci": [
+      0.201,
+      0.271
+     ]
+    },
+    "hit_team_on_null_rows": 0.334,
+    "team_minus_league": {
+     "point": 0.046,
+     "lo": -0.007,
+     "hi": 0.099
+    },
+    "team_minus_null": {
+     "point": 0.101,
+     "lo": 0.051,
+     "hi": 0.152
+    },
+    "supported": false,
+    "bonferroni": {
+     "level": 0.99643,
+     "team_minus_league": {
+      "point": 0.046,
+      "lo": -0.028,
+      "hi": 0.13
+     },
+     "team_minus_null": {
+      "point": 0.101,
+      "lo": 0.029,
+      "hi": 0.187
+     },
+     "both_above_zero": false
+    },
+    "enough_evidence": true,
+    "passes": false
+   },
+   "rendezvous": {
+    "n_team_scopes": 26,
+    "n_test_rounds": 336,
+    "n_test_series": 16,
+    "n_test_rounds_with_null": 312,
+    "hit_team": {
+     "rate": 0.092,
+     "ci": [
+      0.043,
+      0.137
+     ]
+    },
+    "hit_league": {
+     "rate": 0.092,
+     "ci": [
+      0.044,
+      0.136
+     ]
+    },
+    "hit_null": {
+     "rate": 0.086,
+     "ci": [
+      0.054,
+      0.112
+     ]
+    },
+    "hit_team_on_null_rows": 0.099,
+    "team_minus_league": {
+     "point": 0.0,
+     "lo": -0.018,
+     "hi": 0.02
+    },
+    "team_minus_null": {
+     "point": 0.013,
+     "lo": -0.016,
+     "hi": 0.042
+    },
+    "supported": false,
+    "bonferroni": {
+     "level": 0.99643,
+     "team_minus_league": {
+      "point": 0.0,
+      "lo": -0.028,
+      "hi": 0.028
+     },
+     "team_minus_null": {
+      "point": 0.013,
+      "lo": -0.027,
+      "hi": 0.056
+     },
+     "both_above_zero": false
+    },
+    "enough_evidence": false,
+    "passes": false
+   },
+   "shear": {
+    "n_team_scopes": 47,
+    "n_test_rounds": 1036,
+    "n_test_series": 45,
+    "n_test_rounds_with_null": 1036,
+    "hit_team": {
+     "rate": 0.292,
+     "ci": [
+      0.254,
+      0.332
+     ]
+    },
+    "hit_league": {
+     "rate": 0.338,
+     "ci": [
+      0.295,
+      0.38
+     ]
+    },
+    "hit_null": {
+     "rate": 0.261,
+     "ci": [
+      0.236,
+      0.286
+     ]
+    },
+    "hit_team_on_null_rows": 0.292,
+    "team_minus_league": {
+     "point": -0.045,
+     "lo": -0.083,
+     "hi": -0.004
+    },
+    "team_minus_null": {
+     "point": 0.031,
+     "lo": 0.002,
+     "hi": 0.064
+    },
+    "supported": false,
+    "bonferroni": {
+     "level": 0.99643,
+     "team_minus_league": {
+      "point": -0.045,
+      "lo": -0.095,
+      "hi": 0.019
+     },
+     "team_minus_null": {
+      "point": 0.031,
+      "lo": -0.01,
+      "hi": 0.076
+     },
+     "both_above_zero": false
+    },
+    "enough_evidence": true,
+    "passes": false
+   },
+   "sonic-sensor": {
+    "n_team_scopes": 6,
+    "n_test_rounds": 47,
+    "n_test_series": 4,
+    "n_test_rounds_with_null": 47,
+    "hit_team": {
+     "rate": 0.34,
+     "ci": [
+      0.267,
+      0.471
+     ]
+    },
+    "hit_league": {
+     "rate": 0.234,
+     "ci": [
+      0.167,
+      0.333
+     ]
+    },
+    "hit_null": {
+     "rate": 0.213,
+     "ci": [
+      0.166,
+      0.297
+     ]
+    },
+    "hit_team_on_null_rows": 0.34,
+    "team_minus_league": {
+     "point": 0.106,
+     "lo": 0.0,
+     "hi": 0.257
+    },
+    "team_minus_null": {
+     "point": 0.128,
+     "lo": 0.043,
+     "hi": 0.274
+    },
+    "supported": false,
+    "bonferroni": {
+     "level": 0.99643,
+     "team_minus_league": {
+      "point": 0.106,
+      "lo": 0.0,
+      "hi": 0.333
+     },
+     "team_minus_null": {
+      "point": 0.128,
+      "lo": 0.025,
+      "hi": 0.361
+     },
+     "both_above_zero": false
+    },
+    "enough_evidence": false,
+    "passes": false
+   },
+   "spycam": {
+    "n_team_scopes": 62,
+    "n_test_rounds": 1779,
+    "n_test_series": 63,
+    "n_test_rounds_with_null": 1779,
+    "hit_team": {
+     "rate": 0.334,
+     "ci": [
+      0.295,
+      0.374
+     ]
+    },
+    "hit_league": {
+     "rate": 0.332,
+     "ci": [
+      0.299,
+      0.369
+     ]
+    },
+    "hit_null": {
+     "rate": 0.259,
+     "ci": [
+      0.233,
+      0.288
+     ]
+    },
+    "hit_team_on_null_rows": 0.334,
+    "team_minus_league": {
+     "point": 0.002,
+     "lo": -0.027,
+     "hi": 0.029
+    },
+    "team_minus_null": {
+     "point": 0.075,
+     "lo": 0.047,
+     "hi": 0.104
+    },
+    "supported": false,
+    "bonferroni": {
+     "level": 0.99643,
+     "team_minus_league": {
+      "point": 0.002,
+      "lo": -0.042,
+      "hi": 0.044
+     },
+     "team_minus_null": {
+      "point": 0.075,
+      "lo": 0.033,
+      "hi": 0.118
+     },
+     "both_above_zero": false
+    },
+    "enough_evidence": true,
+    "passes": false
+   },
+   "toxic-screen": {
+    "n_team_scopes": 108,
+    "n_test_rounds": 3143,
+    "n_test_series": 99,
+    "n_test_rounds_with_null": 3143,
+    "hit_team": {
+     "rate": 0.728,
+     "ci": [
+      0.686,
+      0.771
+     ]
+    },
+    "hit_league": {
+     "rate": 0.68,
+     "ci": [
+      0.637,
+      0.722
+     ]
+    },
+    "hit_null": {
+     "rate": 0.626,
+     "ci": [
+      0.584,
+      0.667
+     ]
+    },
+    "hit_team_on_null_rows": 0.728,
+    "team_minus_league": {
+     "point": 0.048,
+     "lo": 0.017,
+     "hi": 0.078
+    },
+    "team_minus_null": {
+     "point": 0.103,
+     "lo": 0.075,
+     "hi": 0.132
+    },
+    "supported": true,
+    "bonferroni": {
+     "level": 0.99643,
+     "team_minus_league": {
+      "point": 0.048,
+      "lo": 0.004,
+      "hi": 0.088
+     },
+     "team_minus_null": {
+      "point": 0.103,
+      "lo": 0.063,
+      "hi": 0.143
+     },
+     "both_above_zero": true
+    },
+    "enough_evidence": true,
+    "passes": true
+   },
+   "trademark": {
+    "n_team_scopes": 25,
+    "n_test_rounds": 384,
+    "n_test_series": 16,
+    "n_test_rounds_with_null": 384,
+    "hit_team": {
+     "rate": 0.411,
+     "ci": [
+      0.326,
+      0.503
+     ]
+    },
+    "hit_league": {
+     "rate": 0.44,
+     "ci": [
+      0.364,
+      0.522
+     ]
+    },
+    "hit_null": {
+     "rate": 0.39,
+     "ci": [
+      0.32,
+      0.469
+     ]
+    },
+    "hit_team_on_null_rows": 0.411,
+    "team_minus_league": {
+     "point": -0.029,
+     "lo": -0.128,
+     "hi": 0.063
+    },
+    "team_minus_null": {
+     "point": 0.021,
+     "lo": -0.089,
+     "hi": 0.12
+    },
+    "supported": false,
+    "bonferroni": {
+     "level": 0.99643,
+     "team_minus_league": {
+      "point": -0.029,
+      "lo": -0.192,
+      "hi": 0.105
+     },
+     "team_minus_null": {
+      "point": 0.021,
+      "lo": -0.164,
+      "hi": 0.158
+     },
+     "both_above_zero": false
+    },
+    "enough_evidence": false,
+    "passes": false
+   },
+   "trapwire": {
+    "n_team_scopes": 62,
+    "n_test_rounds": 1785,
+    "n_test_series": 63,
+    "n_test_rounds_with_null": 1785,
+    "hit_team": {
+     "rate": 0.452,
+     "ci": [
+      0.411,
+      0.492
+     ]
+    },
+    "hit_league": {
+     "rate": 0.398,
+     "ci": [
+      0.356,
+      0.439
+     ]
+    },
+    "hit_null": {
+     "rate": 0.341,
+     "ci": [
+      0.315,
+      0.366
+     ]
+    },
+    "hit_team_on_null_rows": 0.452,
+    "team_minus_league": {
+     "point": 0.054,
+     "lo": 0.005,
+     "hi": 0.105
+    },
+    "team_minus_null": {
+     "point": 0.111,
+     "lo": 0.076,
+     "hi": 0.148
+    },
+    "supported": true,
+    "bonferroni": {
+     "level": 0.99643,
+     "team_minus_league": {
+      "point": 0.054,
+      "lo": -0.02,
+      "hi": 0.128
+     },
+     "team_minus_null": {
+      "point": 0.111,
+      "lo": 0.058,
+      "hi": 0.164
+     },
+     "both_above_zero": false
+    },
+    "enough_evidence": true,
+    "passes": false
+   },
+   "turret": {
+    "n_team_scopes": 40,
+    "n_test_rounds": 923,
+    "n_test_series": 38,
+    "n_test_rounds_with_null": 923,
+    "hit_team": {
+     "rate": 0.42,
+     "ci": [
+      0.36,
+      0.486
+     ]
+    },
+    "hit_league": {
+     "rate": 0.416,
+     "ci": [
+      0.356,
+      0.477
+     ]
+    },
+    "hit_null": {
+     "rate": 0.365,
+     "ci": [
+      0.317,
+      0.411
+     ]
+    },
+    "hit_team_on_null_rows": 0.42,
+    "team_minus_league": {
+     "point": 0.004,
+     "lo": -0.045,
+     "hi": 0.053
+    },
+    "team_minus_null": {
+     "point": 0.056,
+     "lo": 0.015,
+     "hi": 0.096
+    },
+    "supported": false,
+    "bonferroni": {
+     "level": 0.99643,
+     "team_minus_league": {
+      "point": 0.004,
+      "lo": -0.066,
+      "hi": 0.074
+     },
+     "team_minus_null": {
+      "point": 0.056,
+      "lo": -0.004,
+      "hi": 0.12
+     },
+     "both_above_zero": false
+    },
+    "enough_evidence": true,
+    "passes": false
+   }
+  }
+ },
+ "sensitivity_cut50": {
+  "cut_quantile": 0.5,
+  "cut_date": "2025-08-31",
+  "train_series": 362,
+  "test_series": 361,
+  "primary": {
+   "n_team_scopes": 905,
+   "n_test_rounds": 21600,
+   "n_test_series": 210,
+   "n_test_rounds_with_null": 21272,
+   "hit_team": {
+    "rate": 0.418,
+    "ci": [
+     0.397,
+     0.437
+    ]
+   },
+   "hit_league": {
+    "rate": 0.414,
+    "ci": [
+     0.396,
+     0.432
+    ]
+   },
+   "hit_null": {
+    "rate": 0.352,
+    "ci": [
+     0.337,
+     0.367
+    ]
+   },
+   "hit_team_on_null_rows": 0.422,
+   "team_minus_league": {
+    "point": 0.004,
+    "lo": -0.009,
+    "hi": 0.015
+   },
+   "team_minus_null": {
+    "point": 0.07,
+    "lo": 0.059,
+    "hi": 0.081
+   },
+   "supported": false
+  },
+  "holds": false
+ },
+ "timing": {
+  "alarmbot": {
+   "casts": 11435,
+   "with_round_start": 11435,
+   "s_after_round_start_q1_med_q3": [
+    13.7,
+    25.6,
+    57.0
+   ]
+  },
+  "arc-rose": {
+   "casts": 14599,
+   "with_round_start": 14599,
+   "s_after_round_start_q1_med_q3": [
+    37.3,
+    60.2,
+    93.9
+   ]
+  },
+  "cyber-cage": {
+   "casts": 28708,
+   "with_round_start": 28708,
+   "s_after_round_start_q1_med_q3": [
+    23.7,
+    31.7,
+    73.8
+   ]
+  },
+  "nanoswarm": {
+   "casts": 14322,
+   "with_round_start": 14322,
+   "s_after_round_start_q1_med_q3": [
+    20.3,
+    29.1,
+    73.1
+   ]
+  },
+  "poison-cloud": {
+   "casts": 21794,
+   "with_round_start": 21794,
+   "s_after_round_start_q1_med_q3": [
+    24.2,
+    28.9,
+    50.0
+   ]
+  },
+  "razorvine": {
+   "casts": 20170,
+   "with_round_start": 20170,
+   "s_after_round_start_q1_med_q3": [
+    18.2,
+    28.9,
+    74.7
+   ]
+  },
+  "rendezvous": {
+   "casts": 6495,
+   "with_round_start": 6495,
+   "s_after_round_start_q1_med_q3": [
+    38.9,
+    56.8,
+    91.1
+   ]
+  },
+  "shear": {
+   "casts": 15738,
+   "with_round_start": 15738,
+   "s_after_round_start_q1_med_q3": [
+    10.8,
+    17.2,
+    30.4
+   ]
+  },
+  "sonic-sensor": {
+   "casts": 6153,
+   "with_round_start": 6153,
+   "s_after_round_start_q1_med_q3": [
+    15.2,
+    27.7,
+    67.5
+   ]
+  },
+  "spycam": {
+   "casts": 23426,
+   "with_round_start": 23426,
+   "s_after_round_start_q1_med_q3": [
+    22.7,
+    29.2,
+    60.0
+   ]
+  },
+  "toxic-screen": {
+   "casts": 26862,
+   "with_round_start": 26862,
+   "s_after_round_start_q1_med_q3": [
+    9.5,
+    12.8,
+    20.4
+   ]
+  },
+  "trademark": {
+   "casts": 8078,
+   "with_round_start": 8078,
+   "s_after_round_start_q1_med_q3": [
+    10.8,
+    16.9,
+    33.0
+   ]
+  },
+  "trapwire": {
+   "casts": 41585,
+   "with_round_start": 41585,
+   "s_after_round_start_q1_med_q3": [
+    11.7,
+    19.3,
+    33.8
+   ]
+  },
+  "turret": {
+   "casts": 14796,
+   "with_round_start": 14796,
+   "s_after_round_start_q1_med_q3": [
+    13.0,
+    21.6,
+    36.1
+   ]
+  }
+ },
+ "context_gaps_random_folds": {
+  "alarmbot": {
+   "team_minus_league": {
+    "point": 0.091,
+    "lo": 0.073,
+    "hi": 0.11
+   },
+   "supported": true,
+   "n_test_rounds": 6170
+  },
+  "arc-rose": {
+   "team_minus_league": {
+    "point": 0.009,
+    "lo": -0.002,
+    "hi": 0.02
+   },
+   "supported": false,
+   "n_test_rounds": 5989
+  },
+  "cyber-cage": {
+   "team_minus_league": {
+    "point": 0.059,
+    "lo": 0.047,
+    "hi": 0.071
+   },
+   "supported": true,
+   "n_test_rounds": 11702
+  },
+  "nanoswarm": {
+   "team_minus_league": {
+    "point": 0.049,
+    "lo": 0.032,
+    "hi": 0.067
+   },
+   "supported": true,
+   "n_test_rounds": 5279
+  },
+  "poison-cloud": {
+   "team_minus_league": {
+    "point": 0.162,
+    "lo": 0.145,
+    "hi": 0.178
+   },
+   "supported": true,
+   "n_test_rounds": 14071
+  },
+  "razorvine": {
+   "team_minus_league": {
+    "point": 0.075,
+    "lo": 0.059,
+    "hi": 0.091
+   },
+   "supported": true,
+   "n_test_rounds": 6442
+  },
+  "rendezvous": {
+   "team_minus_league": {
+    "point": 0.008,
+    "lo": -0.005,
+    "hi": 0.021
+   },
+   "supported": false,
+   "n_test_rounds": 2717
+  },
+  "shear": {
+   "team_minus_league": {
+    "point": 0.096,
+    "lo": 0.079,
+    "hi": 0.116
+   },
+   "supported": true,
+   "n_test_rounds": 7918
+  },
+  "sonic-sensor": {
+   "team_minus_league": {
+    "point": 0.147,
+    "lo": 0.112,
+    "hi": 0.182
+   },
+   "supported": true,
+   "n_test_rounds": 1583
+  },
+  "spycam": {
+   "team_minus_league": {
+    "point": 0.051,
+    "lo": 0.041,
+    "hi": 0.062
+   },
+   "supported": true,
+   "n_test_rounds": 13989
+  },
+  "toxic-screen": {
+   "team_minus_league": {
+    "point": 0.078,
+    "lo": 0.064,
+    "hi": 0.093
+   },
+   "supported": true,
+   "n_test_rounds": 18038
+  },
+  "trademark": {
+   "team_minus_league": {
+    "point": 0.078,
+    "lo": 0.053,
+    "hi": 0.101
+   },
+   "supported": true,
+   "n_test_rounds": 3377
+  },
+  "trapwire": {
+   "team_minus_league": {
+    "point": 0.117,
+    "lo": 0.103,
+    "hi": 0.131
+   },
+   "supported": true,
+   "n_test_rounds": 14171
+  },
+  "turret": {
+   "team_minus_league": {
+    "point": 0.116,
+    "lo": 0.096,
+    "hi": 0.134
+   },
+   "supported": true,
+   "n_test_rounds": 7797
+  }
+ },
+ "served": [
+  "toxic-screen"
+ ],
+ "runtime_s": 17.8
+}

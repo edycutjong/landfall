@@ -1,8 +1,10 @@
 # Pre-plant setup utility: does a team's habit hold on later series?
 
-## Status: PROTOCOL ONLY (written 2026-12-26 before any code or run for this test; results will be added below it, never above)
+## Status: RUN (protocol committed in d13aba2 before any code; code in 2ac12d1 before the first run; results at the end of this page, the protocol text above them is unchanged)
 
-This page fixes the test before it runs. Nothing below is a result yet.
+**Result in one line:** pooled over the 14 abilities the habit holds on later series, but barely (+1.9 pp) and not at a
+50% cut; every context gap shrinks; only **Viper toxic screen** passes its own corrected test, so it is the only ability
+the habit view shows.
 
 ## Why this test exists, and what it can and cannot show
 
@@ -125,3 +127,70 @@ context run's random-fold gap (`evidence/setups.json` `context`). This is descri
 
 The script prints and writes aggregates only (counts, rates, intervals, the cut date), into `evidence/preplant.json`.
 No coordinates, rosters or rows. No outside model sees any number from this test.
+
+## Results (26 Dec 2026, `make preplant` at 2ac12d1, 17.8 s; `evidence/preplant.json`)
+
+Population: 254,161 pre-plant casts of the 14 abilities, 723 series (0 without a date), 157 teams, 318 scopes. Cut
+**2026-04-03**: 507 earlier series learn, 216 later series test. 16,262 later rounds from 142 series had an evaluable
+team scope (713 team scopes).
+
+### Primary (pre-registered): holds, narrowly
+
+| On later series | Team plan | League plan | Other-team null | Team minus league | Team minus null |
+|---|---|---|---|---|---|
+| 14 abilities pooled | 45.0% [42.8, 47.4] | 43.2% [41.3, 45.1] | 36.4% [34.8, 38.1] | **+1.9 pp [+0.3, +3.6]** | +8.7 pp [+7.2, +10.2] |
+
+Both intervals are above 0, so by the rule fixed above the habit **holds**. Two things weaken it, and both are printed
+wherever the result is used:
+
+- **50% cut (sensitivity, does not change the verdict):** cut 2025-08-31, 362 / 361 series, 21,600 later rounds from
+  210 series: team 41.8% vs league 41.4%, **+0.4 pp [-0.9, +1.5]**, which would not hold. The team still beats another
+  team's history (+7.0 pp [+5.9, +8.1]).
+- **Every context gap shrinks.** All 14 date-split team-minus-league gaps are smaller than the same ability's gap in the
+  random-fold context run. The random folds put series from the same event on both sides, which the date split does not,
+  so much of the context look's gap was carry-over inside a period, not a habit that lasts.
+
+What survives everywhere is the weaker statement the setups test already made: a team's own past spots predict it better
+than **another team's** spots do (+8.7 pp), but usually not better than the league's usual spots.
+
+### Per ability (Bonferroni level 99.64%; served only if both corrected intervals are above 0 and >= 100 rounds / 20 series)
+
+| Ability | Team scopes | Later rounds (series) | Team | League | Team minus league, 95% | Corrected interval vs league | vs null (corrected) | Context gap | Served |
+|---|---|---|---|---|---|---|---|---|---|
+| toxic screen | 108 | 3,143 (99) | 72.8% | 68.0% | +4.8 [+1.7, +7.8] | [+0.4, +8.8] | [+6.3, +14.3] | +7.8 | **yes** |
+| poison cloud | 107 | 2,398 (99) | 57.8% | 52.9% | +4.9 [-0.0, +9.9] | [-1.7, +12.8] | [+9.5, +22.2] | +16.2 | no |
+| trapwire | 62 | 1,785 (63) | 45.2% | 39.8% | +5.4 [+0.5, +10.5] | [-2.0, +12.8] | [+5.8, +16.4] | +11.7 | no |
+| razorvine | 46 | 809 (45) | 33.4% | 28.8% | +4.6 [-0.7, +9.9] | [-2.8, +13.0] | [+2.9, +18.7] | +7.5 | no |
+| alarmbot | 39 | 795 (38) | 44.9% | 43.5% | +1.4 [-5.0, +6.9] | [-7.8, +9.6] | [+3.2, +15.3] | +9.1 | no |
+| turret | 40 | 923 (38) | 42.0% | 41.6% | +0.4 [-4.5, +5.3] | [-6.6, +7.4] | [-0.4, +12.0] | +11.6 | no |
+| spycam | 62 | 1,779 (63) | 33.4% | 33.2% | +0.2 [-2.7, +2.9] | [-4.2, +4.4] | [+3.3, +11.8] | +5.1 | no |
+| rendezvous | 26 | 336 (16) | 9.2% | 9.2% | 0.0 [-1.8, +2.0] | [-2.8, +2.8] | [-2.7, +5.6] | +0.8 | no |
+| nanoswarm | 38 | 632 (38) | 28.6% | 29.3% | -0.6 [-6.0, +4.3] | [-8.3, +6.7] | [+1.6, +15.1] | +4.9 | no |
+| cyber cage | 61 | 1,555 (63) | 30.3% | 31.6% | -1.4 [-4.5, +1.9] | [-5.7, +2.9] | [+1.3, +9.3] | +5.9 | no |
+| trademark | 25 | 384 (16) | 41.1% | 44.0% | -2.9 [-12.8, +6.3] | [-19.2, +10.5] | [-16.4, +15.8] | +7.8 | no |
+| shear | 47 | 1,036 (45) | 29.2% | 33.8% | -4.5 [-8.3, -0.4] | [-9.5, +1.9] | [-1.0, +7.6] | +9.6 | no |
+| arc rose | 46 | 640 (45) | 11.4% | 17.3% | -5.9 [-9.3, -3.0] | [-11.0, -1.6] | [-3.7, +2.9] | +0.9 | no |
+| sonic sensor | 6 | 47 (4) | 34.0% | 23.4% | +10.6 [0.0, +25.7] | [0.0, +33.3] | [+2.5, +36.1] | +14.7 | no (too few rounds) |
+
+Gaps in percentage points. For arc rose (and, uncorrected, shear) a team's own earlier spots did **worse** than the
+league's on later series.
+
+**Viper poison cloud, the README's earlier example, does not pass:** its gap falls from +16.2 pp in the context run to
++4.9 pp on later series, and the corrected interval includes 0. It is not served and is no longer quoted as a team habit.
+
+**Toxic screen** is cast early (median 12.8 s after round start, quartiles 9.5-20.4 s), so it is setup rather than
+early fighting. The screen is a wall that starts at Viper's position, so its origin is close to where the wall begins,
+though not to where it ends.
+
+### Cast timing (seconds after round start, q1 / median / q3)
+
+toxic screen 9.5 / 12.8 / 20.4 · shear 10.8 / 17.2 / 30.4 · trademark 10.8 / 16.9 / 33.0 · trapwire 11.7 / 19.3 / 33.8 ·
+turret 13.0 / 21.6 / 36.1 · alarmbot 13.7 / 25.6 / 57.0 · sonic sensor 15.2 / 27.7 / 67.5 · razorvine 18.2 / 28.9 / 74.7 ·
+nanoswarm 20.3 / 29.1 / 73.1 · spycam 22.7 / 29.2 / 60.0 · cyber cage 23.7 / 31.7 / 73.8 · poison cloud 24.2 / 28.9 / 50.0 ·
+rendezvous 38.9 / 56.8 / 91.1 · arc rose 37.3 / 60.2 / 93.9.
+
+### What ships
+
+By the rule fixed above: a habit view for **toxic screen** only, with this test's held-out line and both limits (the
+stability-check caveat and the 50% cut) on the card. Nothing for the other 13.
+
