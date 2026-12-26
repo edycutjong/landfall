@@ -105,7 +105,7 @@ A's evidence sits within r of the nominal range by construction and can only re-
 
 An ability passes P1b when, on method-B held-out evidence: median error <= 6.0 m **and** median error below both
 baseline (a) and baseline (b) (point estimates, same casts) **and** c <= 0.50. If neither ability passes,
-`specs/p1b-verdict.md` goes to the human (keep-degraded timing card vs the fallback) within 24 h; the chain does not
+a verdict note goes to the human (keep-degraded timing card vs the fallback) within 24 h; the chain does not
 switch on its own.
 
 ### Sensitivities (reported, never gate)

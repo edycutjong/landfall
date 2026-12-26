@@ -99,7 +99,7 @@ The Junie rows above are one half. The other half is Claude Code's own mistakes,
 
 The largest correction was not a bug. The pre-registered throw model missed its gate (held-out median error 7.22 m for
 shock bolt, measured against a damage-evidenced proxy, against 7.07 m for a constant-range guess), so the phase stopped and the human chose the pre-registered
-degraded branch: origin spots only, no landing, no metres. Later phases built the parts that did not depend on that call while it was pending; afterwards the README, the app and the submission text were rewritten to match, and the Calibration page shows the miss. As of 26 Dec the demo video was not yet recorded.
+degraded branch: origin spots only, no landing, no metres. Later phases built the parts that did not depend on that call while it was pending; afterwards the README, the app and the submission text were rewritten to match, and the Calibration page shows the miss. The demo video was cut on 26 Dec from the synthetic fixture (not from the licensed data).
 
 ## The data claim, worded exactly
 
