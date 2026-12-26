@@ -28,7 +28,7 @@ const same = (a: HabitScope, s: Partial<HSel>) => a.ability === s.ability && a.m
 
 /** Habit view (docs/PREPLANT.md): one opponent's own pre-plant spots for a setup ability that passed the date-ordered
  * check, beside the league's usual spots. Nothing is shown for abilities that did not pass. */
-export function HabitsPage({ reduced, stamp, synthetic = false, onOpponent }: { reduced: boolean; stamp: string | null; synthetic?: boolean; onOpponent?: () => void }) {
+export function HabitsPage({ reduced, stamp, provenance = null, synthetic = false, onOpponent }: { reduced: boolean; stamp: string | null; provenance?: string | null; synthetic?: boolean; onOpponent?: () => void }) {
   const [scopes, setScopes] = useState<HabitScopesResponse | null>(null);
   const [sel, setSel] = useState<HSel | null>(null);
   const [card, setCard] = useState<Card | null>(null);
@@ -211,10 +211,11 @@ export function HabitsPage({ reduced, stamp, synthetic = false, onOpponent }: { 
                 onHover={setHovered}
                 onSelect={(r) => setSelected((cur) => (cur === r ? null : r))}
                 stamp={stamp}
+                provenance={provenance}
                 onSettled={() => undefined}
               />
               <button type="button" className="replay" onClick={() => setReplay((r) => r + 1)}>
-                <span aria-hidden="true">↻</span> Replay the round clock
+                <span aria-hidden="true">↻</span> Replay every cast in order
               </button>
             </>
           ) : (

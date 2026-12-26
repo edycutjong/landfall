@@ -2369,3 +2369,56 @@ html {
     min-height: 0;
   }
 }
+
+/* a2a r04 — the plate's title cartouche: a scope line above the header (map · ability · side · phase · provenance),
+   so any crop of the plate says what it is and where its numbers come from */
+.plate-scope {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  fill: var(--muted);
+}
+@media (max-width: 639px) {
+  .plate-scope { font-size: 10.5px; letter-spacing: 0.06em; }
+}
+
+/* a2a r04 — the evidence floor withdraws the held-out figure as an event: the full-rule number stays, struck through,
+   under an ink stamp (same honesty as before, now legible on a still or in a video) */
+.heldout-big.withheld {
+  position: relative;
+  align-items: center;
+}
+.heldout-big.withheld .sounding-big {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--after);
+  text-decoration-thickness: 3px;
+  opacity: 0.75;
+}
+.withheld-stamp {
+  display: inline-block;
+  padding: 3px 10px 2px;
+  border: 2px solid var(--after);
+  outline: 1px solid var(--after);
+  outline-offset: 2px;
+  color: var(--after);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 12.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-4deg);
+  animation: withheld-in 260ms var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+@keyframes withheld-in {
+  from { opacity: 0; transform: rotate(-4deg) scale(1.35); }
+  to { opacity: 1; transform: rotate(-4deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .withheld-stamp { animation: none; }
+}
+@media print {
+  .withheld-stamp { animation: none; }
+}

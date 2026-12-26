@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Card, MapBase } from "./api";
-import { appearAt, clockMax, easeOutBack, easeOutCubic, halfRange, lockOn, nf } from "./format";
+import { appearAt, clockMax, easeOutBack, easeOutCubic, halfRange, lockOn, nf, plateTitle } from "./format";
 
 // The settling fix (design.md §5, origin version, no landing drawn): the plant clock runs and every cast appears where
 // the caster stood, in the order it was thrown; the casts outside the plan fade, red rings ink in around the spots,
@@ -251,9 +251,12 @@ interface Props {
   onSettled: () => void;
   /** overprinted on the chart itself, so a crop of the map still says it (the synthetic scope) */
   stamp?: string | null;
+  /** where the numbers come from, printed in the plate's scope line ("Full scope", "Demo scope", "Data scope unknown");
+   * null for the synthetic scope, whose own stamp is already on the plate */
+  provenance?: string | null;
 }
 
-export function Chart({ card, base, revealKey, reduced, active, selected, onHover, onSelect, onSettled, stamp }: Props) {
+export function Chart({ card, base, revealKey, reduced, active, selected, onHover, onSelect, onSettled, stamp, provenance }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const baseCanvas = useRef<HTMLCanvasElement>(null);
   const castCanvas = useRef<HTMLCanvasElement>(null);
@@ -434,7 +437,9 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
         if (age < 0) continue;
         const pop = easeOutBack(age / 260);
         const inPlan = spot[i] >= 0;
-        let alpha = inPlan ? 0.68 : 0.6 - 0.44 * settle;
+        // strays settle to 0.30, not 0.16: the still keeps the field the rings were picked from (a2a r04: settled frames read as
+        // three small rings on a blank plan, unlike the thumbnail)
+        let alpha = inPlan ? 0.68 : 0.6 - 0.3 * settle;
         if (inPlan && active != null && spot[i] !== active) alpha = 0.22;
         if (focus && !isTeam) alpha *= 0.5;
         g.globalAlpha = Math.max(0, alpha);
@@ -558,6 +563,10 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
     const zy0 = size.w < 900 ? 80 : 22;
     controlBoxes.push({ x0: zx1 - 52, y0: zy0, x1: zx1 + 4, y1: zy0 + 150 });
   }
+  // ---- the plate's title cartouche (a2a r04: a crop of the plate carried no scope, decision, evidence or provenance).
+  // Line 1: map · ability · side · phase · provenance, in the short form when the long one would reach the zoom buttons.
+  const scopeRoom = (size.w >= 640 ? size.w - loupeW - 74 : size.w) - 42; // left of the zoom buttons and the close-ups
+  const { scopeLine, decisionHead, decisionSub } = plateTitle(card, provenance ?? null, size.w, scopeRoom);
   const castPts = useMemo(() => {
     const { x, y } = card.casts;
     const pts: { x: number; y: number }[] = [];
@@ -1047,21 +1056,28 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
 
         {/* plant clock / settled header */}
         <g transform={`translate(30 52)`}>
+          <text className="plate-scope" y={-27}>
+            {scopeLine}
+          </text>
           {!settled ? (
             <text className="clock-t">
               +{clockT.toFixed(0)} s{clockT >= tMax ? " or later" : ""} <tspan className="clock-sub">{refWord}</tspan>
             </text>
           ) : card.focus ? (
             <text className="clock-t settled">
-              League spots <tspan className="clock-sub">
-                {size.w < 400
+              {card.mode !== "scout" && card.mode !== "habit" ? decisionHead : "League spots"} <tspan className="clock-sub">
+                {size.w < 900
                   ? `· ${focusShort}: ${card.focus.m_rounds} of ${card.focus.n_rounds} rds`
                   : `· ${focusShort} overlaid: ${card.focus.m_rounds} of their ${card.focus.n_rounds} rds`}
               </tspan>
             </text>
+          ) : card.mode !== "scout" && card.mode !== "habit" ? (
+            <text className="clock-t settled plate-decision">
+              {decisionHead} <tspan className="clock-sub">{decisionSub}</tspan>
+            </text>
           ) : (
             <text className="clock-t settled">
-              {nf.format(card.n_casts)} casts <tspan className="clock-sub">· {nf.format(card.plan.n_series)} series · {card.mode === "scout" ? `${card.scout?.team ?? "Cloud9 GC"} only` : card.mode === "habit" ? `${card.habit?.team.label ?? "one team"} only` : "every team"}</tspan>
+              {nf.format(card.n_casts)} casts <tspan className="clock-sub">· {nf.format(card.plan.n_series)} series · {card.mode === "scout" ? `${card.scout?.team ?? "our team"} only` : card.mode === "habit" ? `${card.habit?.team.label ?? "one team"} only` : "every team"}</tspan>
             </text>
           )}
         </g>

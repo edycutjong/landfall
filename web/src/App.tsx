@@ -193,8 +193,10 @@ export function App() {
   // changing ability/phase/side keeps the map if a card exists there, else jumps to the scope with the most rounds
   const choose = (q: Partial<Sel>) => {
     if (!sel) return;
-    setInstant(false);
     const scopeChange = q.map !== undefined || q.ability !== undefined || q.phase !== undefined || q.side !== undefined;
+    // a team-only pick re-colours the settled marks; only a new scope plays the clock (a2a r04: the first opponent pick
+    // from the settled V1 replayed the whole reveal because the Chart effect depends on `reduced`)
+    if (scopeChange) setInstant(false);
     const w: Sel = { ...sel, ...q, team: q.team !== undefined ? q.team : scopeChange ? null : sel.team };
     if (has(w)) return setSel(w);
     const n = (x: (typeof list)[number]) => ("heldout_units" in x ? x.heldout_units : x.n_rounds);
@@ -252,14 +254,28 @@ export function App() {
   }, [scopeKey]);
   const shown = useMemo(() => (card ? applyFloor(card, floor) : null), [card, floor]);
   const stale = !!card && !!sel && (card.scope.map !== sel.map || card.scope.ability !== sel.ability || card.scope.phase !== sel.phase || card.scope.side !== sel.side || (view === "scout") !== (card.mode === "scout"));
-  const demo = health?.scope === "demo";
-  const synthetic = health?.scope === "synthetic";
-  const selfTeam = health?.self_team ?? "Cloud9 GC";
+  // fail closed: the scope comes from /api/health or, if that call failed, from /api/scopes; if neither says, the page
+  // says it does not know instead of falling back to the GRID wording
+  const dataScope = health?.scope ?? scopes?.scope ?? null;
+  const demo = dataScope === "demo";
+  const synthetic = dataScope === "synthetic";
+  const scopeUnknown = !!scopes && dataScope === null;
+  const selfTeam = health?.self_team ?? scopes?.self_team ?? "our team";
+  // printed in the plate's scope line so a crop says where its numbers come from (synthetic has its own stamp)
+  const plateProvenance = scopeUnknown ? "Data scope unknown" : demo ? "Demo scope" : dataScope === "full" ? "Full scope" : null;
 
   if (error && !card && view !== "calibration") return <ErrorState error={error} />;
 
   return (
-    <div className="app" data-settled={settled ? "true" : "false"} data-view={view} data-scope={health?.scope ?? "full"}>
+    <div className="app" data-settled={settled ? "true" : "false"} data-view={view} data-scope={dataScope ?? "unknown"}>
+      {scopeUnknown && (
+        <div className="synth-banner scope-unknown" role="note" aria-label="Data scope unknown">
+          <strong className="synth-banner-h">Data scope unknown</strong>
+          <span className="synth-banner-t">
+            The server did not say whether these numbers come from GRID or from the synthetic league. Reload; if this stays, check the terminal running the app.
+          </span>
+        </div>
+      )}
       {synthetic && (
         <div className="synth-banner" role="note" aria-label="Synthetic data: not GRID">
           <strong className="synth-banner-h">Synthetic data — not GRID</strong>
@@ -345,12 +361,12 @@ export function App() {
       {view === "calibration" ? (
         <>
           <CalibrationPage ability={calAbility} onAbility={setCalAbility} abilities={scopes?.abilities ?? {}} demo={demo} />
-          <PageFooter synthetic={synthetic} />
+          <PageFooter synthetic={synthetic} unknown={scopeUnknown} />
         </>
       ) : view === "habits" ? (
         <>
-          <HabitsPage reduced={reduced} stamp={synthetic ? "Synthetic data · not GRID" : null} synthetic={synthetic} onOpponent={() => goView("opponent")} />
-          <PageFooter synthetic={synthetic} />
+          <HabitsPage reduced={reduced} stamp={synthetic ? "Synthetic data · not GRID" : null} provenance={plateProvenance} synthetic={synthetic} onOpponent={() => goView("opponent")} />
+          <PageFooter synthetic={synthetic} unknown={scopeUnknown} />
         </>
       ) : !card ? (
         <main className="stage boot" aria-busy="true">
@@ -436,6 +452,7 @@ export function App() {
                     onHover={setHovered}
                     onSelect={(r) => setSelected((cur) => (cur === r ? null : r))}
                     stamp={synthetic ? "Synthetic data · not GRID" : null}
+                    provenance={plateProvenance}
                     onSettled={() => setSettled(true)}
                   />
                   <button
@@ -446,7 +463,7 @@ export function App() {
                       setReplay((r) => r + 1);
                     }}
                   >
-                    <span aria-hidden="true">↻</span> {instant ? "Play" : "Replay"} the {card.scope.phase === "post" ? "plant" : "round"} clock
+                    <span aria-hidden="true">{instant ? "▶" : "↻"}</span> {instant ? "Watch" : "Replay"} every cast in order
                   </button>
                 </>
               ) : (
@@ -489,7 +506,7 @@ export function App() {
             )}
           </main>
 
-          {card && <Footer card={card} synthetic={synthetic} onCalibration={() => goView("calibration", { ability: card.scope.ability })} />}
+          {card && <Footer card={card} synthetic={synthetic} unknown={scopeUnknown} onCalibration={() => goView("calibration", { ability: card.scope.ability })} />}
         </>
       )}
     </div>
@@ -570,10 +587,17 @@ function Log(props: {
           <>
             {!card.floorView && <p className="verdict-short">{verdictShort(card)}</p>}
             {card.floorView ? (
-              <section className="heldout heldout-off" aria-label="Held-out check">
+              <section className="heldout heldout-off" aria-label="Held-out check, withheld">
+                {/* the withdrawal is an event, not a silent swap (a2a r04): the full-rule figure stays, struck through, under a stamp */}
+                <div className="heldout-big withheld" key={card.floorView.floor}>
+                  <span className="sounding-big" aria-hidden="true">
+                    {pct(card.heldout.hit, 1)}
+                  </span>
+                  <span className="withheld-stamp">Withheld · floor {card.floorView.floor}</span>
+                </div>
                 <p className="small">
-                  The held-out check ({pct(card.heldout.hit, 1)} of {nf.format(card.heldout.n_rounds)} held-out rounds) scored the full rule, with spots re-picked without each held-out series and no floor. It does not describe this shorter list, so it is
-                  not shown. Put the floor back to {FLOOR_DEFAULT} to see it.
+                  The held-out check ({pct(card.heldout.hit, 1)} of {nf.format(card.heldout.n_rounds)} held-out rounds) scored the full rule, with spots re-picked on the other 4 folds and no floor. It does not describe this shorter list, so it is
+                  struck through and withheld. Put the floor back to {FLOOR_DEFAULT} to restore it.
                 </p>
               </section>
             ) : (
@@ -584,8 +608,8 @@ function Log(props: {
               </div>
               <CoverBars train={train} held={card.heldout.hit} lo={card.heldout.lo} hi={card.heldout.hi} />
               <p className="small">
-                {heldoutInterval(card.heldout)} · {nf.format(card.heldout.n_rounds)} rounds · {nf.format(card.heldout.n_series)} series, each scored on spots picked by the
-                same rule without it (a fold with too few casts left for any spot scores its rounds as misses). {elsewhereSentence(card)}
+                {heldoutInterval(card.heldout)} · {nf.format(card.heldout.n_rounds)} rounds · {nf.format(card.heldout.n_series)} series in 5 random folds, each fold scored on spots
+                picked by the same rule from the other 4 (a fold with too few casts left for any spot scores its rounds as misses). {elsewhereSentence(card)}
               </p>
             </section>
             )}
@@ -814,7 +838,7 @@ function EvidenceFloor({ floor, onChange, shown, full }: { floor: number; onChan
   );
 }
 
-function Footer({ card, synthetic, onCalibration }: { card: Card; synthetic: boolean; onCalibration: () => void }) {
+function Footer({ card, synthetic, unknown, onCalibration }: { card: Card; synthetic: boolean; unknown: boolean; onCalibration: () => void }) {
   const cal = card.calibration.abilities[card.scope.ability];
   return (
     <footer className="footer">
@@ -841,21 +865,25 @@ function Footer({ card, synthetic, onCalibration }: { card: Card; synthetic: boo
         </p>
       </details>
       <p className="excerpt">
-        {synthetic
-          ? "Synthetic data invented by tests/fixtures/synth.py: no GRID file was read, and no number here is a real result."
-          : "Excerpt of licensed GRID-derived analysis; not for redistribution."}
+        {unknown
+          ? "Data scope unknown: this page cannot say whether these numbers are GRID-derived or synthetic."
+          : synthetic
+            ? "Synthetic data invented by tests/fixtures/synth.py: no GRID file was read, and no number here is a real result."
+            : "Excerpt of licensed GRID-derived analysis; not for redistribution."}
       </p>
     </footer>
   );
 }
 
-function PageFooter({ synthetic }: { synthetic: boolean }) {
+function PageFooter({ synthetic, unknown }: { synthetic: boolean; unknown: boolean }) {
   return (
     <footer className="footer footer-page">
       <p className="excerpt">
-        {synthetic
-          ? "Synthetic data invented by tests/fixtures/synth.py: no GRID file was read, and no number here is a real result."
-          : "Excerpt of licensed GRID-derived analysis; not for redistribution."}
+        {unknown
+          ? "Data scope unknown: this page cannot say whether these numbers are GRID-derived or synthetic."
+          : synthetic
+            ? "Synthetic data invented by tests/fixtures/synth.py: no GRID file was read, and no number here is a real result."
+            : "Excerpt of licensed GRID-derived analysis; not for redistribution."}
       </p>
     </footer>
   );

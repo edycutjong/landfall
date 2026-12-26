@@ -16,6 +16,9 @@ export interface ScopeRef {
 }
 
 export interface ScopesResponse {
+  /** data scope ("full" | "demo" | "synthetic"), also on /api/health; carried here so labels fail closed */
+  scope?: string;
+  self_team?: string;
   scopes: ScopeRef[];
   default: ScopeRef | null;
   abilities: Record<string, { label: string; agent: string }>;
