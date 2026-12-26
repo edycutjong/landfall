@@ -107,6 +107,8 @@ Stated from our run log, not from intention. The engine, the throw model and the
 each is a commit in this history. Junie wrote guards, scorers, ellipse primitives and tests, none of the app; Claude Code
 wrote the rest. Commits are as Junie wrote them, except that the J3 commit also carries a Claude-written `docs/SETUPS.md` addendum; later fixes by Claude are named in the row.
 
+The longer account, including how the Claude Code chain worked and where it was wrong, is in [`AI_SHOWCASE.md`](AI_SHOWCASE.md).
+
 **Not done:** no human session in PyCharm, DataGrip, WebStorm or Air is recorded for this project, so there is no `.idea`,
 `.junie` or `.air` folder in this repo and we claim none.
 
