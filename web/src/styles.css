@@ -1675,3 +1675,32 @@ body {
     display: inline;
   }
 }
+
+.habit-key {
+  display: none;
+}
+
+@media (max-width: 639px) {
+  /* the chart's key strip is off below 640 px; the habit view's two ring styles still need a key */
+  .habit-key {
+    display: block;
+    margin: 6px 12px 0;
+    color: var(--muted);
+  }
+  .habit-key-red {
+    color: var(--after);
+    font-weight: 700;
+  }
+  .habit-key-blue {
+    color: var(--before);
+    font-weight: 700;
+  }
+}
+
+@media (max-width: 479px) {
+  .tabs .tab {
+    padding-left: 8px;
+    padding-right: 8px;
+    font-size: 14px;
+  }
+}

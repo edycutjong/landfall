@@ -69,10 +69,13 @@ describe("habit copy", () => {
     expect(habitHeadline(card([])).k).toBeNull();
   });
 
-  it("call: names the team's own spot with timing, or says 'same as the league'", () => {
-    expect(habitCall(card([spot(0, 0), spot(1, null)]))).toBe("Spot 2 is theirs alone (8 of their rounds, cast 9–20 s after round start): the league's usual spots miss it.");
-    expect(habitCall(card([spot(0, 0)]))).toBe("Same spot as the league, cast 9–20 s after round start: prepare the standard answer.");
-    expect(habitCall(card([spot(0, null), spot(1, null)]))).toMatch(/^Spots 1 and 2 are theirs alone \(8 and 8 of their rounds/);
+  it("call: names spots outside the league's usual ones (never 'theirs alone'), timing as the middle half", () => {
+    expect(habitCall(card([spot(0, 0), spot(1, null)]))).toBe("Spot 2 is not one of the league's 2 usual spots (8 of their rounds; half its casts come 9–20 s after round start).");
+    expect(habitCall(card([spot(0, 0)]))).toBe("Their spot is among the league's usual spots (spot 1: half its casts come 9–20 s after round start): prepare the standard answer.");
+    expect(habitCall(card([spot(0, null), spot(1, null)]))).toBe("Spots 1 and 2 are not among the league's 2 usual spots (8 and 8 of their rounds).");
+    const also = habit({ league_spots: [{ rank: 0, x: 0, y: 0, theirs: true, n_rounds: 30, team_rounds: 40 }, { rank: 1, x: 0, y: 0, theirs: false, n_rounds: 9, team_rounds: 18 }] });
+    expect(habitCall(card([spot(0, 0), spot(1, null)], also))).toMatch(/\. They also cast from the league's other usual spot in 18 rounds\.$/);
+    expect(habitCall(card([spot(0, 0)]))).not.toMatch(/alone|their own/);
     expect(habitCall(card([]))).toBe("");
   });
 
@@ -93,7 +96,8 @@ describe("habit copy", () => {
     expect(d).toContain("3,143 rounds · 99 series");
     expect(d).toContain("507 series up to 2026-04-03, scored on the 216 after it.");
     expect(d).not.toContain("demo subset");
-    expect(habitHeldoutDetail(habit({ check: { ...h.check, where: "full" } }))).toContain("Run on the full data (723 series), not on this demo subset.");
+    expect(habitHeldoutDetail(habit({ check: { ...h.check, where: "full" } }))).toContain("Run on the full data (723 series with these casts), not on this demo subset.");
+    expect(habitHeldoutFirst(habit({ check: { ...h.check, where: "full" } }))).toMatch(/^Full-data check, not this demo subset\. /);
   });
 
   it("limits: stability check, shrinking gaps, the 50% cut, the post-hoc line, origin not device", () => {

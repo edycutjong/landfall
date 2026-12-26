@@ -107,6 +107,15 @@ export function HabitsPage({ reduced, stamp }: { reduced: boolean; stamp: string
     );
   }
 
+  if (scopes && scopes.served.length && !scopes.scopes.length) {
+    return (
+      <main className="habit-empty">
+        <h1 className="headline">No opponent to show here</h1>
+        <p className="decision">No team has {scopes.floor} or more rounds of {scopes.served.map((a) => scopes.abilities[a].label.toLowerCase()).join(", ")} before the plant in this store.</p>
+      </main>
+    );
+  }
+
   const h = card?.habit ?? null;
   const ab = card ? card.scope : null;
   const head = card && h ? habitHeadline(card) : null;
@@ -163,6 +172,9 @@ export function HabitsPage({ reduced, stamp }: { reduced: boolean; stamp: string
                 stamp={stamp}
                 onSettled={() => undefined}
               />
+              <p className="habit-key small" aria-hidden="true">
+                <span className="habit-key-red">○</span> their spot · <span className="habit-key-blue">◌</span> league&rsquo;s usual spot
+              </p>
               <button type="button" className="replay" onClick={() => setReplay((r) => r + 1)}>
                 <span aria-hidden="true">↻</span> Replay the round clock
               </button>
@@ -235,7 +247,7 @@ export function HabitsPage({ reduced, stamp }: { reduced: boolean; stamp: string
                         onClick={() => setSelected((cur) => (cur === s.rank ? null : s.rank))}
                       >
                         <span className="habit-spot-n">{s.rank + 1}</span>
-                        <span className={s.league_rank == null ? "habit-badge habit-own" : "habit-badge habit-league"}>{s.league_rank == null ? "their own" : "league spot too"}</span>
+                        <span className={s.league_rank == null ? "habit-badge habit-own" : "habit-badge habit-league"}>{s.league_rank == null ? "not a league usual" : "league's usual too"}</span>
                         <span className="habit-spot-t">
                           {s.n_rounds} of their rounds · {s.n_series} series
                           {s.t_q1 != null && s.t_q3 != null ? ` · cast ${s.t_q1.toFixed(0)}–${s.t_q3.toFixed(0)} s after round start` : ""}

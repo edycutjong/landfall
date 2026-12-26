@@ -292,7 +292,7 @@ export function App() {
           <button type="button" role="tab" aria-selected={view === "scout"} className="tab tab-c9" disabled={!scout} title={scout ? undefined : `No ${selfTeam} rounds in this store`} onClick={() => goView("scout")}>
             Self-scout <span className="tab-team">{selfTeam}</span>
           </button>
-          <button type="button" role="tab" aria-selected={view === "habits"} className="tab" title="Pre-plant setup habits: one opponent's own spots vs the league's, checked on later series" onClick={() => goView("habits")}>
+          <button type="button" role="tab" aria-selected={view === "habits"} className="tab" title="Pre-plant setup habits: one opponent's own spots vs the league's; the later-series check pools all teams" onClick={() => goView("habits")}>
             <span className="tab-long">Setup habits</span>
             <span className="tab-short">Habits</span>
           </button>

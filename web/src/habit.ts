@@ -23,7 +23,7 @@ function andList(xs: string[]): string {
 }
 
 function when(s: Spot | undefined): string {
-  return s && s.t_q1 != null && s.t_q3 != null ? `cast ${s.t_q1.toFixed(0)}–${s.t_q3.toFixed(0)} s after round start` : "";
+  return s && s.t_q1 != null && s.t_q3 != null ? `half its casts come ${s.t_q1.toFixed(0)}–${s.t_q3.toFixed(0)} s after round start` : "";
 }
 
 export function habitHeadline(card: Card): { lead: string; these: string; k: number | null; tail: string } {
@@ -36,18 +36,26 @@ export function habitHeadline(card: Card): { lead: string; these: string; k: num
   return { lead: `${h.team.label} sets up where the league does:`, these, k, tail };
 }
 
-/** The coach's call, from fields already on the card: which spot is theirs alone, or "same as the league", with timing. */
+/** The coach's call, from fields already on the card: which spots are outside the league's usual ones (not "theirs
+ * alone": other teams may use them too), how often the team also uses the league's other usual spots, and timing. */
 export function habitCall(card: Card): string {
   if (!card.spots.length) return "";
+  const h = card.habit as Habit;
+  const lk = h.league_k === 1 ? "the league's usual spot" : `the league's ${h.league_k} usual spots`;
+  const other = h.league_spots.filter((l) => !l.theirs && l.team_rounds > 0);
+  const also = other.length
+    ? ` They also cast from ${other.length === 1 ? "the league's other usual spot" : "the league's other usual spots"} in ${andList(other.map((l) => nf.format(l.team_rounds)))} rounds.`
+    : "";
   const own = card.spots.filter((s) => s.league_rank == null);
-  if (own.length) {
-    const ids = andList(own.map((s) => String(s.rank + 1)));
-    const rounds = andList(own.map((s) => nf.format(s.n_rounds)));
+  if (own.length === 1) {
     const t = when(own[0]);
-    return `Spot${own.length > 1 ? "s" : ""} ${ids} ${own.length > 1 ? "are" : "is"} theirs alone (${rounds} of their rounds${t ? `, ${t}` : ""}): the league's usual spots miss ${own.length > 1 ? "them" : "it"}.`;
+    return `Spot ${own[0].rank + 1} is not one of ${lk} (${nf.format(own[0].n_rounds)} of their rounds${t ? `; ${t}` : ""}).${also}`;
+  }
+  if (own.length > 1) {
+    return `Spots ${andList(own.map((s) => String(s.rank + 1)))} are not among ${lk} (${andList(own.map((s) => nf.format(s.n_rounds)))} of their rounds).${also}`;
   }
   const t = when(card.spots[0]);
-  return `Same ${card.spots.length > 1 ? "spots" : "spot"} as the league${t ? `, ${t}` : ""}: prepare the standard answer.`;
+  return `${card.spots.length > 1 ? "Their spots are all" : "Their spot is"} among the league's usual spots${t ? ` (spot 1: ${t})` : ""}: prepare the standard answer.${also}`;
 }
 
 /** In-sample cover: the team's own spots vs the league's usual spots, on the team's rounds with a pre-plant cast. */
@@ -74,14 +82,15 @@ export function habitHeldoutCaption(h: Habit, abilityLabel: string): string {
 }
 
 export function habitHeldoutFirst(h: Habit): string {
-  return `A league-wide figure over ${nf.format(h.check.ability.n_team_scopes)} team, map and side cases; there is no later-series figure for ${h.team.label} alone. A stability check, not a confirmation (limits below).`;
+  const full = h.check.where === "full" ? "Full-data check, not this demo subset. " : "";
+  return `${full}A league-wide figure over ${nf.format(h.check.ability.n_team_scopes)} team, map and side cases; there is no later-series figure for ${h.team.label} alone. A stability check, not a confirmation (limits below).`;
 }
 
 export function habitHeldoutDetail(h: Habit): string {
   const a = h.check.ability;
   const c = a.corrected?.team_minus_league;
   const corrected = c ? `; corrected for ${h.check.pooled.n_abilities} abilities ${ppRange(c.lo, c.hi)}` : "";
-  const where = h.check.where === "full" ? ` Run on the full data${h.check.full_series ? ` (${nf.format(h.check.full_series)} series)` : ""}, not on this demo subset.` : "";
+  const where = h.check.where === "full" ? ` Run on the full data${h.check.full_series ? ` (${nf.format(h.check.full_series)} series with these casts)` : ""}, not on this demo subset.` : "";
   return (
     `${ppEnd(a.team_minus_league.point)} pp, 95% interval ${ppRange(a.team_minus_league.lo, a.team_minus_league.hi)}${corrected} · ` +
     `${nf.format(a.n_rounds)} rounds · ${nf.format(a.n_series)} series. Spots and plans learned on ` +

@@ -120,7 +120,7 @@ export interface Habit {
   league_k: number;
   m_league: number;
   shared_spots: number;
-  league_spots: { rank: number; x: number; y: number; theirs: boolean; n_rounds: number }[];
+  league_spots: { rank: number; x: number; y: number; theirs: boolean; n_rounds: number; team_rounds: number }[];
   floor: number;
   check: {
     where: "store" | "full";

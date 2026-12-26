@@ -617,7 +617,8 @@ def habit_card(store: Store, names: Names, ability: str, mp: str, side: str, tea
                   "m_full": S.covered(rsets, plan), "league_k": len(league), "m_league": m_league,
                   "shared_spots": sum(1 for s in spots if s["league_rank"] is not None),
                   "league_spots": [{"rank": i, "x": float(centres[sp][0]), "y": float(centres[sp][1]),
-                                    "theirs": sp in kept_ids, "n_rounds": sum(1 for ss in lsets.values() if sp in ss)}
+                                    "theirs": sp in kept_ids, "n_rounds": sum(1 for ss in lsets.values() if sp in ss),
+                                    "team_rounds": sum(1 for ss in rsets.values() if sp in ss)}
                                    for i, sp in enumerate(league)],
                   "floor": S.MIN_SPOT_ROUNDS, "check": chk},
     }

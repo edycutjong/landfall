@@ -148,12 +148,13 @@ prints both, and so do the README's Honest limits item 4 and its 26 Dec log entr
   team's history (+7.0 pp [+5.9, +8.1]).
 - **Every context gap shrinks.** All 14 date-split team-minus-league gaps are smaller than the same ability's gap in the
   random-fold context run. The random folds mix series of the same event across learn and test; the single date cut
-  keeps most of an event on one side (not an event that runs across the cut), and it also learns from fewer series.
+  splits only the events that run across the cut date (how many do was not counted), and it also learns from fewer
+  series.
   Some of the context gap may have been carry-over inside a period; that was not tested separately.
 
 What survives pooled, at both cuts, is the weaker statement the setups test already made: a team's own past spots
 predict it better than **another team's** spots do (+8.7 pp; +7.0 pp at the 50% cut). Per ability this holds (95%
-interval above 0) for 11 of the 14, not for arc rose, rendezvous or trademark. It is usually not better than the
+interval above 0, at the main cut) for 11 of the 14, not for arc rose, rendezvous or trademark. It is usually not better than the
 league's usual spots.
 
 ### Per ability (Bonferroni level 99.64%; served only if both corrected intervals are above 0 and >= 100 rounds / 20 series)
@@ -212,5 +213,6 @@ Run with `uv run python -m scripts.preplant --posthoc-only` at c6a6b14 (10.9 s),
   +9.2 pp: still above 0, by a hair.
 - **Toxic screen alone at the 50% cut** (2025-08-31): 74.7% vs 73.1%, **+1.6 pp [+0.2, +3.2]**, 2,817 later rounds from
   103 series (84 team scopes); team minus null +4.9 pp [+3.3, +6.5]. Both 95% conditions hold, but the corrected
-  interval vs the league (-0.2 to +4.1 pp) includes 0. The card prints this line.
+  interval vs the league (-0.2 to +4.1 pp) includes 0. The card prints this line from `evidence/preplant.json`;
+  `make preplant` runs the pre-registered check and then these post-hoc checks, so a rerun keeps it.
 

@@ -56,6 +56,7 @@ setups:
 
 preplant:
 	uv run python -m scripts.preplant
+	uv run python -m scripts.preplant --posthoc-only
 	uv run python -m scripts.timing_summary
 
 ellipse:

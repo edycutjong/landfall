@@ -139,6 +139,7 @@ def test_habit_card_matches_store_and_forces_league_k(evidence):
     ls = h["league_spots"]
     assert len(ls) == 3 and [x["n_rounds"] for x in ls] == [15, 5, 3]  # league over B, C, D: shared, other, rare
     assert [x["theirs"] for x in ls] == [True, False, False]          # rare is A's spot but hidden by the floor
+    assert [x["team_rounds"] for x in ls] == [3, 0, 2]               # A's own rounds at each league spot
     assert h["check"]["where"] == "store"
 
 

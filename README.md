@@ -53,7 +53,7 @@ landfall is a coach app with no typing and no chat box. It ships four views:
    settled**. At full scope one of three snake-bite spots is Cloud9 GC's alone; held out, our spots caught 15 of 35 rounds
    and the league's 12 of 35 (95% interval -3.0 to +17.1 points, which includes zero) ([`docs/DEMO.md`](docs/DEMO.md)).
 3. **Setup habits, before the plant** (team vs league). One opponent's own Viper toxic-screen spots (red rings) with the
-   league's usual spots as dashed blue rings, the spot that is theirs alone named with its timing, and the date-ordered
+   league's usual spots as dashed blue rings, any spot outside the league's usual ones named, with the middle half of its cast times and how often they also use the league's other spots, and the date-ordered
    check on the card, pooled over all teams: on series after 2026-04-03, in the rounds where a team cast toxic screen
    before the plant, its own earlier spots were the origin in 72.8% vs the league's 68.0% (+4.8 pp, 95% interval +1.7
    to +7.8; corrected for 14 abilities +0.4 to +8.8; 3,143 rounds, 99 series). Toxic screen is the only one of 14 setup
@@ -103,8 +103,8 @@ wrote the rest. Commits are as Junie wrote them, except that the J3 commit also 
 
 | Check | Result |
 |---|---|
-| Python tests (`make test`) | 273, synthetic fixtures only |
-| UI tests (`cd web && npx vitest run`) | 39 |
+| Python tests (`make test`) | 274, synthetic fixtures only |
+| UI tests (`cd web && npx vitest run`) | 40 |
 | Judge fast path, GRID clone | 143.2 s from `make demo` to served, **warm uv cache, 62-series subset**, one clean run ([`evidence/bench.json`](evidence/bench.json)) |
 | No-data path | `make demo-synthetic`, 30.2 s, invented league ([`evidence/bench_synthetic.json`](evidence/bench_synthetic.json)) |
 | Data guard | pre-commit hook blocks data, archives and fitted-parameter files |
@@ -149,7 +149,7 @@ make store                # derived DuckDB store outside the repo (about 15 s on
 make calibrate            # pre-registered calibration + diagnostics + the post-hoc range curve (calibration step 21.7 s, `evidence/calibration.json`; diagnostics and post-hoc curve not timed)
 make setups               # held-out setups test, league card, timing, setup tables outside the repo (~12-20 min: recorded part times sum to ~11.4 min; one earlier run took 19 min)
 make ellipse              # nested 68/90% error-ellipse coverage, aggregates to evidence/ (~1 min; recorded runs took 37 and 51 s)
-make preplant             # pre-plant setup-utility check, date-ordered (docs/PREPLANT.md; 17.8 s after make setups)
+make preplant             # pre-plant setup-utility check, date-ordered, then its post-hoc checks (docs/PREPLANT.md; 17.8 s + 10.9 s after make setups)
 make app-full             # serve the full-scope store on http://127.0.0.1:3107 by default (make app also rebuilds the UI; needs Node)
 ```
 
