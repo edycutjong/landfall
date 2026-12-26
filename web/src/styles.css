@@ -1140,6 +1140,10 @@ body {
 .scopebar.is-demo .scopebar-label strong {
   color: var(--before);
 }
+.scopebar-label a {
+  color: var(--before);
+  text-underline-offset: 3px;
+}
 .scopebar-label strong {
   color: var(--ink);
   font-variant: small-caps;

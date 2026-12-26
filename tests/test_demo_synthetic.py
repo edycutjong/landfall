@@ -16,6 +16,7 @@ from api.store import Store
 from ingest.config import REPO_ROOT, SELF_TEAM, SYNTHETIC_SELF_TEAM, Paths, scope_name, self_team
 from ingest.store import build
 from scripts import demo
+from scripts.setups import PLACEABLE_ABILITIES
 from tests.fixtures.synth import SYNTH_HOME_TEAM, build_league
 
 STAGES = (["scripts.setups", "--parts", "verdict,league,product"], ["scripts.timing_summary"], ["scripts.calibrate"],
@@ -70,10 +71,10 @@ def test_real_ingest_builds_a_store_from_the_invented_feed(league):
     con = duckdb.connect(str(derived / "landfall.duckdb"), read_only=True)
     abilities = {r[0] for r in con.execute("SELECT DISTINCT ability FROM casts").fetchall()}
     sides = {r[0] for r in con.execute("SELECT DISTINCT side FROM casts").fetchall()}
-    post = con.execute("SELECT avg(post_plant::INT) FROM casts").fetchone()[0]
+    post = con.execute("SELECT avg(post_plant::INT) FROM casts WHERE ability IN ('shock-bolt', 'snake-bite')").fetchone()[0]
     invalid = con.execute("SELECT count(*) FROM games WHERE NOT session_valid").fetchone()[0]
     con.close()
-    assert abilities == {"shock-bolt", "snake-bite"} and sides == {"attacker", "defender"}
+    assert abilities == {"shock-bolt", "snake-bite", *PLACEABLE_ABILITIES} and sides == {"attacker", "defender"}
     assert 0.2 < post < 0.8 and invalid == 0
     setups = json.loads((derived / "evidence" / "setups.json").read_text())
     assert setups["verdict"]["shock-bolt"]["post"]["n_test_rounds"] > 0

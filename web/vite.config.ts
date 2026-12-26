@@ -16,10 +16,11 @@ const staticPage = (base: string): Plugin => ({
 });
 
 // No dev server: the UI is built to web/dist and served by the FastAPI process on PORT (3107) with the API.
-// `vite build --mode static` builds the hosted demo instead (invented data, no server) into ../site: see `make site`.
+// `vite build --mode static` builds the hosted demo instead (saved answers, no server) into ../site: see `make site`. Its
+// addresses are relative, so the same build serves the GRID results at / and the invented league at /synthetic/.
 export default defineConfig(({ mode }) => {
   const hosted = mode === "static";
-  const base = hosted ? "/landfall/" : "/";
+  const base = hosted ? "./" : "/";
   return {
     plugins: [react(), ...(hosted ? [staticPage(base)] : [])],
     base,

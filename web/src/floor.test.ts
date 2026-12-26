@@ -63,7 +63,7 @@ describe("applyFloor", () => {
     expect(out.spots).toHaveLength(0);
     expect(out.plan.k).toBe(0);
     expect(out.plan.m_rounds).toBe(0);
-    expect(floorSentence(out, 15, card())).toMatch(/No spot of the plan was thrown in 15 rounds/);
+    expect(floorSentence(out, 15, card())).toMatch(/No spot of the plan was used in 15 rounds/);
   });
 
   it("does nothing without per-cast round indices, so it can never guess a count", () => {
@@ -75,7 +75,7 @@ describe("applyFloor", () => {
   it("states honestly what a floor that hides nothing means", () => {
     const c = card();
     expect(floorSentence(c, 2, c)).toMatch(/hides nothing/);
-    expect(floorSentence(applyFloor(c, 3), 3, c)).toMatch(/1 of 3 spots was thrown in fewer than 3 rounds and is hidden/);
+    expect(floorSentence(applyFloor(c, 3), 3, c)).toMatch(/1 of 3 spots was used in fewer than 3 rounds and is hidden/);
     expect(FLOOR_DEFAULT).toBe(3);
     expect(floorSentence(c, 2, c)).toMatch(/at least 2 rounds/); // the smallest spot of this fixture has 2 rounds
     expect(floorSentence(applyFloor(c, 3), 3, c)).toMatch(/under the 80% stopping target \(the plan stops at 80% or 3 spots/);

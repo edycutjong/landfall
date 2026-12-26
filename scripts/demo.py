@@ -255,7 +255,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f" served in {total:.0f} s (budget {BUDGET_S} s) -> {base}/")
         if a.synthetic:
             print(" SYNTHETIC DATA — not GRID: every team, cast and number on screen is invented (tests/fixtures/synth.py)")
-        print(" opens on V1 (an opponent's post-plant plan); V2 calibration and V3 self-scout are one click away")
+        print(" opens on V1 (an opponent's placeable setups); V2 calibration and V3 self-scout are one click away")
         print(f" timings: {demo_dir / 'evidence' / 'bench.json'}")
         print("=" * 78, flush=True)
         if a.exit_when_served:

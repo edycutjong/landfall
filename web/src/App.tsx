@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ApiError, api, type Card, type DemoView, type Health, type MapBase, type Phase, type ScopesResponse, type ScoutScope, type ScoutScopesResponse, type Side, type ViewsResponse } from "./api";
+import { ApiError, STATIC, api, type Card, type DemoView, type Health, type MapBase, type Phase, type ScopesResponse, type ScoutScope, type ScoutScopesResponse, type Side, type ViewsResponse } from "./api";
 import { CalibrationPage } from "./Calibration";
 import { ChipGroup } from "./ChipGroup";
 import { HabitsPage } from "./Habits";
 import { CLOCK_MS, Chart } from "./Chart";
 import { FLOOR_DEFAULT, FLOOR_MAX, FLOOR_MIN, applyFloor, floorSentence } from "./floor";
 import {
+  act,
   decisionSentence,
   halfRange,
   pp,
@@ -210,7 +211,9 @@ export function App() {
     setInstant(false);
     setError(null);
     if (v === "calibration") {
-      setCalAbility(target?.ability ?? card?.scope.ability ?? sel?.ability ?? null);
+      const want = target?.ability ?? card?.scope.ability ?? sel?.ability;
+      // only thrown abilities have a throw model to calibrate
+      setCalAbility(want && scopes?.abilities[want]?.kind !== "placed" ? want : views?.views.find((x) => x.id === "V2")?.ability ?? null);
       setView("calibration");
       return;
     }
@@ -303,7 +306,7 @@ export function App() {
           </svg>
           <span className="wordmark">landfall</span>
           <span className="tagline">
-            where the utility is thrown from<span className="tagline-more"> · spot picking tested on held-out series</span>
+            where the utility comes from<span className="tagline-more"> · spot picking tested on held-out series</span>
           </span>
         </div>
         <nav className="tabs" role="tablist" aria-label="View">
@@ -341,6 +344,12 @@ export function App() {
           ) : (
             <span className="scopebar-label">
               <strong>Full scope</strong> · {health?.series_loaded != null ? nf.format(health.series_loaded) : "?"} series
+              {STATIC && (
+                <>
+                  {" "}
+                  · saved results, no GRID file here · <a href={`${import.meta.env.BASE_URL}synthetic/`}>invented-data version</a>
+                </>
+              )}
             </span>
           )}
           {views && views.views.length > 0 && (
@@ -401,7 +410,7 @@ export function App() {
                 onChange={(v) => choose({ phase: v as Phase })}
               />
               <ChipGroup
-                label="Thrown by"
+                label="Side"
                 value={sel.side}
                 options={(Object.keys(scopes.sides) as Side[]).map((k) => ({ value: k, label: view === "scout" ? (k === "attacker" ? "Us, attacking" : "Us, defending") : SIDE_LABEL[k], enabled: list.some((s) => s.ability === sel.ability && s.phase === sel.phase && s.side === k) }))}
                 onChange={(v) => choose({ side: v as Side })}
@@ -514,9 +523,9 @@ export function App() {
 }
 
 function cannedTitle(v: DemoView, selfTeam: string): string {
-  if (v.kind === "calibration") return "The throw model's held-out error and the error-ellipse coverage for V1's ability";
+  if (v.kind === "calibration") return "The throw model's held-out error and the error-ellipse coverage for the most-used thrown ability";
   const where = `${titleCase(v.map ?? "")}, ${v.phase === "post" ? "after the plant" : "before the plant"}, ${v.side === "attacker" ? "attackers" : "defenders"}`;
-  return v.kind === "self-scout" ? `${selfTeam}'s scope with the most of its own rounds: ${where} (${v.n_rounds} rounds, ${v.n_series} series)` : `${v.label}: the opponent and post-plant scope with the most rounds: ${where} (${v.n_rounds} rounds, ${v.n_series} series)`;
+  return v.kind === "self-scout" ? `${selfTeam}'s scope with the most of its own rounds: ${where} (${v.n_rounds} rounds, ${v.n_series} series)` : `${v.label}: the opponent and placeable scope with the most rounds: ${where} (${v.n_rounds} rounds, ${v.n_series} series)`;
 }
 
 function isCurrent(v: DemoView, view: View, sel: Sel | null, calAbility: string | null): boolean {
@@ -563,12 +572,12 @@ function Log(props: {
         </div>
         <p className="eyebrow">
           {sc && <span className="eyebrow-team">Self-scout · {sc.team} · </span>}
-          {titleCase(s.map)} · thrown by {sc ? (s.side === "attacker" ? "us, attacking" : "us, defending") : s.side === "attacker" ? "attackers" : "defenders"} · {s.ability_label} ({s.agent}) ·{" "}
+          {titleCase(s.map)} · {act(card).past} by {sc ? (s.side === "attacker" ? "us, attacking" : "us, defending") : s.side === "attacker" ? "attackers" : "defenders"} · {s.ability_label} ({s.agent}) ·{" "}
           {s.phase_label}
         </p>
         <h1 className="headline">
           {card.floorView && card.spots.length === 0 ? (
-            `No spot was thrown in ${card.floorView.floor} rounds`
+            `No spot was used in ${card.floorView.floor} rounds`
           ) : h.k != null ? (
             <>
               {h.lead} <span className="headline-these">these</span> <span className="k">{h.k}</span> {h.tail}
@@ -604,7 +613,7 @@ function Log(props: {
             <section className="heldout" aria-label="Held-out check" title={heldoutSentence(card)}>
               <div className="heldout-big">
                 <span className="sounding-big">{pct(card.heldout.hit, 1)}</span>
-                <span className="heldout-cap">of held-out rounds had a throw from spots picked without their series</span>
+                <span className="heldout-cap">of held-out rounds had {act(card).a} from spots picked without their series</span>
               </div>
               <CoverBars train={train} held={card.heldout.hit} lo={card.heldout.lo} hi={card.heldout.hi} />
               <p className="small">
@@ -616,7 +625,7 @@ function Log(props: {
             {card.spots.length > 0 || !card.floorView ? (
               <p className="decision">{decisionSentence(card)}</p>
             ) : (
-              <p className="decision">No spot of the plan was thrown in {card.floorView.floor} or more rounds. Lower the floor to see them.</p>
+              <p className="decision">No spot of the plan was used in {card.floorView.floor} or more rounds. Lower the floor to see them.</p>
             )}
             {blurNote(card) && <p className="small blur-note">{blurNote(card)}</p>}
           </>
@@ -630,9 +639,9 @@ function Log(props: {
           {card.focus ? (
             <p className="focus-line">{opponentSentence(card.focus)}</p>
           ) : (
-            <p className="small muted">Pick an opponent in the scope controls to count its rounds from these league spots. The spots stay the league&rsquo;s.</p>
+            <p className="small muted">Pick an opponent in the scope controls to count its rounds from these spots. The spots stay the league&rsquo;s.</p>
           )}
-          {!card.floorView && <p className="small verdict">{verdictSentence(card)}</p>}
+          {!card.floorView && verdictSentence(card) && <p className="small verdict">{verdictSentence(card)}</p>}
         </section>
       )}
       <section className="ledger" aria-label="Spots">
@@ -651,7 +660,7 @@ function Log(props: {
                 <div className="ledger-body">
                   <div className="ledger-top">
                     <span className="ledger-kind">
-                      {sp.lineup ? "Lineup" : "Origin spot"}
+                      {sp.lineup ? (card.scope.kind === "placed" ? "Same spot, same aim" : "Lineup") : "Origin spot"}
                       {near && <span className="ledger-near"> · {near.m.toFixed(0)} m from plant area {near.id}</span>}
                     </span>
                     <span className="ledger-n">
@@ -844,7 +853,7 @@ function Footer({ card, synthetic, unknown, onCalibration }: { card: Card; synth
     <footer className="footer">
       <details>
         <summary>
-          <strong>Landing layer: off.</strong> Spots are where the thrower stood ({synthetic ? "the synthetic feed records that, as GRID does" : "GRID records that"}), not where the throw landed. <span className="how">How this is computed</span>
+          <strong>Landing layer: off.</strong> Spots are where the player stood ({synthetic ? "the synthetic feed records that, as GRID does" : "GRID records that"}), not {card.scope.kind === "placed" ? "where the device sits" : "where the throw landed"}. <span className="how">How this is computed</span>
         </summary>
         <p>
           {synthetic ? "The synthetic feed, like GRID, gives" : "GRID gives"} the cast point but not the landing.{" "}
@@ -869,11 +878,14 @@ function Footer({ card, synthetic, unknown, onCalibration }: { card: Card; synth
           ? "Data scope unknown: this page cannot say whether these numbers are GRID-derived or synthetic."
           : synthetic
             ? "Synthetic data invented by tests/fixtures/synth.py: no GRID file was read, and no number here is a real result."
-            : "Excerpt of licensed GRID-derived analysis; not for redistribution."}
+            : GRID_LINE}
       </p>
     </footer>
   );
 }
+
+const GRID_LINE =
+  "Results derived from GRID esports data, provided for this hackathon; opponents anonymised. Not made or endorsed by GRID, Cloud9 or JetBrains.";
 
 function PageFooter({ synthetic, unknown }: { synthetic: boolean; unknown: boolean }) {
   return (
@@ -883,7 +895,7 @@ function PageFooter({ synthetic, unknown }: { synthetic: boolean; unknown: boole
           ? "Data scope unknown: this page cannot say whether these numbers are GRID-derived or synthetic."
           : synthetic
             ? "Synthetic data invented by tests/fixtures/synth.py: no GRID file was read, and no number here is a real result."
-            : "Excerpt of licensed GRID-derived analysis; not for redistribution."}
+            : GRID_LINE}
       </p>
     </footer>
   );

@@ -178,6 +178,8 @@ class SynthMap:
         return cx, cy
 
 
+SYNTH_PLACEABLES = ("trapwire", "alarmbot", "shear", "trademark")   # before the plant only
+
 SYNTH_MAPS = (
     SynthMap("meridian", [
         (-40, -46, 38, -36, 0, 0.5),      # attacker spawn
@@ -255,6 +257,17 @@ def build_league(root: Path, *, n_series: int = 60, rounds_per_game: int = 20, s
                         for t in team_ids:
                             own[(t, m.name, site, side, phase, ab)] = _spots(rng, m, site, side, phase, ab, 1,
                                                                              taken, min_sep=4.0)
+    # placeables (docs/SETUPS.md addendum B) draw from their own generator, so the thrown abilities stay as they were
+    prng = random.Random(seed + 1)
+    puid = lambda: str(uuid.UUID(int=prng.getrandbits(128)))  # noqa: E731
+    placed: dict[tuple, list[tuple[float, float]]] = {}
+    for m in SYNTH_MAPS:
+        for side in ("attacker", "defender"):
+            for ab in SYNTH_PLACEABLES:
+                pts = [m.near_site(prng, site, side, 4.0, 18.0) for site in m.sites for _ in range(2)]
+                placed[(m.name, side, ab)] = pts
+                for t in team_ids:
+                    placed[(t, m.name, side, ab)] = [m.near_site(prng, prng.choice(list(m.sites)), side, 4.0, 18.0)]
     pairs = [(a, b) for i, a in enumerate(team_ids) for b in team_ids[i + 1:]]
     rng.shuffle(pairs)
     series_rows, game_rows, team_rows = [], [], []
@@ -352,6 +365,34 @@ def build_league(root: Path, *, n_series: int = 60, rounds_per_game: int = 20, s
                                     envs.append((t + int(rng.uniform(dtmin + 0.1, dtmax - 0.2) * 1000),
                                                  _damage(players[team][0 if ab == "shock-bolt" else 1], side, x, y,
                                                          players[enemy][rng.randrange(5)], side_of[enemy], lx, ly)))
+                for team in (att, dfn):
+                    for j, ab in enumerate(SYNTH_PLACEABLES):
+                        if prng.random() > 0.55:
+                            continue
+                        side, u = side_of[team], prng.random()
+                        if u < 0.68:
+                            hx, hy = (prng.choices(placed[(m.name, side, ab)], weights=(5, 2, 4, 1))[0] if u < 0.5
+                                      else placed[(team, m.name, side, ab)][0])
+                            x, y = prng.gauss(hx, SPOT_SIGMA_M), prng.gauss(hy, SPOT_SIGMA_M)
+                            if not m.contains(x, y):
+                                x, y = hx, hy
+                        else:
+                            x, y = m.near_site(prng, prng.choice(list(m.sites)), side, 3.0, 24.0)
+                        t = rs + int(prng.uniform(6, 40) * 1000)   # always before the earliest plant (55 s)
+                        view, gev = _unit(prng, prng.uniform(-math.pi, math.pi), 5.0), puid()
+                        still = {"x": 0.0, "y": 0.0, "z": 0.0}
+                        pos = {"x": _cm(x), "y": _cm(y), "z": round(m.floor(x, y) + 120.0, 1)}
+                        state = {"position": pos, "view": view, "velocity": still}
+                        who = players[team][1 + j]
+                        sup.append((t, json.dumps({
+                            "series_id": sid, "game_id": gid, "grid_event_id": gev, "in_grid": True,
+                            "occurred_at": _iso(t), "player_id": who, "ability": ab, "slot": "ABILITY_1",
+                            "charges_consumed": 1, "frame_before": {"offset_ms": -100, **state},
+                            "frame_after": {"offset_ms": 100, **state}, "interpolated": {"weight": 0.5, **state},
+                            "quality": "ok"})))
+                        envs.append((t, {"id": gev, "type": "player-used-ability",
+                                         "actor": {"type": "player", "id": who, "state": {"side": side, "teamId": team}},
+                                         "target": {"type": "ability", "id": ab}}))
                 # gunfights all over the map: the map's walkable silhouette comes from where victims stood
                 for _ in range(rng.randint(18, 24)):
                     a_team = rng.choice((att, dfn))

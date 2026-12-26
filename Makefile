@@ -4,7 +4,7 @@
 PORT ?= 3107
 DEMO_ARGS ?=
 
-.PHONY: site e2e audit ci setup hooks test lint guard day0 store calibrate setups preplant ellipse web app app-full demo demo-synthetic clean help
+.PHONY: site hosted e2e audit ci setup hooks test lint guard day0 store calibrate setups preplant ellipse web app app-full demo demo-synthetic clean help
 
 help:
 	@echo "make setup  - install Python deps into .venv (uv)"
@@ -19,6 +19,7 @@ help:
 	@echo "make ellipse - nested 68/90% error-ellipse coverage (docs/ELLIPSE.md), aggregates to evidence/"
 	@echo "make app    - build the coach app and serve it on http://127.0.0.1:$(PORT) (needs make store + make setups)"
 	@echo "make site   - the hosted demo as static files in site/ (needs make demo-synthetic running, and Node)"
+	@echo "make hosted - author step: save the full store's answers into hosted/ (needs make app-full running)"
 	@echo "make e2e    - browser tests against make demo-synthetic and site/"
 	@echo "make audit  - known vulnerabilities in the Python and npm dependencies"
 	@echo "make ci     - lint, tests, audits and the data guard, as CI runs them"
@@ -90,12 +91,20 @@ demo:
 demo-synthetic:
 	@uv sync --frozen --quiet && PORT=$(PORT) uv run --frozen python -m scripts.demo --synthetic $(DEMO_ARGS)
 
-# The hosted demo (https://edycutjong.github.io/landfall/): the same app with every API answer saved as a file. Needs a
-# running `make demo-synthetic` and Node; the exporter refuses any data that is not the invented league.
+# The hosted demo (https://edycutjong.github.io/landfall/): the same app with every API answer saved as a file. The front
+# page shows the results in hosted/ (derived from GRID data by `make hosted`, committed); synthetic/ is the invented league,
+# exported here from a running `make demo-synthetic`. Needs Node, no GRID data.
 site:
 	cd web && npx vite build --mode static
+	mkdir -p site/synthetic && cp -R site/index.html site/assets site/synthetic/
 	cp docs/assets/og-image.png site/og-image.png
-	uv run --frozen python -m scripts.export_static --base http://127.0.0.1:$(PORT) --out site
+	cp -R hosted/api site/api
+	uv run --frozen python -m scripts.export_static --base http://127.0.0.1:$(PORT) --scope synthetic --out site/synthetic
+
+# Author step, needs the full store: with `make app-full` running, save its answers into hosted/ (results only; opponents
+# anonymous, no player or series id, no GRID file: scripts/export_static.py).
+hosted:
+	uv run --frozen python -m scripts.export_static --base http://127.0.0.1:$(PORT) --scope full --out hosted
 
 # Browser tests. Need a running `make demo-synthetic`, and `make site` for the hosted copy.
 e2e:

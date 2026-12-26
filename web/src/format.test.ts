@@ -81,7 +81,7 @@ describe("verdict + opponent wording", () => {
     const f: Focus = { key: "k", label: "Opponent A", n_rounds: 3, n_series: 2, m_rounds: 1, n_casts: 4, per_spot: [1, 0], enough: false, floor: 5 };
     expect(opponentSentence(f)).toContain("too few to give a share");
     expect(opponentSentence(f)).not.toMatch(/%/);
-    expect(opponentSentence({ ...f, n_rounds: 20, m_rounds: 5, enough: true })).toContain("5 of its 20 rounds with this throw (25%");
+    expect(opponentSentence({ ...f, n_rounds: 20, m_rounds: 5, enough: true })).toContain("5 of its 20 rounds with this ability (25%");
   });
   it("gives a short verdict line per reading and the held-out complement", () => {
     expect(verdictShort(card())).toContain("teams' own spots did not measurably beat the league's usual spots");
@@ -100,6 +100,33 @@ describe("verdict + opponent wording", () => {
     expect(heldoutInterval(c.heldout)).toMatch(/^95% interval \d/);
     expect(interval(null, 0.2)).toBe("no interval");
     expect(heldoutSentence(c)).toContain("spots picked by the same rule without that series");
+  });
+});
+
+describe("placeables: where the player stood, no team habit", () => {
+  const base = card();
+  const trap = (over: Partial<Card> = {}) =>
+    card({
+      scope: { ...base.scope, ability: "alarmbot", ability_label: "Alarmbot", agent: "Killjoy", kind: "placed", phase: "pre", phase_label: "before the plant" },
+      verdict: { ...base.verdict, reading: "unproven", where: "store", n_abilities: 14, team_minus_league: { point: 0.054, lo: -0.02, hi: 0.128 } },
+      ...over,
+    });
+  it("never says thrown or clear", () => {
+    for (const s of [headline(trap()).lead, decisionSentence(trap()), heldoutSentence(trap()), elsewhereSentence(trap()), plateTitle(trap(), null, 900, 900).decisionHead])
+      expect(s).not.toMatch(/throw|clear/i);
+    expect(headline(trap()).lead).toBe("Set up from");
+    expect(decisionSentence(trap())).toContain("rounds with an alarmbot set up by attackers before the plant");
+    expect(decisionSentence(trap())).toContain("Players stood here");
+  });
+  it("prints the corrected interval and claims no habit", () => {
+    expect(verdictSentence(trap())).toContain("+5.4 pp [−2.0 pp, +12.8 pp], corrected for testing 14 abilities");
+    expect(verdictSentence(trap())).toContain("no team habit is claimed");
+    expect(verdictShort(trap())).toContain("no team habit is claimed");
+  });
+  it("prints no numbers when the check never ran on this data", () => {
+    const u = trap({ verdict: { reading: "untested" } as Card["verdict"] });
+    expect(verdictSentence(u)).toBe("");
+    expect(verdictShort(u)).not.toMatch(/\d/);
   });
 });
 
@@ -186,8 +213,9 @@ describe("plate title cartouche (a2a r04)", () => {
     expect(t.decisionSub).not.toMatch(/%/);
   });
   it("uses the short scope form when the long one would reach the zoom buttons", () => {
-    const t = plateTitle(card(), "Demo scope", 1280, 300);
+    const t = plateTitle(card(), "Demo scope", 1280, 420);
     expect(t.scopeLine).toBe("LEAGUE SPOTS · SYNTHMAP · SHOCK BOLT · ATT · POST-PLANT · DEMO SCOPE");
+    expect(plateTitle(card(), "GRID data · full scope", 390, 300).scopeLine).toBe("SYNTHMAP · SHOCK BOLT · ATT · POST-PLANT · GRID DATA");
   });
   it("says 'this spot' for a one-spot plan and names the empty floor case", () => {
     expect(plateTitle(card({ spots: [{}] as Card["spots"] }), null, 1440, 900).decisionHead).toBe("Clear this spot");

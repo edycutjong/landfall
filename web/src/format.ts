@@ -62,17 +62,24 @@ export function andList(xs: (string | number)[]): string {
   return s.length <= 1 ? s.join("") : `${s.slice(0, -1).join(", ")} and ${s[s.length - 1]}`;
 }
 
+/** Words for what the player did: a device is set up, everything else is thrown. */
+export function act(card: Card): { past: string; Past: string; noun: string; a: string } {
+  return card.scope.kind === "placed"
+    ? { past: "set up", Past: "Set up", noun: "setup", a: "a setup" }
+    : { past: "thrown", Past: "Thrown", noun: "throw", a: "a throw" };
+}
+
 /** Headline per the naming ladder (SETUPS.md): "Clear these K spots" only when K is 1-3 and the spots are separated.
  * Otherwise say which pins blur into one area, so the headline never contradicts the pins on the map. */
 export function headline(card: Card): { lead: string; k: number | null; tail: string } {
   const { k, ladder } = card.plan;
   if (ladder === "spots" && k >= 1 && k <= 3) {
-    return { lead: "Clear", k, tail: k === 1 ? "spot" : "spots" };
+    return { lead: card.scope.kind === "placed" ? "Set up from" : "Clear", k, tail: k === 1 ? "spot" : "spots" };
   }
   const b = blurredSpots(card);
   if (b.length >= 2 && b.length === k) return { lead: `These ${k} spots blur into one area`, k: null, tail: "" };
   if (b.length >= 2) return { lead: `Spots ${andList(b)} blur into one area`, k: null, tail: "" };
-  return { lead: "Thrown from one area", k: null, tail: "" };
+  return { lead: `${act(card).Past} from one area`, k: null, tail: "" };
 }
 
 /** Why the card says "one area": the pre-registered separation rule, named on the pins it merged. */
@@ -86,7 +93,7 @@ export function blurNote(card: Card): string | null {
 /** What a round in this scope is: the plain-words denominator every count on the card uses. */
 export function roundSet(card: Card): string {
   const s = card.scope;
-  return `rounds with a ${s.ability_label.toLowerCase()} thrown by ${s.side === "attacker" ? "attackers" : "defenders"} ${s.phase_label}`;
+  return `rounds with ${/^[aeiou]/i.test(s.ability_label) ? "an" : "a"} ${s.ability_label.toLowerCase()} ${act(card).past} by ${s.side === "attacker" ? "attackers" : "defenders"} ${s.phase_label}`;
 }
 
 /** The decision sentence (origin half of spec.md's canonical sentence; the landing half waits on the landing layer). */
@@ -94,19 +101,19 @@ export function decisionSentence(card: Card): string {
   const s = card.scope;
   const ref = s.phase === "post" ? "the plant" : "round start";
   const t = card.timing?.scope;
-  const when = t ? ` (${plural(t.n_casts, "cast")}): half thrown ${t.q1_s.toFixed(1)}–${secs(t.q3_s)} after ${ref}, median ${secs(t.median_s)}` : "";
+  const when = t ? ` (${plural(t.n_casts, "cast")}): half ${act(card).past} ${t.q1_s.toFixed(1)}–${secs(t.q3_s)} after ${ref}, median ${secs(t.median_s)}` : "";
   const p = card.plan;
   const b = blurredSpots(card);
   const from =
     p.ladder === "spots"
-      ? `Thrown from ${p.k === 1 ? "this spot" : `these ${p.k} spots`}`
+      ? `${act(card).Past} from ${p.k === 1 ? "this spot" : `these ${p.k} spots`}`
       : b.length >= 2 && b.length < p.k
-        ? `Thrown from these ${p.k} spots (${andList(b)} count as one area)`
-        : "Thrown from one area";
+        ? `${act(card).Past} from these ${p.k} spots (${andList(b)} count as one area)`
+        : `${act(card).Past} from one area`;
   const share = p.n_rounds > 0 ? `${pct(p.m_rounds / p.n_rounds, 0)}, on the series used to pick them` : "on the series used to pick them";
   return `${s.ability_label}${when}. ${from} in ${nf.format(p.m_rounds)} of the ${nf.format(p.n_rounds)} ${roundSet(card)} (${share}; ${nf.format(
     p.n_series,
-  )} series)${p.ladder === "spots" ? ". Clear them." : "."}`;
+  )} series)${s.kind === "placed" ? ". Players stood here; GRID does not record where the device went." : p.ladder === "spots" ? ". Clear them." : "."}`;
 }
 
 /** Held-out spots are re-picked by the same rule on the other folds, so the line names those spots, not the drawn plan. */
@@ -114,13 +121,13 @@ export function heldoutSentence(card: Card): string {
   const h = card.heldout;
   return `Held out: in ${pct(h.hit)} of ${nf.format(h.n_rounds)} ${roundSet(card)} (${heldoutInterval(h)}; ${nf.format(
     h.n_series,
-  )} series), a throw came from spots picked by the same rule without that series.`;
+  )} series), ${act(card).a} came from spots picked by the same rule without that series.`;
 }
 
 /** The complement, said plainly: in this share of held-out rounds no throw came from the spots picked without them.
  *  One digit, like the held-out line it follows: the API sends the hit rounded to 3 decimals, so 0 digits double-rounds. */
 export function elsewhereSentence(card: Card): string {
-  return `In the other ${pct(1 - card.heldout.hit, 1)} of those rounds, no throw came from them.`;
+  return `In the other ${pct(1 - card.heldout.hit, 1)} of those rounds, no ${act(card).noun} came from them.`;
 }
 
 /** One short line beside the headline, driven by the pre-registered verdict for this ability and phase. */
@@ -130,6 +137,10 @@ export function verdictShort(card: Card): string {
       return "Teams' own spots beat the league's usual spots on held-out series.";
     case "same_as_league":
       return "League spots: on held-out series, teams' own spots did not measurably beat the league's usual spots.";
+    case "unproven":
+      return "League spots: no team habit is claimed. Teams' own spots did not beat these by enough in the later-series check.";
+    case "untested":
+      return "League spots: where all teams usually set this up. Whether one team repeats its own was not checked on this data.";
     default:
       return "League spots: held-out tests found no team habit for this throw.";
   }
@@ -155,6 +166,15 @@ export function nearestArea(x: number, y: number, areas: { id: number; x: number
 
 export function verdictSentence(card: Card): string {
   const v = card.verdict;
+  if (v.reading === "untested") return "";
+  if (v.reading === "unproven") {
+    const d = v.team_minus_league;
+    return `Later-series check${v.where === "full" ? " on the full data" : ""}, ${card.scope.ability_label.toLowerCase()} before the plant (${nf.format(v.n_test_rounds)} rounds, ${nf.format(
+      v.n_test_series,
+    )} series), all maps and sides pooled: a team's own earlier spots against the league's, ${pp(d.point)} [${pp(d.lo)}, ${pp(d.hi)}], corrected for testing ${
+      v.n_abilities
+    } abilities. The interval includes zero, so no team habit is claimed.`;
+  }
   const phase = card.scope.phase === "post" ? "after the plant" : "before the plant";
   const base = `Held-out test, ${card.scope.ability_label.toLowerCase()} ${phase} (${nf.format(v.n_test_rounds)} rounds, ${nf.format(v.n_test_series)} series)`;
   const tl = v.team_minus_league;
@@ -175,8 +195,8 @@ export function verdictSentence(card: Card): string {
 }
 
 export function opponentSentence(f: Focus): string {
-  if (!f.enough) return `${f.label}: only ${plural(f.n_rounds, "round")} with this throw here (fewer than ${f.floor}), too few to give a share.`;
-  return `${f.label} threw from one of these spots in ${nf.format(f.m_rounds)} of its ${nf.format(f.n_rounds)} rounds with this throw (${pct(
+  if (!f.enough) return `${f.label}: only ${plural(f.n_rounds, "round")} with this ability here (fewer than ${f.floor}), too few to give a share.`;
+  return `${f.label} used one of these spots in ${nf.format(f.m_rounds)} of its ${nf.format(f.n_rounds)} rounds with this ability (${pct(
     f.m_rounds / f.n_rounds,
     0,
   )}, ${plural(f.n_series, "series", "series")}).`;
@@ -245,9 +265,9 @@ export function scoutSentence(card: Card): string {
         : b.length >= 2
           ? `from one area (our ${p.k} spots are too close to count apart)`
           : "from one area";
-  const rounds = `rounds with a ${s.ability_label.toLowerCase()} ${s.phase_label}`;
+  const rounds = `rounds with ${/^[aeiou]/i.test(s.ability_label) ? "an" : "a"} ${s.ability_label.toLowerCase()} ${s.phase_label}`;
   const league = sc ? ` The league's ${plural(sc.league_k, "spot")} catch ${nf.format(sc.m_league)} of the same ${nf.format(sc.n_rounds)}.` : "";
-  return `On the ${plural(p.n_series, "series", "series")} used to pick them, we threw ${from} in ${nf.format(p.m_rounds)} of our ${nf.format(p.n_rounds)} ${rounds} (${pct(
+  return `On the ${plural(p.n_series, "series", "series")} used to pick them, we ${s.kind === "placed" ? "set up" : "threw"} ${from} in ${nf.format(p.m_rounds)} of our ${nf.format(p.n_rounds)} ${rounds} (${pct(
     p.n_rounds ? p.m_rounds / p.n_rounds : 0,
     0,
   )}).${league} ${scoutCaveat(sc?.heldout)}`;
@@ -334,8 +354,8 @@ export function plateTitle(
   const h = k > 0 && card.plan.ladder !== "spots" ? headline(card) : null;
   const decisionHead =
     k === 0
-      ? card.floorView ? `No spot at floor ${card.floorView.floor}` : "No spot to clear"
-      : h && h.k === null ? h.lead : `Clear ${k === 1 ? "this spot" : `these ${k}`}`;
+      ? card.floorView ? `No spot at floor ${card.floorView.floor}` : s.kind === "placed" ? "No repeated spot" : "No spot to clear"
+      : h && h.k === null ? h.lead : `${s.kind === "placed" ? "Set up from" : "Clear"} ${k === 1 ? "this spot" : `these ${k}`}`;
   const decisionSub = card.floorView
     ? narrow ? "· check withheld" : "· held-out check withheld"
     : held == null
@@ -343,5 +363,7 @@ export function plateTitle(
       : narrow
         ? `· ${pct(held, 1)} of ${nf.format(card.heldout.n_rounds)} held-out rds`
         : `· ${pct(held, 1)} of ${nf.format(card.heldout.n_rounds)} held-out rounds`;
-  return { scopeLine: long.length * 7.6 <= room ? long : short, decisionHead, decisionSub };
+  // a phone has no room for "league spots" or the scope's name; where the data is from always stays
+  const tiny = [titleCase(s.map), s.ability_label, s.side === "attacker" ? "att" : "def", phaseWord, provenance?.split(" · ")[0]].filter(Boolean).join(" · ").toUpperCase();
+  return { scopeLine: long.length * 7.6 <= room ? long : short.length * 5.8 <= room ? short : tiny, decisionHead, decisionSub };
 }

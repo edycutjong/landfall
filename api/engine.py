@@ -25,10 +25,22 @@ from model import setups as S
 
 from .store import Store, evidence
 
+# Placeables first: the utility Cloud9 said coaches ask for first (docs/SETUPS.md addendum B). For them a spot is where
+# the player STOOD while placing the device, never where the device is.
 ABILITIES = {
-    "shock-bolt": {"label": "Shock bolt", "agent": "Sova"},
-    "snake-bite": {"label": "Snake bite", "agent": "Viper"},
+    "trapwire": {"label": "Trapwire", "agent": "Cypher", "kind": "placed"},
+    "alarmbot": {"label": "Alarmbot", "agent": "Killjoy", "kind": "placed"},
+    "shear": {"label": "Shear", "agent": "Vyse", "kind": "placed"},
+    "trademark": {"label": "Trademark", "agent": "Chamber", "kind": "placed"},
+    "shock-bolt": {"label": "Shock bolt", "agent": "Sova", "kind": "thrown"},
+    "snake-bite": {"label": "Snake bite", "agent": "Viper", "kind": "thrown"},
 }
+
+
+def _placed(ability: str) -> bool:
+    return ABILITIES[ability]["kind"] == "placed"
+
+
 PHASES = {"post": "after the plant", "pre": "before the plant"}
 SIDES = {"attacker": "Attack", "defender": "Defense"}
 OPPONENT_FLOOR = 5          # rounds: below this an opponent's count is shown as "too few rounds", never as a share
@@ -93,13 +105,29 @@ def scopes(store: Store) -> dict[str, Any]:
         out.append({"ability": r["ability"], "phase": r["phase"], "map": r["map"], "side": r["side"],
                     "k": int(r["k"]), "heldout_hit": _r(r["heldout_hit"]), "heldout_units": int(r["heldout_units"]),
                     "heldout_series": int(r["heldout_series"]), "ladder": r["ladder"]})
-    # default view: the post-plant scope with the most held-out rounds (largest evidence base, not the best-looking rate)
-    post = [s for s in out if s["phase"] == "post"] or out
-    default = max(post, key=lambda s: (s["heldout_units"], s["heldout_series"])) if post else None
+    # default view: the placeable scope with the most held-out rounds (largest evidence base, not the best-looking rate)
+    first = [s for s in out if _placed(s["ability"])] or [s for s in out if s["phase"] == "post"] or out
+    default = max(first, key=lambda s: (s["heldout_units"], s["heldout_series"])) if first else None
     return {"scopes": out, "default": default, "abilities": ABILITIES, "phases": PHASES, "sides": SIDES}
 
 
+def _placed_verdict(ability: str) -> dict[str, Any]:
+    """Team against league for a placeable, from the date-ordered check of docs/PREPLANT.md with its corrected interval
+    (14 abilities were tested). "untested" when this store never ran that check (the invented league)."""
+    pp = _preplant()
+    a = pp["main"]["per_ability"].get(ability) if pp else None
+    if pp is None or not a or not a.get("bonferroni"):
+        return {"reading": "untested"}
+    b = a["bonferroni"]
+    return {"reading": "unproven", "where": pp["where"],
+            "n_test_rounds": a["n_test_rounds"], "n_test_series": a["n_test_series"], "n_abilities": len(pp["abilities"]),
+            "team_minus_league": b["team_minus_league"], "team_minus_null": b["team_minus_null"],
+            "hit_team": a["hit_team"]["rate"], "hit_league": a["hit_league"]["rate"]}
+
+
 def _verdict(ability: str, phase: str) -> dict[str, Any]:
+    if _placed(ability):
+        return _placed_verdict(ability)
     v = evidence("setups")["verdict"][ability][phase]
     tl, tn = v["team_minus_league"], v["team_minus_null"]
     if v["supported"]:
@@ -249,6 +277,7 @@ def scope_card(store: Store, names: Names, ability: str, phase: str, mp: str, si
 
     return {
         "scope": {**params, "ability_label": ABILITIES[ability]["label"], "agent": ABILITIES[ability]["agent"],
+                  "kind": ABILITIES[ability]["kind"],
                   "phase_label": PHASES[phase], "side_label": SIDES[side]},
         "plan": {"k": int(card["k"]), "m_rounds": int(card["m_units"]), "n_rounds": int(card["n_units"]),
                  "n_series": int(card["n_series"]), "ladder": card["ladder"], "radius_m": S.SPOT_RADIUS_CM / 100.0,
@@ -592,7 +621,7 @@ def habit_card(store: Store, names: Names, ability: str, mp: str, side: str, tea
     n_series = len({u[0] for u in rsets})
     return {
         "scope": {**q, "ability_label": HABIT_LABELS[ability][0], "agent": HABIT_LABELS[ability][1],
-                  "phase_label": PHASES[phase], "side_label": SIDES[side]},
+                  "kind": "placed", "phase_label": PHASES[phase], "side_label": SIDES[side]},
         "plan": {"k": len(kept), "m_rounds": m_kept, "n_rounds": len(rsets), "n_series": n_series,
                  "ladder": setup["ladder"], "radius_m": S.SPOT_RADIUS_CM / 100.0, "cover_target": S.COVER_TARGET,
                  "close_pairs": _close_pairs(kept)},
@@ -628,22 +657,26 @@ def habit_card(store: Store, names: Names, ability: str, mp: str, side: str, tea
 
 def demo_views(store: Store, names: Names) -> dict[str, Any]:
     """Three views picked by rule from the store (seed-data.md): largest n first, never by K or by how good the
-    numbers look. V1: the opponent post-plant scope with the most rounds of one opponent (>= the floor). V2: the
-    calibration page for V1's ability. V3: the Cloud9 GC self-scout scope with the most of our rounds."""
+    numbers look. V1: the placeable scope with the most rounds of one opponent (>= the floor). V2: the calibration page
+    for the thrown ability with the most post-plant rounds of one opponent. V3: the
+    Cloud9 GC self-scout scope with the most of our rounds."""
     rows = [r for r in store.query("team_scope_rounds") if r["ability"] in ABILITIES]
-    v1 = next((r for r in rows if r["phase"] == "post" and r["team_id"] not in names.c9
-               and int(r["n_rounds"]) >= OPPONENT_FLOOR), None)
+    rivals = [r for r in rows if r["team_id"] not in names.c9 and int(r["n_rounds"]) >= OPPONENT_FLOOR]
+    thrown = next((r for r in rivals if r["phase"] == "post" and not _placed(r["ability"])), None)
+    v1 = next((r for r in rivals if _placed(r["ability"])), None) or thrown
     sc = scout_scopes(store, names)
     v3 = sc["default"]
-    out: dict[str, Any] = {"rule": "V1 = post-plant scope x opponent with the most rounds (>= 5); V2 = calibration of "
-                                   f"V1's ability; V3 = {self_team()}'s scope with the most of its own rounds. Ties: more "
+    out: dict[str, Any] = {"rule": "V1 = placeable scope x opponent with the most rounds (>= 5); V2 = calibration of the "
+                                   f"thrown ability with the most post-plant rounds of one opponent; V3 = "
+                                   f"{self_team()}'s scope with the most of its own rounds. Ties: more "
                                    "series, then name order. Never chosen by K.", "views": []}
     if v1:
         team = team_key(v1["team_id"])
         out["views"].append({"id": "V1", "kind": "scout-opponent", "ability": v1["ability"], "phase": v1["phase"],
                              "map": v1["map"], "side": v1["side"], "team": team, "label": names.label(v1["team_id"]),
                              "n_rounds": int(v1["n_rounds"]), "n_series": int(v1["n_series"])})
-        out["views"].append({"id": "V2", "kind": "calibration", "ability": v1["ability"]})
+    if thrown:
+        out["views"].append({"id": "V2", "kind": "calibration", "ability": thrown["ability"]})
     if v3:
         out["views"].append({"id": "V3", "kind": "self-scout", "ability": v3["ability"], "phase": v3["phase"],
                              "map": v3["map"], "side": v3["side"], "n_rounds": v3["n_rounds"],

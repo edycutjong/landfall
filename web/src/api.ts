@@ -21,7 +21,7 @@ export interface ScopesResponse {
   self_team?: string;
   scopes: ScopeRef[];
   default: ScopeRef | null;
-  abilities: Record<string, { label: string; agent: string }>;
+  abilities: Record<string, { label: string; agent: string; kind: "placed" | "thrown" }>;
   phases: Record<Phase, string>;
   sides: Record<Side, string>;
 }
@@ -82,6 +82,8 @@ export interface Card {
     side: Side;
     ability_label: string;
     agent: string;
+    /** "placed": a device; its spots are where the player stood while placing it. */
+    kind?: "placed" | "thrown";
     phase_label: string;
     side_label: string;
   };
@@ -98,7 +100,10 @@ export interface Card {
   opponents: Opponent[];
   focus: Focus | null;
   verdict: {
-    reading: "habit" | "same_as_league" | "no_habit";
+    /** the last two are for placeables: the date-ordered check did not pass, or was never run on this data */
+    reading: "habit" | "same_as_league" | "no_habit" | "unproven" | "untested";
+    where?: "store" | "full";
+    n_abilities?: number;
     n_test_rounds: number;
     n_test_series: number;
     team_minus_league: Interval;
@@ -305,7 +310,19 @@ export function staticPath(path: string, base: string): string {
   return `${base}${name.replace(/^\//, "")}${values.length ? `/${values.join(".")}` : ""}.json`;
 }
 
-const STATIC = import.meta.env.MODE === "static";
+export const STATIC = import.meta.env.MODE === "static";
+
+/** Hosted copy: one file per scope holds the league card and, per opponent, their counts and which marks are theirs. */
+export type SavedCard = Card & { by_team: Record<string, { focus: Focus; casts: number[] }> };
+
+export function withTeam(saved: SavedCard, team: string | null): Card {
+  const { by_team, ...card } = saved;
+  if (!team) return card;
+  const t = by_team[team];
+  if (!t) throw new ApiError(404, "no saved answer for this opponent here");
+  const theirs = new Set(t.casts);
+  return { ...card, focus: t.focus, casts: { ...card.casts, team: card.casts.team.map((_, i) => (theirs.has(i) ? 1 : 0)) } };
+}
 
 async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
   const res = await fetch(STATIC ? staticPath(path, import.meta.env.BASE_URL) : path, { signal });
@@ -326,6 +343,7 @@ export const api = {
   map: (m: string, s?: AbortSignal) => get<MapBase>(`/api/map/${encodeURIComponent(m)}`, s),
   scope: (q: { ability: string; phase: Phase; map: string; side: Side; team?: string | null }, s?: AbortSignal) => {
     const p = new URLSearchParams({ ability: q.ability, phase: q.phase, map: q.map, side: q.side });
+    if (STATIC) return get<SavedCard>(`/api/scope?${p.toString()}`, s).then((c) => withTeam(c, q.team ?? null));
     if (q.team) p.set("team", q.team);
     return get<Card>(`/api/scope?${p.toString()}`, s);
   },

@@ -566,6 +566,8 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
   // ---- the plate's title cartouche (a2a r04: a crop of the plate carried no scope, decision, evidence or provenance).
   // Line 1: map · ability · side · phase · provenance, in the short form when the long one would reach the zoom buttons.
   const scopeRoom = (size.w >= 640 ? size.w - loupeW - 74 : size.w) - 42; // left of the zoom buttons and the close-ups
+  // four-digit counts need the room: the opponent clause takes its short form before it can reach the zoom buttons
+  const focusLong = card.focus ? `· ${focusShort} used them in ${card.focus.m_rounds} of ${card.focus.n_rounds} rds` : "";
   const { scopeLine, decisionHead, decisionSub } = plateTitle(card, provenance ?? null, size.w, scopeRoom);
   const castPts = useMemo(() => {
     const { x, y } = card.casts;
@@ -814,7 +816,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
               tabIndex={0}
               role="button"
               aria-pressed={selected === sp.rank}
-              aria-label={`${sp.rank + 1}${showSoundings ? ` ${soundingFor(i)} rds` : ""}. Spot ${sp.rank + 1}: origin in ${sp.n_rounds} rounds across ${sp.n_series} series${card.focus ? `; ${card.focus.label} threw from it in ${card.focus.per_spot[i]} of its ${card.focus.n_rounds} rounds` : ""}`}
+              aria-label={`${sp.rank + 1}${showSoundings ? ` ${soundingFor(i)} rds` : ""}. Spot ${sp.rank + 1}: origin in ${sp.n_rounds} rounds across ${sp.n_series} series${card.focus ? `; ${card.focus.label} used it in ${card.focus.per_spot[i]} of its ${card.focus.n_rounds} rounds` : ""}`}
               className={`spot${on ? " is-active" : ""}`}
               style={{ opacity: dim ? 0.4 : 1 }}
               onPointerEnter={() => onHover(sp.rank)}
@@ -928,7 +930,8 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
           for (const g of loupeCasts[i]) if (!stack || g.n > stack.n) stack = g;
           if (stack && stack.n < 20) stack = null;
           const stackTxt = stack ? `×${nf.format(stack.n)}` : "";
-          const shownTxt = (below ? [`${soundingFor(i)} rds`, timeBelow, !wideL && rowAim ? aimTxt : ""] : [`${soundingFor(i)} rds`, timeShort, timeShort ? refShort : "", aimTxt]).filter(Boolean).join(" ");
+          const countTxt = mode === "row" && soundingFor(i).length * 8 + 24 > cellW ? nf.format(sp.n_rounds) : soundingFor(i);
+          const shownTxt = (below ? [`${countTxt} rds`, timeBelow, !wideL && rowAim ? aimTxt : ""] : [`${countTxt} rds`, timeShort, timeShort ? refShort : "", aimTxt]).filter(Boolean).join(" ");
           return (
             <g
               key={`l${sp.rank}`}
@@ -937,7 +940,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
               tabIndex={0}
               role="button"
               aria-pressed={pinned}
-              aria-label={`${stackTxt ? `${stackTxt} ` : ""}${sp.rank + 1} ${shownTxt}. Spot ${sp.rank + 1} close-up${card.focus ? `: ${card.focus.label} threw from it in ${card.focus.per_spot[i]} of its ${card.focus.n_rounds} rounds` : ""}${timeTxt ? `, ${timeTxt}` : ""}${stack ? `; ${stackTxt}: ${nf.format(stack.n)} casts share one point` : ""}`}
+              aria-label={`${stackTxt ? `${stackTxt} ` : ""}${sp.rank + 1} ${shownTxt}. Spot ${sp.rank + 1} close-up${card.focus ? `: ${card.focus.label} used it in ${card.focus.per_spot[i]} of its ${card.focus.n_rounds} rounds` : ""}${timeTxt ? `, ${timeTxt}` : ""}${stack ? `; ${stackTxt}: ${nf.format(stack.n)} casts share one point` : ""}`}
               onPointerEnter={() => onHover(sp.rank)}
               onPointerLeave={() => onHover(null)}
               onFocus={() => onHover(sp.rank)}
@@ -1005,7 +1008,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
               {below ? (
                 <g className="loupe-text" transform={`translate(${lx} ${ly + R + 26})`}>
                   <text className={`loupe-n${longCount(i) ? " is-long" : ""}`} textAnchor="middle">
-                    {soundingFor(i)} <tspan className="sounding-unit">rds</tspan>
+                    {countTxt} <tspan className="sounding-unit">rds</tspan>
                   </text>{" "}
                   <text className={`loupe-meta${mode === "col" && timeBelow.length > 24 ? " is-long" : ""}`} textAnchor="middle" y={22}>
                     {timeBelow}
@@ -1020,7 +1023,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
               ) : (
                 <g className="loupe-text" transform={`translate(${lx - R - 16} ${ly})`}>
                   <text className={`loupe-n${longCount(i) ? " is-long" : ""}`} textAnchor="end" y={-14}>
-                    {soundingFor(i)} <tspan className="sounding-unit">rds</tspan>
+                    {countTxt} <tspan className="sounding-unit">rds</tspan>
                   </text>{" "}
                   <text className="loupe-meta" textAnchor="end" y={12}>
                     {timeShort}
@@ -1049,8 +1052,8 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
               : wideL
                 ? "close-ups · 6 m radius"
                 : size.w < 640
-                  ? `times: middle half of throws, s ${refShort}`
-                  : `close-ups 6 m · times = middle 50% of throws, s ${refShort}`}
+                  ? `times: middle half of casts, s ${refShort}`
+                  : `close-ups 6 m · times = middle 50% of casts, s ${refShort}`}
           </text>
         )}
 
@@ -1067,9 +1070,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
           ) : card.focus ? (
             <text className="clock-t settled">
               {card.mode !== "scout" && card.mode !== "habit" ? decisionHead : "League spots"} <tspan className="clock-sub">
-                {size.w < 900
-                  ? `· ${focusShort}: ${card.focus.m_rounds} of ${card.focus.n_rounds} rds`
-                  : `· ${focusShort} threw from them in ${card.focus.m_rounds} of ${card.focus.n_rounds} rds`}
+                {size.w < 900 || decisionHead.length * 12 + focusLong.length * 8.4 > scopeRoom ? `· ${focusShort}: ${card.focus.m_rounds} of ${card.focus.n_rounds} rds` : focusLong}
               </tspan>
             </text>
           ) : card.mode !== "scout" && card.mode !== "habit" ? (
@@ -1089,7 +1090,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             <circle cx={5} cy={-5} r={4.5} fill={C.before} />
             <text x={16}>where the caster stood</text>
             <circle cx={214} cy={-5} r={7} fill="none" stroke={C.after} strokeWidth={2.2} />
-            <text x={228}>{card.mode === "scout" ? "our spot" : card.mode === "habit" ? "their spot" : "spot to clear"}, {card.plan.radius_m} m</text>
+            <text x={228}>{card.mode === "scout" ? "our spot" : card.mode === "habit" ? "their spot" : card.scope.kind === "placed" ? "usual spot" : "spot to clear"}, {card.plan.radius_m} m</text>
             <path d="M398,0 L408,-12 M398,0 L414,-4" stroke={C.ink} strokeDasharray="2 2" />
             <text x={420}>aim spread</text>
             <text x={520} className="kx">×</text>
@@ -1106,7 +1107,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
               <>
                 <circle cx={keyTwo ? 5 : 672} cy={keyTwo ? -29 : -5} r={5.5} fill={C.before} fillOpacity={0.6} stroke={C.ink} strokeWidth={1.3} />
                 <text x={keyTwo ? 16 : 684} y={keyTwo ? -24 : 0}>
-                  {card.focus.label}&rsquo;s throws
+                  {card.focus.label}&rsquo;s casts
                 </text>
               </>
             )}
