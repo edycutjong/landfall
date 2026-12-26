@@ -315,7 +315,7 @@ export function halfRange(q1: number, q3: number): string {
  * plan, the decision with its held-out check, or the check withheld while the evidence floor is moved. `room` is the
  * free width in px left of the zoom buttons; the short scope form is used when the long one would not fit. */
 export function plateTitle(
-  card: Pick<Card, "scope" | "mode" | "spots" | "heldout" | "floorView">,
+  card: Card,
   provenance: string | null,
   width: number,
   room: number,
@@ -323,19 +323,24 @@ export function plateTitle(
   const s = card.scope;
   const phaseWord = s.phase === "post" ? "post-plant" : "pre-plant";
   const side = card.mode === "scout" ? (s.side === "attacker" ? "us attacking" : "us defending") : s.side === "attacker" ? "attackers" : "defenders";
-  const long = [titleCase(s.map), `${s.ability_label} (${s.agent})`, side, phaseWord, provenance].filter(Boolean).join(" · ").toUpperCase();
-  const short = [titleCase(s.map), s.ability_label, s.side === "attacker" ? "att" : "def", phaseWord, provenance].filter(Boolean).join(" · ").toUpperCase();
+  const whose = card.mode === "scout" || card.mode === "habit" ? null : "league spots";
+  const long = [whose, titleCase(s.map), `${s.ability_label} (${s.agent})`, side, phaseWord, provenance].filter(Boolean).join(" · ").toUpperCase();
+  const short = [whose, titleCase(s.map), s.ability_label, s.side === "attacker" ? "att" : "def", phaseWord, provenance].filter(Boolean).join(" · ").toUpperCase();
   const k = card.spots.length;
   const held = card.heldout?.hit;
   const narrow = width < 640;
+  // a one-area scope keeps the app's own headline ("blur into one area" / "Thrown from one area"), never "Clear these K"
+  const h = k > 0 && card.plan.ladder !== "spots" ? headline(card) : null;
   const decisionHead =
-    k === 0 ? (card.floorView ? `No spot at floor ${card.floorView.floor}` : "No spot to clear") : `Clear ${k === 1 ? "this spot" : `these ${k}`}`;
+    k === 0
+      ? card.floorView ? `No spot at floor ${card.floorView.floor}` : "No spot to clear"
+      : h && h.k === null ? h.lead : `Clear ${k === 1 ? "this spot" : `these ${k}`}`;
   const decisionSub = card.floorView
     ? narrow ? "· check withheld" : "· held-out check withheld"
     : held == null
       ? ""
       : narrow
-        ? `· ${pct(held, 1)} of ${nf.format(card.heldout.n_rounds)} held out`
-        : `· held out ${pct(held, 1)} of ${nf.format(card.heldout.n_rounds)} rds`;
+        ? `· ${pct(held, 1)} of ${nf.format(card.heldout.n_rounds)} held-out rds`
+        : `· ${pct(held, 1)} of ${nf.format(card.heldout.n_rounds)} held-out rounds`;
   return { scopeLine: long.length * 7.6 <= room ? long : short, decisionHead, decisionSub };
 }

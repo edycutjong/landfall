@@ -172,9 +172,9 @@ describe("plate title cartouche (a2a r04)", () => {
   it("names scope, provenance, the decision and its held-out check on a wide plate", () => {
     const two = [{}, {}] as Card["spots"];
     const t = plateTitle(card({ spots: two }), "Full scope", 1440, 900);
-    expect(t.scopeLine).toBe("SYNTHMAP · SHOCK BOLT (SOVA) · ATTACKERS · POST-PLANT · FULL SCOPE");
+    expect(t.scopeLine).toBe("LEAGUE SPOTS · SYNTHMAP · SHOCK BOLT (SOVA) · ATTACKERS · POST-PLANT · FULL SCOPE");
     expect(t.decisionHead).toBe("Clear these 2");
-    expect(t.decisionSub).toBe(`· held out ${pct(0.2, 1)} of 120 rds`);
+    expect(t.decisionSub).toBe(`· ${pct(0.2, 1)} of 120 held-out rounds`);
   });
   it("never prints a held-out figure while the evidence floor is moved", () => {
     const t = plateTitle(card({ floorView: { floor: 8, k_full: 2, hidden: 1 } }), null, 1440, 900);
@@ -183,12 +183,17 @@ describe("plate title cartouche (a2a r04)", () => {
   });
   it("uses the short scope form when the long one would reach the zoom buttons", () => {
     const t = plateTitle(card(), "Demo scope", 1280, 300);
-    expect(t.scopeLine).toBe("SYNTHMAP · SHOCK BOLT · ATT · POST-PLANT · DEMO SCOPE");
+    expect(t.scopeLine).toBe("LEAGUE SPOTS · SYNTHMAP · SHOCK BOLT · ATT · POST-PLANT · DEMO SCOPE");
   });
   it("says 'this spot' for a one-spot plan and names the empty floor case", () => {
     expect(plateTitle(card({ spots: [{}] as Card["spots"] }), null, 1440, 900).decisionHead).toBe("Clear this spot");
     expect(plateTitle(card(), null, 1440, 900).decisionHead).toBe("No spot to clear");
     const one = card();
     expect(plateTitle({ ...one, spots: [], floorView: { floor: 9, k_full: 2, hidden: 2 } }, null, 1440, 900).decisionHead).toBe("No spot at floor 9");
+  });
+  it("keeps the one-area headline on a one_area scope instead of 'Clear these K'", () => {
+    const c = card({ spots: [{}, {}] as Card["spots"] });
+    const t = plateTitle({ ...c, plan: { ...c.plan, ladder: "one_area" } }, null, 1440, 900);
+    expect(t.decisionHead).not.toMatch(/^Clear/);
   });
 });

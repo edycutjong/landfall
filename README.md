@@ -5,8 +5,9 @@
   <img src="docs/assets/readme-hero-animated.svg" alt="landfall: blue cast points pile up; red rings ink in around the usual spots to clear; the strays fade." width="100%">
   <br/>
   <p>A VALORANT scouting app for coaches, built on your own clone of the GRID data for <b>Sky's the Limit 2026 (Cloud9 x JetBrains), Category 1</b>.<br/>
-  <b>What a coach gets:</b> pick a map, side and plant phase; landfall names up to 3 origin spots to clear for an ability, each with its round count and the window it is thrown in, and checks them on series held out from picking them: the post-plant Sova shock-bolt spots held <b>18.1%</b> of team-rounds there (24.4% on the series they were picked from; 3,297 team-rounds, 569 series; <a href="docs/SETUPS.md">SETUPS.md</a>).<br/>
-  <b>It also says no.</b> Before the plant, 1 of 14 setup abilities held up as a team habit on later series: Viper's toxic screen (in later rounds with that cast, teams' own earlier spots were the origin in 72.8% vs the league's 68.0%; 3,143 rounds). Pooled over all 14 the edge is small and fragile; a date-ordered stability check, not a confirmation (<a href="docs/PREPLANT.md">PREPLANT.md</a>). After the plant it is a league-wide plan: a team's own spots were not measurably better than the league's (15.4% vs 16.5%). <b>Self-scout, Cloud9 GC</b> (one view: snake bite, before the plant, attacking, 7 series): no edge we can prove (held out, our spots caught 15 of 35 rounds, the league's 12 of 35; 95% interval -3.0 to +17.1 points).<br/>
+  A coach asks what to clear first; GRID says where utility was thrown from, never where it landed.<br/>
+  <b>What a coach gets:</b> pick a map, side and plant phase; landfall names up to 3 origin spots to clear for an ability, each with its round count and when the middle half of its throws happen. The method is checked on series held out from learning: post-plant Sova shock-bolt spots re-picked without them held <b>18.1%</b> of team-rounds, all maps and sides pooled (24.4% on the series they were picked from; 3,297 team-rounds, 569 series; <a href="docs/SETUPS.md">SETUPS.md</a>).<br/>
+  <b>It also says no.</b> Before the plant, 1 of 14 setup abilities held up as a team habit on later series: Viper's toxic screen (in later rounds with that cast, teams' own earlier spots were the origin in 72.8% vs the league's 68.0%; 3,143 rounds). Pooled over all 14 the edge is small and fragile; a date-ordered stability check, not a confirmation (<a href="docs/PREPLANT.md">PREPLANT.md</a>). After the plant, for the two abilities the app serves, the plan is the league's: on random held-out series a team's own spots were not measurably better (shock bolt 15.4% vs 16.5%; snake bite 7.7% vs 7.5%). <b>Self-scout, Cloud9 GC</b> (one view: snake bite, before the plant, attacking, 7 series): no edge we can prove (held out, our spots caught 15 of 35 rounds, the league's 12 of 35; 95% interval -3.0 to +17.1 points).<br/>
   Our own throw model failed its pre-registered test, so landfall draws where utility is thrown from, never where it lands, and its Calibration page shows the miss. <a href="#-jetbrains-tools-what-each-tool-did">JetBrains: 6 Junie CLI tasks, commits listed below.</a></p>
 
   [![Devpost](https://img.shields.io/badge/Devpost-Sky's_the_Limit_2026-003e54?style=for-the-badge)](https://cloud9.devpost.com/)
@@ -66,8 +67,9 @@ landfall is a coach app with no typing and no chat box. It ships four views:
 On the opponent card an **evidence floor** slider hides spots thrown in fewer rounds than you choose and redoes every
 count live; the held-out figure then stays on screen struck through and stamped *withheld*, because it scored the full
 rule, not the shorter list. **Print card** gives the players a paper call sheet: tabs, controls and the slider are left
-off the page. The map plate carries its own title (map, ability, side, phase, where the numbers come from, and the
-decision with its held-out check), so a crop of the map still says what it shows.
+off the page. On the opponent card the settled map plate carries its own title: map, ability, side, phase and where the numbers come
+from, then the decision with its held-out check (league only) or with the picked opponent's rounds from those spots, so a
+crop of the map still says what it shows.
 
 ## 🏗️ Architecture & Tech Stack
 
@@ -88,8 +90,8 @@ behind each box, what the plate's numbers mean and what the drawing leaves out.
 
 ## 🏆 JetBrains Tools: what each tool did
 
-Six bounded Junie CLI tasks, each a commit below, with where Junie was wrong. In J4 it corrected our own task prompt (a
-Gaussian radius over-covers Student-t errors).
+Six bounded Junie CLI tasks, each a commit below, with what we had to correct or note. In J4 it corrected our own task
+prompt (with a second-moment shape, a 90% Gaussian radius over-covers Student-t3 errors).
 
 | # | Commit | What Junie did | Where Junie was wrong or needed a correction |
 |---|---|---|---|

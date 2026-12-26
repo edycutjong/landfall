@@ -262,7 +262,7 @@ export function App() {
   const scopeUnknown = !!scopes && dataScope === null;
   const selfTeam = health?.self_team ?? scopes?.self_team ?? "our team";
   // printed in the plate's scope line so a crop says where its numbers come from (synthetic has its own stamp)
-  const plateProvenance = scopeUnknown ? "Data scope unknown" : demo ? "Demo scope" : dataScope === "full" ? "Full scope" : null;
+  const plateProvenance = scopeUnknown ? "Data scope unknown" : demo ? "GRID data · demo scope" : dataScope === "full" ? "GRID data · full scope" : null;
 
   if (error && !card && view !== "calibration") return <ErrorState error={error} />;
 
@@ -596,8 +596,8 @@ function Log(props: {
                   <span className="withheld-stamp">Withheld · floor {card.floorView.floor}</span>
                 </div>
                 <p className="small">
-                  The held-out check ({pct(card.heldout.hit, 1)} of {nf.format(card.heldout.n_rounds)} held-out rounds) scored the full rule, with spots re-picked on the other 4 folds and no floor. It does not describe this shorter list, so it is
-                  struck through and withheld. Put the floor back to {FLOOR_DEFAULT} to restore it.
+                  The held-out check ({nf.format(card.heldout.n_rounds)} held-out rounds) scored the whole plan, every spot, with spots re-picked on the other 4 folds. It does not describe this
+                  shorter list, so it is struck through and withheld. Put the floor back to {FLOOR_DEFAULT} (the whole plan) to restore it.
                 </p>
               </section>
             ) : (

@@ -141,7 +141,7 @@ team scope (713 team scopes).
 | 14 abilities pooled | 45.0% [42.8, 47.4] | 43.2% [41.3, 45.1] | 36.4% [34.8, 38.1] | **+1.9 pp [+0.3, +3.6]** | +8.7 pp [+7.2, +10.2] |
 
 Both intervals are above 0, so by the rule fixed above the habit **holds**. Two things weaken it; the app's habit card
-prints both, and so do the README's Honest limits item 4 and its 26 Dec log entry:
+prints both, and so do the README's Honest limits item 4 and the 26 Dec entry in `docs/RESULTS.md`:
 
 - **50% cut (sensitivity, does not change the verdict):** cut 2025-08-31, 362 / 361 series, 21,600 later rounds from
   210 series: team 41.8% vs league 41.4%, **+0.4 pp [-0.9, +1.5]**, which would not hold. The team still beats another
@@ -180,7 +180,7 @@ Gaps in percentage points. For arc rose (and, uncorrected, shear) a team's own e
 league's on later series.
 
 **Viper poison cloud, the README's earlier example, does not pass:** its gap falls from +16.2 pp in the context run to
-+4.9 pp on later series, and the corrected interval includes 0. It is not served. The README keeps its 25 Dec context figure, with a note that it shrank on later series.
++4.9 pp on later series, and the corrected interval includes 0. It is not served. `docs/RESULTS.md` keeps the 25 Dec context figure, with a note that it shrank on later series.
 
 **Toxic screen** is cast early (median 12.8 s after round start, quartiles 9.5-20.4 s). The feed records where Viper
 stood at the cast; whether a cast is the first placement or a later re-activation is not separated here.

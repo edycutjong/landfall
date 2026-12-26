@@ -104,7 +104,7 @@ version picks the same rows, in the same order, as the day-0 run that extracted 
 The scope bar at the top shows them. The rule is in `api/engine.py` `demo_views()` and in the tooltip on "Canned views":
 
 - **V1, opponent plan.** The post-plant scope × opponent with the most rounds (>= 5). The app opens here with the
-  clearing plan already drawn; "Watch every cast in order" plays the reveal (it was labelled "Play the plant clock" when the b-roll was recorded).
+  clearing plan already drawn; "Watch every cast in order" plays the reveal (it read "Play/Replay the plant clock" when the b-roll was recorded).
 - **V2, calibration.** The calibration page for V1's ability: the throw model's held-out miss against its baselines,
   and whether the error ellipses hold what they claim.
 - **V3, self-scout.** Cloud9 GC's scope with the most of its own rounds.

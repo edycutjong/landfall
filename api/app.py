@@ -99,7 +99,8 @@ def scope(ability: str = Query(...), phase: str = Query(...), map: str = Query(.
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except FileNotFoundError as exc:
         name = Path(str(exc.filename)).name
-        raise HTTPException(status_code=503, detail=f"evidence file missing: {name}; run {_MAKE_FOR.get(name, 'make setups')}") from exc
+        fix = {"demo": "make demo", "synthetic": "make demo-synthetic"}.get(scope_name()) or _MAKE_FOR.get(name, "make setups")
+        raise HTTPException(status_code=503, detail=f"evidence file missing: {name}; run {fix}") from exc
     if not card["plan_matches_store"]:
         raise HTTPException(status_code=409, detail="recomputed plan differs from the stored product table; rerun make setups")
     return JSONResponse(card)

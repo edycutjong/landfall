@@ -78,7 +78,7 @@ describe("applyFloor", () => {
     expect(floorSentence(applyFloor(c, 3), 3, c)).toMatch(/1 of 3 spots was thrown in fewer than 3 rounds and is hidden/);
     expect(FLOOR_DEFAULT).toBe(3);
     expect(floorSentence(c, 2, c)).toMatch(/at least 2 rounds/); // the smallest spot of this fixture has 2 rounds
-    expect(floorSentence(applyFloor(c, 3), 3, c)).toMatch(/under the 80% the plan aims for/);
+    expect(floorSentence(applyFloor(c, 3), 3, c)).toMatch(/under the 80% stopping target \(the plan stops at 80% or 3 spots/);
   });
 });
 

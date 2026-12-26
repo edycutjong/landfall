@@ -600,7 +600,8 @@ body {
 
 .bar-row {
   display: grid;
-  grid-template-columns: 150px 1fr 44px;
+  /* the value column fits "55/223" (QA P4b: a fixed 44 px clipped it to "55/22") */
+  grid-template-columns: 150px 1fr minmax(44px, max-content);
   align-items: center;
   gap: 8px;
   font-size: 16px;
@@ -2422,3 +2423,8 @@ html {
 @media print {
   .withheld-stamp { animation: none; }
 }
+
+/* QA P4b: the ledger's "44 of 464 rds" never breaks before "rds" */
+.ledger-n { white-space: nowrap; }
+/* QA P4b: the plate says the held-out check is withheld in the call colour, so the event shows where the eye is */
+.clock-sub.is-withheld { fill: var(--after); font-style: normal; font-weight: 600; letter-spacing: 0.02em; }

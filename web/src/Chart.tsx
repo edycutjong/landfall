@@ -1069,12 +1069,12 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
               {card.mode !== "scout" && card.mode !== "habit" ? decisionHead : "League spots"} <tspan className="clock-sub">
                 {size.w < 900
                   ? `· ${focusShort}: ${card.focus.m_rounds} of ${card.focus.n_rounds} rds`
-                  : `· ${focusShort} overlaid: ${card.focus.m_rounds} of their ${card.focus.n_rounds} rds`}
+                  : `· ${focusShort} threw from them in ${card.focus.m_rounds} of ${card.focus.n_rounds} rds`}
               </tspan>
             </text>
           ) : card.mode !== "scout" && card.mode !== "habit" ? (
             <text className="clock-t settled plate-decision">
-              {decisionHead} <tspan className="clock-sub">{decisionSub}</tspan>
+              {decisionHead} <tspan className={`clock-sub${card.floorView ? " is-withheld" : ""}`}>{decisionSub}</tspan>
             </text>
           ) : (
             <text className="clock-t settled">
