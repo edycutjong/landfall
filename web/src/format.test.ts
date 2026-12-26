@@ -86,7 +86,11 @@ describe("verdict + opponent wording", () => {
   it("gives a short verdict line per reading and the held-out complement", () => {
     expect(verdictShort(card())).toContain("teams' own spots did not measurably beat the league's usual spots");
     expect(verdictShort(card({ verdict: { ...card().verdict, reading: "no_habit" } }))).toContain("no team habit");
-    expect(elsewhereSentence(card())).toBe("In the other 80% of those rounds, no throw came from them.");
+    expect(elsewhereSentence(card())).toBe("In the other 80.0% of those rounds, no throw came from them.");
+    // 65 of 448 held-out rounds = 14.51%: the API sends 0.145; the line and its complement must still add up to 100.
+    const c145 = card({ heldout: { ...card().heldout, hit: 0.145, n_rounds: 448 } });
+    expect(heldoutSentence(c145)).toContain("in 14.5% of 448");
+    expect(elsewhereSentence(c145)).toBe("In the other 85.5% of those rounds, no throw came from them.");
   });
   it("never prints an interval nobody computed (under 5 series the API sends null)", () => {
     const c = card();

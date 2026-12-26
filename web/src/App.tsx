@@ -783,13 +783,13 @@ function DuelRow({ label, m, n, rate, lo, hi, tone }: { label: string; m: number
 function CoverBars({ train, held, lo, hi }: { train: number; held: number; lo: number | null; hi: number | null }) {
   const ci = hasInterval(lo, hi);
   return (
-    <div className="bars" role="img" aria-label={`Cover of the rounds the plan was built from ${pct(train, 0)}; held out ${pct(held, 1)} (${ci ? `95% interval ${interval(lo, hi)}` : "no interval"})`}>
+    <div className="bars" role="img" aria-label={`Cover of the rounds the plan was built from ${pct(train, 1)}; held out ${pct(held, 1)} (${ci ? `95% interval ${interval(lo, hi)}` : "no interval"})`}>
       <div className="bar-row">
         <span className="bar-label">Series used to pick</span>
         <div className="bar-track">
           <div className="bar-fill train" style={{ transform: `scaleX(${train})` }} />
         </div>
-        <span className="bar-val mono">{pct(train, 0)}</span>
+        <span className="bar-val mono">{pct(train, 1)}</span>
       </div>
       <div className="bar-row">
         <span className="bar-label">Series held out</span>
@@ -797,7 +797,7 @@ function CoverBars({ train, held, lo, hi }: { train: number; held: number; lo: n
           {ci && <div className="bar-ci" style={{ left: `${lo! * 100}%`, width: `${(hi! - lo!) * 100}%` }} />}
           <div className="bar-fill held" style={{ transform: `scaleX(${held})` }} />
         </div>
-        <span className="bar-val mono">{pct(held, 0)}</span>
+        <span className="bar-val mono">{pct(held, 1)}</span>
       </div>
     </div>
   );

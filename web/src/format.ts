@@ -117,9 +117,10 @@ export function heldoutSentence(card: Card): string {
   )} series), a throw came from spots picked by the same rule without that series.`;
 }
 
-/** The complement, said plainly: in this share of held-out rounds no throw came from the spots picked without them. */
+/** The complement, said plainly: in this share of held-out rounds no throw came from the spots picked without them.
+ *  One digit, like the held-out line it follows: the API sends the hit rounded to 3 decimals, so 0 digits double-rounds. */
 export function elsewhereSentence(card: Card): string {
-  return `In the other ${pct(1 - card.heldout.hit, 0)} of those rounds, no throw came from them.`;
+  return `In the other ${pct(1 - card.heldout.hit, 1)} of those rounds, no throw came from them.`;
 }
 
 /** One short line beside the headline, driven by the pre-registered verdict for this ability and phase. */
