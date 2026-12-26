@@ -51,7 +51,7 @@ events. Calibration and clustering use the 5 Hz series and session-valid games o
 | 3c | Demo subset | The exact `make demo` subset rule yields scouting and self-scout views with n above the floor; footprint coverage per demo map reported | `checks 3c` | **FAIL as pre-registered** (no self-scout view, V3); **PASS after the re-scope**: 62 series |
 | 4 | Licence-safe pipeline | Nothing data-like is tracked or staged; `.gitignore` carries the data patterns; the derived directory is outside the repo | `make guard`, tests | **PASS** (see below) |
 | 5 | Ingest speed | The demo subset decompresses, parses and filters in <= 5 min | `checks 3c` | **PASS**: 77 s for the 11 pre-registered series (1 process); 72 s for the 62 re-scoped series (8 processes) |
-| 6 | JetBrains toolchain | A Junie task is logged on day 0, and a human Air session on `model/calibrate.py` follows when that file exists | — | Junie task done (below); Air session pending (the file is written next) |
+| 6 | JetBrains toolchain | A Junie task is logged on day 0, and a human Air session on `model/calibrate.py` follows when that file exists | — | Junie task done (below); Air session pending (the file is written next). **Update 26 Dec: not done; no human Air or IDE session is recorded (README, JetBrains tools).** |
 
 ### Check 2 per candidate (method A gate; placebo = placebo yield / real yield, bar 0.20)
 

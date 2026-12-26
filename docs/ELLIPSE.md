@@ -107,7 +107,9 @@ untested extrapolation.
 Sizes are medians over held-out casts: half-extent along the aim and across it (the major axis lies along the aim in
 every row: median semi-major and median along half-extent agree within 0.1 m).
 
-**Coverage, Gaussian radius (fails in 5 of 6 rows):** shock bolt ballistic 0.719 [0.702, 0.736] at 68% and
+**Coverage, Gaussian radius (fails in 5 of 6 rows; a row passes only when both its 68% and 90% intervals hold the
+claim. Counted per check, as the app's calibration page counts them, 5 of 12 hold: 2 of 6 for shock bolt, 3 of 6 for
+snake bite):** shock bolt ballistic 0.719 [0.702, 0.736] at 68% and
 0.887 [0.875, 0.899] at 90%; median range 0.716 / 0.902; range curve 0.692 / 0.910; snake bite ballistic 0.679 / 0.913;
 median range 0.663 / 0.929. Only the post-hoc range curve for snake bite passes (0.677 [0.662, 0.694] / 0.904
 [0.893, 0.915]). The chi-square radius misses in both directions (whether from non-Gaussian errors or from the bias
