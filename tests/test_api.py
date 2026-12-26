@@ -376,3 +376,18 @@ def test_missing_evidence_file_is_a_503_that_names_the_file_not_a_500(client, mo
 
 def test_health_reports_how_many_cloud9_ids_resolved(client):
     assert "cloud9_ids_resolved" in client.get("/api/health").json()
+
+
+def test_missing_evidence_503_names_the_make_target_that_writes_that_file(client, monkeypatch):
+    real = engine.evidence
+
+    def only_timing_missing(name):
+        if name == "timing":
+            raise FileNotFoundError(2, "No such file", "/x/evidence/timing.json")
+        return real(name)
+
+    monkeypatch.setattr(engine, "evidence", only_timing_missing)
+    api._card.cache_clear()
+    r = client.get("/api/scope", params={**SCOPE})
+    api._card.cache_clear()
+    assert r.status_code == 503 and "timing.json" in r.json()["detail"] and "make preplant" in r.json()["detail"]

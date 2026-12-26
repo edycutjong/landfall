@@ -21,6 +21,9 @@ from . import engine
 from .store import Store, StoreMissing
 
 DIST = Path(__file__).resolve().parents[1] / "web" / "dist"
+# which make target writes each evidence file, so a 503 names the right fix
+_MAKE_FOR = {"setups.json": "make setups", "calibration.json": "make calibrate", "ellipse.json": "make ellipse",
+             "timing.json": "make preplant", "preplant.json": "make preplant"}
 
 app = FastAPI(title="landfall", docs_url=None, redoc_url=None, openapi_url=None)
 # the UI bundle and the card JSON compress about 3:1; a judge on a slow laptop gets the first paint sooner
@@ -60,7 +63,9 @@ def health() -> dict:
 
 @app.get("/api/scopes")
 def scopes() -> dict:
-    return engine.scopes(_ready())
+    # the data scope rides on the one call the UI cannot load without, so the synthetic / demo label can never fail
+    # separately from the numbers (a2a r04: /api/health failing used to drop the banner and show the GRID footer)
+    return {**engine.scopes(_ready()), "scope": scope_name(), "self_team": self_team()}
 
 
 @lru_cache(maxsize=32)
@@ -94,7 +99,7 @@ def scope(ability: str = Query(...), phase: str = Query(...), map: str = Query(.
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except FileNotFoundError as exc:
         name = Path(str(exc.filename)).name
-        raise HTTPException(status_code=503, detail=f"evidence file missing: {name}; run make setups") from exc
+        raise HTTPException(status_code=503, detail=f"evidence file missing: {name}; run {_MAKE_FOR.get(name, 'make setups')}") from exc
     if not card["plan_matches_store"]:
         raise HTTPException(status_code=409, detail="recomputed plan differs from the stored product table; rerun make setups")
     return JSONResponse(card)
