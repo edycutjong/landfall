@@ -71,7 +71,8 @@ describe("decision sentence", () => {
 
 describe("verdict + opponent wording", () => {
   it("says the team's own spots did no better than the league's, without overstating shared location", () => {
-    expect(verdictSentence(card())).toContain("caught its held-out rounds no better than these league spots");
+    expect(verdictSentence(card())).toContain("did not catch measurably more of its held-out rounds than other teams' usual spots");
+    expect(verdictSentence(card())).not.toContain("these league spots");
     expect(verdictSentence(card())).toContain("not by date");
     expect(verdictSentence(card())).not.toContain("next series");
     expect(verdictSentence(card())).not.toContain("everyone throws");
@@ -83,7 +84,7 @@ describe("verdict + opponent wording", () => {
     expect(opponentSentence({ ...f, n_rounds: 20, m_rounds: 5, enough: true })).toContain("5 of its 20 rounds with this throw (25%");
   });
   it("gives a short verdict line per reading and the held-out complement", () => {
-    expect(verdictShort(card())).toContain("teams' own spots did no better than the league's");
+    expect(verdictShort(card())).toContain("teams' own spots did no better than other teams'");
     expect(verdictShort(card({ verdict: { ...card().verdict, reading: "no_habit" } }))).toContain("no team habit");
     expect(elsewhereSentence(card())).toBe("In the other 80% of those rounds, no throw came from them.");
   });

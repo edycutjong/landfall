@@ -262,8 +262,8 @@ body {
   transition: opacity var(--t-med) var(--ease-out);
 }
 
-.spot:focus-visible circle:nth-of-type(2) {
-  stroke-width: 4;
+.spot:focus-visible .spot-ring {
+  stroke-width: 5.4px;
 }
 
 .wedge {
@@ -1115,7 +1115,7 @@ body {
 .tab-team {
   font-family: var(--font-display);
   font-style: italic;
-  color: var(--after);
+  color: var(--before);
 }
 .tab:focus-visible,
 .canned-btn:focus-visible,
@@ -1137,7 +1137,7 @@ body {
   border-bottom: 1px dashed var(--rule);
 }
 .scopebar.is-demo .scopebar-label strong {
-  color: var(--after);
+  color: var(--before);
 }
 .scopebar-label strong {
   color: var(--ink);
@@ -1182,13 +1182,13 @@ body {
 .canned-id {
   font-family: var(--font-data);
   font-size: 13px;
-  color: var(--after);
+  color: var(--before);
   margin-right: 2px;
 }
 
 /* ---------- P1e: self-scout */
 .eyebrow-team {
-  color: var(--after);
+  color: var(--before);
 }
 .ledger-tag {
   font-size: 14px;
@@ -2162,12 +2162,27 @@ html {
 .cal-rule p {
   margin: 0 0 4px;
 }
+.cal-rule {
+  margin-top: 16px;
+}
+/* QA round 2: the three conditions sit on one or two lines so the chart stays near the fold */
 .cal-rule-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 22px;
   margin: 0 0 6px;
-  padding-left: 22px;
+  padding: 0;
+  list-style: none;
+  counter-reset: gate;
 }
 .cal-rule-list li {
-  margin: 2px 0;
+  counter-increment: gate;
+  margin: 0;
+}
+.cal-rule-list li::before {
+  content: counter(gate) ". ";
+  font-family: var(--font-data);
+  color: var(--muted);
 }
 
 /* M11: tablets and small laptops (768-1279 px) get the phone order too: the call, then the map, then the evidence */
@@ -2279,13 +2294,13 @@ html {
 }
 /* a map pin answers the pointer itself (the other spots dimming happens elsewhere on the map) */
 .pin-badge {
-  transition: stroke-width var(--t-fast) var(--ease-out);
-  stroke: var(--ink);
-  stroke-width: 0;
+  stroke: transparent;
+  stroke-width: 2.5px;
+  transition: stroke var(--t-fast) var(--ease-out);
 }
 .spot:hover .pin-badge,
 .spot:focus-visible .pin-badge {
-  stroke-width: 2.5px;
+  stroke: var(--ink);
 }
 /* the open row of the self-scout list re-selects itself: arrow cursor, and hover still answers */
 .readable-btn[aria-current="true"] {
@@ -2293,4 +2308,17 @@ html {
 }
 .readable-btn[aria-current="true"]:hover {
   background: #fffaf0;
+}
+
+/* QA round 2: on paper the label and ring halos are white, not the screen's cream */
+@media print {
+  :root {
+    --bg: #fff;
+  }
+  #plate feFlood {
+    flood-color: #fff;
+  }
+  .ring-halo {
+    stroke: #fff;
+  }
 }

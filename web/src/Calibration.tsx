@@ -68,15 +68,11 @@ export function CalibrationPage(props: {
         <p className="cal-verdict">
           {failed ? (
             <>
-              <strong>Gate: FAIL.</strong> The pre-registered throw model{model && medrange ? ` (median miss ${model.median_m.toFixed(1)} m)` : ""} {model && medrange && model.median_m < medrange.median_m ? (
-                <> beat a constant-range guess ({medrange.median_m.toFixed(1)} m) but missed another condition of the rule below</>
-              ) : (
-                <>
-                  {" "}
-                  did not beat a constant-range guess{medrange ? ` (${medrange.median_m.toFixed(1)} m)` : ""}
-                </>
-              )}
-              . So every card shows only where throws come from, and the landing layer stays off.
+              <strong>Gate: FAIL.</strong>{" "}
+              {model && medrange
+                ? `On held-out series the pre-registered throw model missed by a median ${model.median_m.toFixed(1)} m; a constant-range guess missed by ${medrange.median_m.toFixed(1)} m. It failed the rule below`
+                : "The pre-registered throw model failed the rule below"}
+              , so every card shows only where throws come from, and the landing layer stays off.
             </>
           ) : (
             <>
@@ -97,7 +93,7 @@ export function CalibrationPage(props: {
       {a.gate_rule && (
         <div className="small cal-rule">
           <p>Gate rule, fixed before the test. The model passes only if all {gateParts(a.gate_rule).length} hold:</p>
-          <ol className="cal-rule-list">
+          <ol className="cal-rule-list" role="list">
             {gateParts(a.gate_rule).map((t) => (
               <li key={t}>{t}</li>
             ))}
@@ -113,12 +109,12 @@ export function CalibrationPage(props: {
         <h2 className="section-h">How far off, on held-out series</h2>
         <p className="small muted">
           Median distance from each guess to the damage-evidenced point, the proxy for where it landed (dot, 95% interval as the whisker; tick = 80th percentile). Evidence: {nf.format(a.evidenced)} of {nf.format(a.casts)} casts
-          ({pct(a.yield, 1)}) over {nf.format(a.series)} series. Lower is better.
+          ({pct(a.yield, 1)}) over {nf.format(a.series)} series. Lower is better. The Placebo row is the model scored against time-shifted, deliberately wrong evidence.
         </p>
         <ErrorPlot rows={a.errors} floor={a.noise_floor_m} />
         {a.noise_floor_m != null && (
           <p className="small muted">
-            Dashed line: proxy noise floor, {a.noise_floor_m} m (split-half spread of the damage evidence itself), so gaps smaller than it are inside the proxy&rsquo;s own noise.
+            Dashed line: proxy noise floor, {a.noise_floor_m} m: on casts with two or more damage events, the median distance between the centres of the odd and even events. It shows how fuzzy one cast&rsquo;s proxy is; the whiskers show how uncertain these medians are.
             {cur === "snake-bite" ? " For snake bite it comes from repeated ticks on one spot, so it is not a precision measure." : ""}
           </p>
         )}

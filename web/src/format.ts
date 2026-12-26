@@ -120,9 +120,9 @@ export function elsewhereSentence(card: Card): string {
 export function verdictShort(card: Card): string {
   switch (card.verdict.reading) {
     case "habit":
-      return "Teams' own spots beat the league's on held-out series.";
+      return "Teams' own spots beat other teams' on held-out series.";
     case "same_as_league":
-      return "League spots: on held-out series, teams' own spots did no better than the league's.";
+      return "League spots: on held-out series, teams' own spots did no better than other teams'.";
     default:
       return "League spots: held-out tests found no team habit for this throw.";
   }
@@ -151,11 +151,14 @@ export function verdictSentence(card: Card): string {
   const phase = card.scope.phase === "post" ? "after the plant" : "before the plant";
   const base = `Held-out test, ${card.scope.ability_label.toLowerCase()} ${phase} (${nf.format(v.n_test_rounds)} rounds, ${nf.format(v.n_test_series)} series)`;
   const tl = v.team_minus_league;
-  if (v.reading === "habit") return `${base}: a team's own spots beat these league spots (${pp(tl.point)} [${pp(tl.lo)}, ${pp(tl.hi)}]).`;
+  if (v.reading === "habit")
+    return `${base}, all maps and sides pooled: a team's own spots from its other series caught more of its held-out rounds than other teams' usual spots on the same map and side, with the same number of spots (${pp(
+      tl.point,
+    )} [${pp(tl.lo)}, ${pp(tl.hi)}]; series split at random, not by date).`;
   if (v.reading === "same_as_league")
-    return `${base}: a team's own spots from its other series caught its held-out rounds no better than these league spots (${pp(tl.point)} [${pp(
-      tl.lo,
-    )}, ${pp(tl.hi)}]; series split at random, not by date).`;
+    return `${base}, all maps and sides pooled: a team's own spots from its other series did not catch measurably more of its held-out rounds than other teams' usual spots on the same map and side, with the same number of spots (${pp(
+      tl.point,
+    )} [${pp(tl.lo)}, ${pp(tl.hi)}]; series split at random, not by date).`;
   return `${base}: no team habit found; a team's own spots did no better than other teams' or the league's.`;
 }
 

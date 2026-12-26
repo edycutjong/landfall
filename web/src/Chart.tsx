@@ -20,8 +20,10 @@ const C = {
   after: "#B2321B",
   rule: "#BDB49B",
   // one step darker than the paper rule: the walkable silhouette has to read on a projector and in a thumbnail (P4 M13)
-  wall: "#A99F83",
-  floor: "#E0E0CA",
+  wall: "#8E866B",
+  floor: "#D5D8BF",
+  // the density shoal inside the silhouette, two steps darker than the paper token (QA round 2: the map vanished on a projector)
+  shoalDeep: "#BFC7A9",
 };
 
 interface Box {
@@ -149,7 +151,7 @@ function placeInOrder(
         for (const p of points) if (p.x > box.x0 && p.x < box.x1 && p.y > box.y0 && p.y < box.y1) cover += 1;
         // order of costs: off the frame > a leader through a ring > a label over a label > a leader through a label > hiding data (capped, so a
         // dense map never pushes a label to the far end of a long leader) > a longer leader
-        let cost = crosses * 1e6 + (strikes + overLeader) * 2e5 + gi * 1500 + (inside ? 0 : 1e9) + Math.min(cover * 30, 6000);
+        let cost = crosses * 1e6 + (strikes + overLeader) * 2e5 + gi * 4000 + (inside ? 0 : 1e9) + Math.min(cover * 30, 6000);
         // a label box over another label (a pin's, a landmark's, a control's) hides text: worse than a leader through a
         // label, ramped so a 1-2 px graze is not treated like a badge sitting on a word
         for (const b of placed) { const o = overlap(b, box); cost += Math.min(1, o / 240) * 4e5 + o * 20; }
@@ -348,9 +350,9 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
     for (let i = 0; i < ix.length; i++) g.fillRect(px(ix[i] * base.cell_cm) - 1.1, py((iy[i] + 1) * base.cell_cm) - 1.1, cell + 2.2, cell + 2.2);
     g.fillStyle = C.floor;
     for (let i = 0; i < ix.length; i++) g.fillRect(px(ix[i] * base.cell_cm), py((iy[i] + 1) * base.cell_cm), cell + 0.6, cell + 0.6);
-    g.fillStyle = C.shoal;
+    g.fillStyle = C.shoalDeep;
     for (let i = 0; i < ix.length; i++) {
-      g.globalAlpha = 0.38 + 0.62 * (v[i] / 255);
+      g.globalAlpha = 0.45 + 0.55 * (v[i] / 255);
       g.fillRect(px(ix[i] * base.cell_cm), py((iy[i] + 1) * base.cell_cm), cell + 0.6, cell + 0.6);
     }
     g.globalAlpha = 0.5;
@@ -414,7 +416,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
         if (age < 0) continue;
         const pop = easeOutBack(age / 260);
         const inPlan = spot[i] >= 0;
-        let alpha = inPlan ? 0.58 : 0.58 - 0.34 * settle;
+        let alpha = inPlan ? 0.68 : 0.6 - 0.44 * settle;
         if (inPlan && active != null && spot[i] !== active) alpha = 0.22;
         if (focus && !isTeam) alpha *= 0.5;
         g.globalAlpha = Math.max(0, alpha);
@@ -500,8 +502,9 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
   // every count carries its denominator ("2 of 21 rds": the overlaid team's rounds; else the plan's own rounds). The chart
   // header names the overlaid team, so no team prefix. A phone's loupe cell is ~110 px wide: a long count drops to a
   // smaller size there and in the wide column (the ledger repeats every "x of n").
-  const soundingFor = (i: number) =>
-    card.focus ? `${card.focus.per_spot[i]} of ${card.focus.n_rounds}` : `${nf.format(card.spots[i].n_rounds)} of ${nf.format(card.plan.n_rounds)}`;
+  // the plan's own evidence is the number beside each spot (the 10-second test: the decision with ITS sample size); an
+  // overlaid opponent's per-spot count lives in the ledger, the chart header and the accessible names
+  const soundingFor = (i: number) => `${nf.format(card.spots[i].n_rounds)} of ${nf.format(card.plan.n_rounds)}`;
   const longCount = (i: number) => mode !== "col" && soundingFor(i).length > 7;
 
   const areaLabels: AreaLabel[] = [];
@@ -788,14 +791,29 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             >
               <circle cx={cx} cy={cy} r={ringR + 10} fill="transparent" />
               {selected === sp.rank && <circle cx={cx} cy={cy} r={ringR + 6} fill="none" stroke={C.after} strokeWidth={1.2} strokeDasharray="2 3" />}
+              {/* a paper halo under the ring keeps it legible on the darker silhouette and dense casts */}
               <circle
                 cx={cx}
                 cy={cy}
                 r={ringR}
+                className="ring-halo"
+                fill="none"
+                stroke="#F6F1E3"
+                strokeOpacity={0.85}
+                strokeWidth={on ? 7.6 : 6.6}
+                strokeDasharray={circ}
+                strokeDashoffset={circ * (1 - clamp01(local))}
+                pointerEvents="none"
+              />
+              <circle
+                className="spot-ring"
+                cx={cx}
+                cy={cy}
+                r={ringR}
                 fill={C.after}
-                fillOpacity={0.08 * clamp01(local)}
+                fillOpacity={0.1 * clamp01(local)}
                 stroke={C.after}
-                strokeWidth={on ? 3.4 : 2.4}
+                strokeWidth={on ? 4.4 : 3.4}
                 strokeDasharray={circ}
                 strokeDashoffset={circ * (1 - clamp01(local))}
                 transform={`rotate(-90 ${cx} ${cy})`}
@@ -875,7 +893,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
               tabIndex={0}
               role="button"
               aria-pressed={pinned}
-              aria-label={`${sp.rank + 1} ${shownTxt}. Spot ${sp.rank + 1} close-up${card.focus ? `: ${card.focus.label}, ${soundingFor(i)} rounds` : ""}${timeTxt ? `, ${timeTxt}` : ""}`}
+              aria-label={`${sp.rank + 1} ${shownTxt}. Spot ${sp.rank + 1} close-up${card.focus ? `: ${card.focus.label} threw from it in ${card.focus.per_spot[i]} of its ${card.focus.n_rounds} rounds` : ""}${timeTxt ? `, ${timeTxt}` : ""}`}
               onPointerEnter={() => onHover(sp.rank)}
               onPointerLeave={() => onHover(null)}
               onFocus={() => onHover(sp.rank)}
@@ -909,7 +927,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
                       key={gi}
                       cx={lx + (g.x - sp.x) * k}
                       cy={ly - (g.y - sp.y) * k}
-                      r={Math.min(R * 0.16, (g.mine ? 2.4 : 2) * Math.sqrt(g.n))}
+                      r={Math.min(R * 0.26, (g.mine ? 2.4 : 2) * Math.sqrt(g.n))}
                       fill={g.mine ? C.before : "#7D8E99"}
                       fillOpacity={g.mine ? 0.55 : 0.3}
                       stroke={card.focus && g.team ? C.ink : "none"}

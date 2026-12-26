@@ -410,7 +410,7 @@ export function App() {
                 value={sel.map}
                 options={maps.map((m) => ({ value: m, label: titleCase(m), enabled: has({ map: m }) }))}
                 onChange={(v) => choose({ map: v })}
-                note={view === "scout" ? `dashed: no ${selfTeam} plan here (fewer than 3 of our rounds, no repeated spot, or no league card)` : "dashed: no tested card for this choice"}
+                note={view === "scout" ? `dashed: no ${selfTeam} plan here (fewer than 3 of our rounds, none of our throws from a known spot, or no league card)` : "dashed: no tested card for this choice"}
               />
             </nav>
             </div>
@@ -585,7 +585,7 @@ function Log(props: {
               <CoverBars train={train} held={card.heldout.hit} lo={card.heldout.lo} hi={card.heldout.hi} />
               <p className="small">
                 {heldoutInterval(card.heldout)} · {nf.format(card.heldout.n_rounds)} rounds · {nf.format(card.heldout.n_series)} series, each scored on spots picked by the
-                same rule without it. {elsewhereSentence(card)}
+                same rule without it (a fold with too few casts left for any spot scores its rounds as misses). {elsewhereSentence(card)}
               </p>
             </section>
             )}
@@ -631,7 +631,7 @@ function Log(props: {
                       {near && <span className="ledger-near"> · {near.m.toFixed(0)} m from plant area {near.id}</span>}
                     </span>
                     <span className="ledger-n">
-                      <em>{card.focus ? `${card.focus.per_spot[i]} of ${card.focus.n_rounds}` : `${nf.format(sp.n_rounds)} of ${nf.format(card.plan.n_rounds)}`}</em> rds
+                      <em>{`${nf.format(sp.n_rounds)} of ${nf.format(card.plan.n_rounds)}`}</em> rds
                     </span>
                   </div>
                   {sc && (
@@ -645,7 +645,12 @@ function Log(props: {
                         half: {halfRange(sp.t_q1, sp.t_q3)} s {card.scope.phase === "post" ? "after plant" : "after start"}
                       </span>
                     )}
-                    {sp.aim_spread_deg != null && <span>aim ±{sp.aim_spread_deg.toFixed(0)}°</span>}
+                    {sp.aim_spread_deg != null && <span>aim {sp.aim_spread_deg < 0.5 ? "<1°" : `±${sp.aim_spread_deg.toFixed(0)}°`}</span>}
+                    {card.focus && (
+                      <span>
+                        {card.focus.label.replace(/^Opponent /, "Opp. ")}: {card.focus.per_spot[i]} of {card.focus.n_rounds} rds
+                      </span>
+                    )}
                     <span>{plural(sp.n_series, "series", "series")}</span>
                     {sp.dt_dmg_med != null && sp.n_dmg >= 5 && (
                       <span>
@@ -819,12 +824,16 @@ function Footer({ card, synthetic, onCalibration }: { card: Card; synthetic: boo
         </summary>
         <p>
           {synthetic ? "The synthetic feed, like GRID, gives" : "GRID gives"} the cast point but not the landing.{" "}
-          {card.calibration.verdict === "FAIL" ? "The pre-registered throw model failed its gate on held-out series" : "The landing layer stays off by the pre-registered call"}
-          {cal && cal.medrange_median_m != null
-            ? ` (${cal.model_median_m < cal.medrange_median_m ? "beat" : "did not beat"} a constant-range baseline: ${cal.model_median_m.toFixed(2)} m vs ${cal.medrange_median_m.toFixed(2)} m median error, ${nf.format(cal.n)} casts)`
-            : ""}
-          , so this card shows only measured origins. Spots: discs of {card.plan.radius_m} m found in every team's casts; the plan is a greedy round cover (stop at{" "}
-          {pct(card.plan.cover_target, 0)} or 3 spots). Held-out: series split at random into 5 folds; each fold scored by a plan built on the other 4. &ldquo;Covers&rdquo; means &ldquo;was the origin in&rdquo;; no causal
+          {card.calibration.verdict === "FAIL"
+            ? `The pre-registered throw model failed its gate on held-out series${
+                cal && cal.medrange_median_m != null
+                  ? ` (median error ${cal.model_median_m.toFixed(2)} m; constant-range baseline ${cal.medrange_median_m.toFixed(2)} m; ${nf.format(cal.n)} casts)`
+                  : ""
+              }, so this card shows only measured origins.`
+            : "The landing layer is off in this build, so this card shows only measured origins."} Spots: discs of {card.plan.radius_m} m found in every team's casts; the plan is a greedy round cover (stop at{" "}
+          {pct(card.plan.cover_target, 0)} or 3 spots). {card.mode === "scout"
+            ? `Held-out: each of our series is left out in turn; spots are found again without it, and our plan and the league's (every other team) are scored on it.`
+            : "Held-out: series split at random into 5 folds; each fold scored by a plan built on the other 4."} &ldquo;Covers&rdquo; means &ldquo;was the origin in&rdquo;; no causal
           claim.{" "}
           <button type="button" className="linkish" onClick={onCalibration}>
             See the calibration page
@@ -880,7 +889,7 @@ function ErrorState({ error }: { error: { status: number; detail: unknown } }) {
         <p className="eyebrow">landfall</p>
         <h1 className="headline">The local API returned an error</h1>
         <p>
-          {text ? `${text}. ` : ""}For a server error, the terminal running <code>make app-full</code> or <code>make demo</code> shows the traceback.
+          {text ? `${text}. ` : ""}For a status 500, the terminal running the app (<code>make app-full</code>, <code>make app</code>, <code>make demo</code> or <code>make demo-synthetic</code>) shows the traceback.
         </p>
         <p>
           <button type="button" className="print-btn" onClick={() => window.location.reload()}>
