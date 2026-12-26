@@ -106,7 +106,7 @@ degraded branch: origin spots only, no landing, no metres. Later phases built th
 The licensed GRID data was never committed here and never left the machine in any file. **Claude Code agents wrote and
 ran code that read the data; what they printed into their sessions was limited to aggregates** (counts, rates, sample
 sizes, fit metrics). That limit was a rule we set, not something a tool enforces; the repo is scanned for data files, but we did not audit the Claude Code session transcripts. The Junie tasks
-ran on synthetic fixtures and read no GRID file. Outside model reviewers were sent code, README or spec text, with the GRID figures withheld by a bundle script. One reviewer's file tools also read the unscrubbed README, screenshots of the app on real data and private working files; none of the raw or derived data files were reached. We have logged that for the licence check rather than hide it.
+ran on synthetic fixtures and read no GRID file. Outside model reviewers were sent code, README or spec text, with the GRID figures withheld by a bundle script. One reviewer's file tools also read the unscrubbed README, screenshots of the app on real data and private working files; none of the raw or derived data files were reached. Data sharing was on in that reviewer's tool when we checked later that day. We then switched on its no-training mode and blocked its access to our files. We have logged that for the licence check rather than hide it.
 
 ## What we did not do
 
