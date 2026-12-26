@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { placePins, segHitsCircle } from "./Chart";
+import { placePins, segHitsBox, segHitsCircle } from "./Chart";
 
 type B = { x0: number; y0: number; x1: number; y1: number };
 const boxOf = (c: { x: number; y: number }, p: { dx: number; dy: number; left: boolean }, w: number): B => {
@@ -32,4 +32,60 @@ describe("placePins", () => {
       }
     });
   }
+});
+
+describe("segHitsBox", () => {
+  const b = { x0: 10, y0: 10, x1: 20, y1: 20 };
+  it("finds a crossing, a segment inside, and a miss", () => {
+    expect(segHitsBox(0, 15, 30, 15, b)).toBe(true);
+    expect(segHitsBox(12, 12, 18, 18, b)).toBe(true);
+    expect(segHitsBox(0, 0, 30, 5, b)).toBe(false);
+    expect(segHitsBox(25, 0, 25, 30, b)).toBe(false);
+  });
+});
+
+describe("placePins (P4: data, controls and leaders)", () => {
+  const frame = { x0: 18, y0: 66, x1: 760, y1: 620 };
+  const ringR = 12;
+  const inBox = (p: { x: number; y: number }, b: B) => p.x > b.x0 && p.x < b.x1 && p.y > b.y0 && p.y < b.y1;
+
+  it("keeps a label off a dense cluster of cast points when a clear side exists", () => {
+    const c = { x: 400, y: 340 };
+    // a thick cloud up-left and up-right of the spot (where the first candidates sit), nothing below it
+    const pts: { x: number; y: number }[] = [];
+    for (let x = 180; x <= 640; x += 8) for (let y = 200; y <= 330; y += 8) pts.push({ x, y });
+    const [p] = placePins([c], [180], ringR, frame, [], pts);
+    const box = boxOf(c, p, 180);
+    expect(pts.filter((q) => inBox(q, box)).length).toBe(0);
+  });
+
+  it("never parks a pin under an HTML control laid over the chart (the Replay button)", () => {
+    const c = { x: 120, y: 150 };
+    const replay = { x0: 18, y0: 68, x1: 280, y1: 122 };
+    const [p] = placePins([c], [160], ringR, frame, [replay]);
+    expect(overlaps(boxOf(c, p, 160), replay)).toBe(false);
+  });
+
+  it("does not run a leader through a label already placed (an area label)", () => {
+    const c = { x: 400, y: 300 };
+    const area = { x0: 300, y0: 230, x1: 420, y1: 262 }; // sits where the first (up-left) candidate's leader would pass
+    const [p] = placePins([c], [120], ringR, frame, [area]);
+    const L = Math.hypot(p.dx, p.dy);
+    expect(segHitsBox(c.x + (p.dx / L) * ringR, c.y + (p.dy / L) * ringR, c.x + p.dx, c.y + p.dy, area)).toBe(false);
+  });
+
+  it("keeps a later label off an earlier pin's leader", () => {
+    const centres = [{ x: 380, y: 300 }, { x: 420, y: 330 }, { x: 395, y: 360 }];
+    const w = [200, 200, 200];
+    const out = placePins(centres, w, ringR, frame);
+    out.forEach((p, i) => {
+      const box = boxOf(centres[i], p, w[i]);
+      out.forEach((q, j) => {
+        if (j >= i) return;
+        const L = Math.hypot(q.dx, q.dy);
+        const c = centres[j];
+        expect(segHitsBox(c.x + (q.dx / L) * ringR, c.y + (q.dy / L) * ringR, c.x + q.dx, c.y + q.dy, box)).toBe(false);
+      });
+    });
+  });
 });

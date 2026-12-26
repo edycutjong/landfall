@@ -46,17 +46,46 @@ function overlap(a: Box, b: Box): number {
   return w > 0 && h > 0 ? w * h : 0;
 }
 
+/** Does the segment (x0,y0)-(x1,y1) cross the box (Liang-Barsky clip)? */
+export function segHitsBox(x0: number, y0: number, x1: number, y1: number, b: Box): boolean {
+  let t0 = 0;
+  let t1 = 1;
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const edges: [number, number][] = [
+    [-dx, x0 - b.x0],
+    [dx, b.x1 - x0],
+    [-dy, y0 - b.y0],
+    [dy, b.y1 - y0],
+  ];
+  for (const [p, q] of edges) {
+    if (p === 0) {
+      if (q < 0) return false;
+      continue;
+    }
+    const r = q / p;
+    if (p < 0) t0 = Math.max(t0, r);
+    else t1 = Math.min(t1, r);
+    if (t0 > t1) return false;
+  }
+  return true;
+}
+
 /** Place each spot's pin + sounding (in plan order) at the candidate with the least collision: overlap area with labels
- * already placed, with other spots' rings and with its own ring, plus a heavy cost for a leader through another ring.
- * A candidate outside ``frame`` is used only if nothing fits inside. Returns the pin offset and the sounding side. */
+ * already placed, with other spots' rings and with its own ring, a heavy cost for a leader through another ring, a label
+ * box or another pin's leader, and a cost per data point the label would cover (the casts are the evidence; a label
+ * parked on them hides it). A candidate outside ``frame`` is used only if nothing fits inside. Returns the pin offset
+ * and the sounding side. */
 export function placePins(
   centres: { x: number; y: number }[],
   labelW: number[],
   ringR: number,
   frame: Box = { x0: -1e9, y0: -1e9, x1: 1e9, y1: 1e9 },
   obstacles: Box[] = [],
+  points: { x: number; y: number }[] = [],
 ): { dx: number; dy: number; left: boolean }[] {
   const placed: Box[] = [...obstacles];
+  const leaders: [number, number, number, number][] = [];
   const rings: Box[] = centres.map((c) => ({ x0: c.x - ringR, y0: c.y - ringR, x1: c.x + ringR, y1: c.y + ringR }));
   const out: { dx: number; dy: number; left: boolean }[] = [];
   const angles = [-45, -135, 45, 135, -90, 90, 0, 180, -20, -160, 20, 160, -65, -115, 65, 115];
@@ -75,14 +104,29 @@ export function placePins(
           : { x0: px0 - 16, y0: c.y + dy - 16, x1: px0 + 16 + labelW[i], y1: c.y + dy + 16 };
         const inside = box.x0 >= frame.x0 && box.x1 <= frame.x1 && box.y0 >= frame.y0 && box.y1 <= frame.y1;
         const crosses = centres.filter((o, j) => j !== i && segHitsCircle(c.x, c.y, c.x + dx, c.y + dy, o.x, o.y, ringR + 3)).length;
-        let cost = crosses * 1e6 + gi * 10 + (inside ? 0 : 1e9);
-        for (const b of placed) cost += overlap(b, box) * 20;
+        // the leader runs from the ring's edge to the badge; it must not strike a label already placed (incl. area labels)
+        const ux = dx / dist;
+        const uy = dy / dist;
+        const lx0 = c.x + ux * ringR;
+        const ly0 = c.y + uy * ringR;
+        const strikes = placed.filter((b) => segHitsBox(lx0, ly0, c.x + dx - ux * 15, c.y + dy - uy * 15, b)).length;
+        const overLeader = leaders.filter(([a0, b0, a1, b1]) => segHitsBox(a0, b0, a1, b1, box)).length;
+        let cover = 0;
+        for (const p of points) if (p.x > box.x0 && p.x < box.x1 && p.y > box.y0 && p.y < box.y1) cover += 1;
+        // order of costs: off the frame > a leader through a ring > a label over a label > a leader through a label > hiding data (capped, so a
+        // dense map never pushes a label to the far end of a long leader) > a longer leader
+        let cost = crosses * 1e6 + (strikes + overLeader) * 2e5 + gi * 1500 + (inside ? 0 : 1e9) + Math.min(cover * 30, 6000);
+        // a label box over another label (a pin's, a landmark's, a control's) hides text: worse than a leader through a
+        // label, ramped so a 1-2 px graze is not treated like a badge sitting on a word
+        for (const b of placed) { const o = overlap(b, box); cost += Math.min(1, o / 240) * 4e5 + o * 20; }
         rings.forEach((b, j) => { cost += overlap(b, box) * (j === i ? 4 : 8); });
         if (!best || cost < best.cost) best = { dx, dy, left, box, cost };
       }
     });
     const b = best!;
     placed.push(b.box);
+    const L = Math.hypot(b.dx, b.dy) || 1;
+    leaders.push([c.x + (b.dx / L) * ringR, c.y + (b.dy / L) * ringR, c.x + b.dx, c.y + b.dy]);
     out.push({ dx: b.dx, dy: b.dy, left: b.left });
   });
   return out;
@@ -374,12 +418,35 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
       }
     }
   }
-  const pins = placePins(
-    card.spots.map((sp) => ({ x: px(sp.x), y: py(sp.y) })),
-    card.spots.map((_, i) => soundingFor(i).length * 12 + 70),
-    ringR,
-    { x0: 18, y0: top - 8, x1: size.w - loupeW - 14, y1: size.h - keyH - bandH - 14 },
-    areaLabels.map((a) => a.box),
+  // the HTML controls laid over the plate (Replay top-left, zoom top-right of the map area) are obstacles too: a pin
+  // under a button cannot be read or clicked
+  const controlBoxes: Box[] = [{ x0: 18, y0: 68, x1: 280, y1: 122 }];
+  if (size.w >= 640) {
+    const zx1 = size.w - loupeW - 22;
+    const zy0 = size.w < 900 ? 80 : 22;
+    controlBoxes.push({ x0: zx1 - 52, y0: zy0, x1: zx1 + 4, y1: zy0 + 150 });
+  }
+  const castPts = useMemo(() => {
+    const { x, y } = card.casts;
+    const pts: { x: number; y: number }[] = [];
+    for (let j = 0; j < x.length; j++) pts.push({ x: px(x[j]), y: py(y[j]) });
+    return pts;
+  }, [card, px, py]);
+  const showSoundings = mode !== "row"; // a phone's loupe row already prints each spot's count; the map keeps the numbered pins
+  // placement depends on geometry only (never on the reveal clock), so it is computed once per scope/size/zoom, not per frame
+  const obstacleKey = [...areaLabels.map((a) => a.box), ...controlBoxes].map((b) => `${Math.round(b.x0)},${Math.round(b.y0)},${Math.round(b.x1)},${Math.round(b.y1)}`).join(";");
+  const pins = useMemo(
+    () =>
+      placePins(
+        card.spots.map((sp) => ({ x: px(sp.x), y: py(sp.y) })),
+        card.spots.map((_, i) => (showSoundings ? soundingFor(i).length * 12 + 70 : 0)),
+        ringR,
+        { x0: 18, y0: top - 8, x1: size.w - loupeW - 14, y1: size.h - keyH - bandH - 14 },
+        [...areaLabels.map((a) => a.box), ...controlBoxes],
+        castPts,
+      ),
+    // obstacleKey stands for the area-label and control boxes (fresh arrays each render)
+    [card, px, py, ringR, showSoundings, top, size.w, size.h, loupeW, keyH, bandH, obstacleKey, castPts],
   );
 
   const barMin = size.w < 640 ? 40 : 70; // px; a phone gets the shorter bar so it fits beside the area labels
@@ -436,6 +503,11 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="7" result="n" />
             <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" />
           </filter>
+          {/* a paper slip under each pin's sounding, sized to the text's own box: map marks never show through it */}
+          <filter id="plate" x="-0.05" y="-0.14" width="1.1" height="1.28">
+            <feFlood floodColor="#F6F1E3" floodOpacity="0.92" />
+            <feComposite in="SourceGraphic" operator="over" />
+          </filter>
           {card.spots.map((sp, i) => {
             const L = loupeAt(i);
             return (
@@ -473,6 +545,30 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
 
         {/* data-derived landmarks: groups of spike plants, numbered by plant count (no site letters are guessed);
             drawn over the wedges, nudged apart when two groups sit close */}
+        {/* pin leaders run under the landmark labels: where a leader has to cross one, it passes behind the label's paper
+            halo instead of striking through the words (the badge and its label stay on top, in the spot group) */}
+        {card.spots.map((sp, i) => {
+          const cx = px(sp.x);
+          const cy = py(sp.y);
+          const pl = pins[i];
+          const len = Math.hypot(pl.dx, pl.dy) || 1;
+          const pinP = reduced ? 1 : easeOutBack((elapsed - CLOCK_MS - 260 - i * 140) / 420);
+          const dim = active != null && active !== sp.rank;
+          return (
+            <line
+              key={`ld${sp.rank}`}
+              x1={cx + (pl.dx / len) * ringR}
+              y1={cy + (pl.dy / len) * ringR}
+              x2={cx + pl.dx}
+              y2={cy + pl.dy}
+              stroke={C.after}
+              strokeWidth={1.2}
+              style={{ opacity: clamp01(pinP) * (dim ? 0.4 : 1) }}
+              pointerEvents="none"
+            />
+          );
+        })}
+
         {areaLabels.map((a) => (
           <text key={`pa${a.id}`} className="area-label" x={a.x} y={a.y} textAnchor="middle">
             plant area {a.id}
@@ -555,7 +651,6 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
           const on = active === sp.rank;
           const dim = active != null && !on;
           const pl = pins[i];
-          const len = Math.hypot(pl.dx, pl.dy) || 1;
           return (
             <g
               key={`s${sp.rank}`}
@@ -563,7 +658,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
               tabIndex={0}
               role="button"
               aria-pressed={selected === sp.rank}
-              aria-label={`Spot ${sp.rank + 1}: origin in ${sp.n_rounds} rounds across ${sp.n_series} series${card.focus ? `; ${card.focus.label}: ${soundingFor(i)} rounds` : ""}`}
+              aria-label={`${sp.rank + 1}${showSoundings ? ` ${soundingFor(i)} rounds` : ""}. Spot ${sp.rank + 1}: origin in ${sp.n_rounds} rounds across ${sp.n_series} series${card.focus ? `; ${card.focus.label} threw from it in ${card.focus.per_spot[i]} of its ${card.focus.n_rounds} rounds` : ""}`}
               className={`spot${on ? " is-active" : ""}`}
               style={{ opacity: dim ? 0.4 : 1 }}
               onPointerEnter={() => onHover(sp.rank)}
@@ -612,16 +707,19 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
                   <line x1={cx} y1={cy - 5} x2={cx} y2={cy + 5} />
                 </g>
               )}
-              <line x1={cx + (pl.dx / len) * ringR} y1={cy + (pl.dy / len) * ringR} x2={cx + pl.dx} y2={cy + pl.dy} stroke={C.after} strokeWidth={1.2} style={{ opacity: clamp01(pinP) }} />
               <g style={{ opacity: clamp01(pinP) }} transform={`translate(${cx + pl.dx} ${cy + pl.dy}) scale(${Math.max(0.01, pinP)})`}>
                 <circle r={15} fill={C.after} />
+                {/* WCAG 2.5.3 (label in name): axe joins sibling elements with no separator and trims each, so the spaces
+                    between the visible words are text nodes at the level where the elements meet (SVG never paints them) */}
                 <text className="pin-num" textAnchor="middle" dy="0.36em" fill="#FBF7EC">
                   {sp.rank + 1}
                 </text>
-                <text className="sounding" x={pl.left ? -23 : 23} textAnchor={pl.left ? "end" : "start"} dy="0.34em" fill={C.ink}>
-                  {soundingFor(i)}
-                  <tspan className="sounding-unit"> rounds</tspan>
-                </text>
+                {showSoundings && " "}
+                {showSoundings && (
+                  <text className="sounding" x={pl.left ? -23 : 23} textAnchor={pl.left ? "end" : "start"} dy="0.34em" fill={C.ink} filter="url(#plate)">
+                    {soundingFor(i)} <tspan className="sounding-unit">rounds</tspan>
+                  </text>
+                )}
               </g>
             </g>
           );
@@ -646,6 +744,9 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
           const timeShort = sp.t_q1 != null && sp.t_q3 != null ? `${cellW < 150 ? "" : "50% in "}${halfRange(sp.t_q1, sp.t_q3)} s` : "";
           const timeTxt = timeShort ? `${timeShort} ${refShort}` : "";
           const aimTxt = sp.lineup ? `lineup ±${sp.aim_spread_deg?.toFixed(0)}°` : sp.aim_spread_deg != null ? `aim ±${sp.aim_spread_deg.toFixed(0)}°` : `spread ${sp.spread_m?.toFixed(1)} m`;
+          // the accessible name starts with the visible words in DOM order (WCAG 2.5.3); the spaces between them are text
+          // nodes where the elements meet (see the pin above)
+          const shownTxt = (below ? [`${soundingFor(i, false)} rds`, timeShort, !wideL && rowAim ? aimTxt : ""] : [`${soundingFor(i, false)} rds`, timeShort, timeShort ? refShort : "", aimTxt]).filter(Boolean).join(" ");
           return (
             <g
               key={`l${sp.rank}`}
@@ -654,7 +755,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
               tabIndex={0}
               role="button"
               aria-pressed={pinned}
-              aria-label={`Spot ${sp.rank + 1} close-up: ${soundingFor(i)} rounds, ${timeTxt}, ${aimTxt}`}
+              aria-label={`${sp.rank + 1} ${shownTxt}. Spot ${sp.rank + 1} close-up${card.focus ? `: ${card.focus.label}, ${soundingFor(i, false)} rounds` : ""}${timeTxt ? `, ${timeTxt}` : ""}`}
               onPointerEnter={() => onHover(sp.rank)}
               onPointerLeave={() => onHover(null)}
               onFocus={() => onHover(sp.rank)}
@@ -703,16 +804,16 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
                 <text x={lx - R * 0.72} y={ly - R * 0.72} dy="0.36em" textAnchor="middle" className="pin-num" fill="#FBF7EC">
                   {sp.rank + 1}
                 </text>
-              </g>
+              </g>{" "}
               {below ? (
                 <g className="loupe-text" transform={`translate(${lx} ${ly + R + 26})`}>
                   <text className="loupe-n" textAnchor="middle">
-                    {soundingFor(i, false)}
-                    <tspan className="sounding-unit"> rds</tspan>
-                  </text>
+                    {soundingFor(i, false)} <tspan className="sounding-unit">rds</tspan>
+                  </text>{" "}
                   <text className="loupe-meta" textAnchor="middle" y={22}>
                     {timeShort}
                   </text>
+                  {!wideL && rowAim && " "}
                   {!wideL && rowAim && (
                     <text className="loupe-meta" textAnchor="middle" y={44}>
                       {aimTxt}
@@ -722,15 +823,14 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
               ) : (
                 <g className="loupe-text" transform={`translate(${lx - R - 16} ${ly})`}>
                   <text className="loupe-n" textAnchor="end" y={-14}>
-                    {soundingFor(i, false)}
-                    <tspan className="sounding-unit"> rds</tspan>
-                  </text>
+                    {soundingFor(i, false)} <tspan className="sounding-unit">rds</tspan>
+                  </text>{" "}
                   <text className="loupe-meta" textAnchor="end" y={12}>
                     {timeShort}
-                  </text>
+                  </text>{" "}
                   <text className="loupe-meta" textAnchor="end" y={34}>
                     {timeShort ? refShort : ""}
-                  </text>
+                  </text>{" "}
                   <text className="loupe-meta" textAnchor="end" y={56}>
                     {aimTxt}
                   </text>
