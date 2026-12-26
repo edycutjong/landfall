@@ -19,6 +19,9 @@ const C = {
   before: "#2B5C7E",
   after: "#B2321B",
   rule: "#BDB49B",
+  // one step darker than the paper rule: the walkable silhouette has to read on a projector and in a thumbnail (P4 M13)
+  wall: "#A99F83",
+  floor: "#E0E0CA",
 };
 
 interface Box {
@@ -84,12 +87,41 @@ export function placePins(
   obstacles: Box[] = [],
   points: { x: number; y: number }[] = [],
 ): { dx: number; dy: number; left: boolean }[] {
+  // greedy in a given order; with up to 4 spots every order is tried and the cheapest total kept (a pin placed early
+  // can otherwise take the only slot that keeps a later pin's leader off its label)
+  const orders: number[][] = [];
+  const idx = centres.map((_, i) => i);
+  const permute = (rest: number[], acc: number[]) => {
+    if (!rest.length) orders.push(acc);
+    else rest.forEach((r, k) => permute([...rest.slice(0, k), ...rest.slice(k + 1)], [...acc, r]));
+  };
+  if (centres.length <= 4) permute(idx, []);
+  else orders.push(idx);
+  let bestRun: { out: { dx: number; dy: number; left: boolean }[]; total: number } | null = null;
+  for (const order of orders) {
+    const run = placeInOrder(order, centres, labelW, ringR, frame, obstacles, points);
+    if (!bestRun || run.total < bestRun.total - 1e-6) bestRun = run;
+  }
+  return bestRun ? bestRun.out : [];
+}
+
+function placeInOrder(
+  order: number[],
+  centres: { x: number; y: number }[],
+  labelW: number[],
+  ringR: number,
+  frame: Box,
+  obstacles: Box[],
+  points: { x: number; y: number }[],
+): { out: { dx: number; dy: number; left: boolean }[]; total: number } {
   const placed: Box[] = [...obstacles];
   const leaders: [number, number, number, number][] = [];
   const rings: Box[] = centres.map((c) => ({ x0: c.x - ringR, y0: c.y - ringR, x1: c.x + ringR, y1: c.y + ringR }));
-  const out: { dx: number; dy: number; left: boolean }[] = [];
+  const out: { dx: number; dy: number; left: boolean }[] = centres.map(() => ({ dx: 0, dy: 0, left: false }));
+  let total = 0;
   const angles = [-45, -135, 45, 135, -90, 90, 0, 180, -20, -160, 20, 160, -65, -115, 65, 115];
-  centres.forEach((c, i) => {
+  order.forEach((i) => {
+    const c = centres[i];
     let best: { dx: number; dy: number; left: boolean; box: Box; cost: number } | null = null;
     [26, 48, 74, 104, 140].forEach((gap, gi) => {
       const dist = ringR + gap;
@@ -111,6 +143,8 @@ export function placePins(
         const ly0 = c.y + uy * ringR;
         const strikes = placed.filter((b) => segHitsBox(lx0, ly0, c.x + dx - ux * 15, c.y + dy - uy * 15, b)).length;
         const overLeader = leaders.filter(([a0, b0, a1, b1]) => segHitsBox(a0, b0, a1, b1, box)).length;
+        // this pin's leader through a pin label placed earlier is counted in strikes; its own label over an earlier
+        // leader in overLeader, so the order search sees both directions
         let cover = 0;
         for (const p of points) if (p.x > box.x0 && p.x < box.x1 && p.y > box.y0 && p.y < box.y1) cover += 1;
         // order of costs: off the frame > a leader through a ring > a label over a label > a leader through a label > hiding data (capped, so a
@@ -125,9 +159,74 @@ export function placePins(
     });
     const b = best!;
     placed.push(b.box);
+    total += b.cost;
     const L = Math.hypot(b.dx, b.dy) || 1;
     leaders.push([c.x + (b.dx / L) * ringR, c.y + (b.dy / L) * ringR, c.x + b.dx, c.y + b.dy]);
-    out.push({ dx: b.dx, dy: b.dy, left: b.left });
+    out[i] = { dx: b.dx, dy: b.dy, left: b.left };
+  });
+  return { out, total };
+}
+
+export interface AreaLabel {
+  id: number;
+  x: number;
+  y: number;
+  /** the plant area's own position (the label sits at x, y = ay + an offset) */
+  ay: number;
+  box: Box;
+}
+
+/** Landmark labels yield to the pins. Pins are placed with the landmark labels as obstacles, but in a dense corner the
+ * cheapest pin can still run its leader through "plant area N" or park its count on it; that label then moves to the
+ * nearest slot (within ~110 px of its area) that no leader, pin label, ring, scale bar or other landmark label touches. It stays
+ * where it was when no slot is free. The pins are the answer; the landmark is context. */
+export function yieldAreaLabels(
+  labels: AreaLabel[],
+  pins: { dx: number; dy: number; left: boolean }[],
+  centres: { x: number; y: number }[],
+  labelW: number[],
+  ringR: number,
+  frame: Box,
+  fixed: Box[] = [],
+): AreaLabel[] {
+  const segs: [number, number, number, number][] = [];
+  const boxes: Box[] = [];
+  const rings: Box[] = centres.map((c) => ({ x0: c.x - ringR - 4, y0: c.y - ringR - 4, x1: c.x + ringR + 4, y1: c.y + ringR + 4 }));
+  pins.forEach((pl, i) => {
+    const c = centres[i];
+    const L = Math.hypot(pl.dx, pl.dy) || 1;
+    const ux = pl.dx / L;
+    const uy = pl.dy / L;
+    segs.push([c.x + ux * ringR, c.y + uy * ringR, c.x + pl.dx - ux * 15, c.y + pl.dy - uy * 15]);
+    const bx = c.x + pl.dx;
+    const by = c.y + pl.dy;
+    const w = labelW[i] ?? 0;
+    boxes.push(pl.left ? { x0: bx - 16 - w, y0: by - 16, x1: bx + 16, y1: by + 16 } : { x0: bx - 16, y0: by - 16, x1: bx + 16 + w, y1: by + 16 });
+  });
+  const clash = (b: Box) =>
+    segs.some(([a0, b0, a1, b1]) => segHitsBox(a0, b0, a1, b1, b)) || boxes.some((o) => hit(o, b)) || rings.some((r) => hit(r, b)) || fixed.some((f) => hit(f, b));
+  const inFrame = (b: Box) => b.x0 >= frame.x0 && b.x1 <= frame.x1 && b.y0 >= frame.y0 && b.y1 <= frame.y1;
+  const cands: [number, number][] = [];
+  for (const dy of [34, -26, 58, -50, 82, -74, 106]) for (const dx of [0, -48, 48, -96, 96]) cands.push([dx, dy]);
+  cands.sort((a, b) => Math.hypot(a[0], a[1]) - Math.hypot(b[0], b[1]));
+  const out: AreaLabel[] = [];
+  labels.forEach((a, i) => {
+    const others = [...out.map((o) => o.box), ...labels.slice(i + 1).map((o) => o.box)];
+    if (!clash(a.box)) {
+      out.push(a);
+      return;
+    }
+    const halfW = (a.box.x1 - a.box.x0) / 2;
+    const cx = (a.box.x0 + a.box.x1) / 2;
+    for (const [dx, dy] of cands) {
+      const y = a.ay + dy;
+      const box = { x0: cx + dx - halfW, y0: y - 18, x1: cx + dx + halfW, y1: y + 6 };
+      if (!clash(box) && inFrame(box) && !others.some((o) => hit(o, box))) {
+        out.push({ ...a, x: cx + dx, y, box });
+        return;
+      }
+    }
+    out.push(a);
   });
   return out;
 }
@@ -184,7 +283,8 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
   const loupeW = !wideL ? 0 : mode === "wide" ? 300 : 210;
   const keyTwo = size.w < 900; // the opponent key entry wraps to its own row (reserved always, so the map never jumps)
   const keyH = size.w >= 640 ? (keyTwo ? 64 : 40) : 0;
-  const top = 74;
+  // phones reserve a band under the header for the Replay pill (M12): it never sits on the map
+  const top = size.w < 640 ? 122 : 74;
   const Rn = Math.max(34, Math.min(62, (size.w - 40) / Math.max(1, K) / 2 - 14));
   const rowAim = (size.w - 40) / Math.max(1, K) >= 150;
   const bandH = !wideL && K > 0 ? 2 * Rn + 24 + 6 + 26 + 22 + (rowAim ? 22 : 0) + 22 : 0; // +10 px keeps the times clear of the frame
@@ -244,13 +344,13 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
     g.clearRect(0, 0, size.w, size.h);
     const cell = base.cell_cm * s;
     const { ix, iy, v } = base.cells;
-    g.fillStyle = C.rule;
+    g.fillStyle = C.wall;
     for (let i = 0; i < ix.length; i++) g.fillRect(px(ix[i] * base.cell_cm) - 1.1, py((iy[i] + 1) * base.cell_cm) - 1.1, cell + 2.2, cell + 2.2);
-    g.fillStyle = "#E4E3D0";
+    g.fillStyle = C.floor;
     for (let i = 0; i < ix.length; i++) g.fillRect(px(ix[i] * base.cell_cm), py((iy[i] + 1) * base.cell_cm), cell + 0.6, cell + 0.6);
     g.fillStyle = C.shoal;
     for (let i = 0; i < ix.length; i++) {
-      g.globalAlpha = 0.25 + 0.75 * (v[i] / 255);
+      g.globalAlpha = 0.38 + 0.62 * (v[i] / 255);
       g.fillRect(px(ix[i] * base.cell_cm), py((iy[i] + 1) * base.cell_cm), cell + 0.6, cell + 0.6);
     }
     g.globalAlpha = 0.5;
@@ -314,7 +414,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
         if (age < 0) continue;
         const pop = easeOutBack(age / 260);
         const inPlan = spot[i] >= 0;
-        let alpha = inPlan ? 0.5 : 0.5 - 0.32 * settle;
+        let alpha = inPlan ? 0.58 : 0.58 - 0.34 * settle;
         if (inPlan && active != null && spot[i] !== active) alpha = 0.22;
         if (focus && !isTeam) alpha *= 0.5;
         g.globalAlpha = Math.max(0, alpha);
@@ -397,11 +497,14 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
   const refWord = card.scope.phase === "post" ? "after the plant" : "after round start";
   const refShort = card.scope.phase === "post" ? "after plant" : "after start";
   const focusShort = card.focus ? card.focus.label.replace(/^Opponent /, "Opp. ") : "";
-  // map pins name the team ("Opp. C: 2 of 21"); the narrow loupe captions keep just the count
-  const soundingFor = (i: number, named = true) =>
-    card.focus ? `${named ? `${focusShort}: ` : ""}${card.focus.per_spot[i]} of ${card.focus.n_rounds}` : nf.format(card.spots[i].n_rounds);
+  // every count carries its denominator ("2 of 21 rds": the overlaid team's rounds; else the plan's own rounds). The chart
+  // header names the overlaid team, so no team prefix. A phone's loupe cell is ~110 px wide: a long count drops to a
+  // smaller size there and in the wide column (the ledger repeats every "x of n").
+  const soundingFor = (i: number) =>
+    card.focus ? `${card.focus.per_spot[i]} of ${card.focus.n_rounds}` : `${nf.format(card.spots[i].n_rounds)} of ${nf.format(card.plan.n_rounds)}`;
+  const longCount = (i: number) => mode !== "col" && soundingFor(i).length > 7;
 
-  const areaLabels: { id: number; x: number; y: number; box: Box }[] = [];
+  const areaLabels: AreaLabel[] = [];
   // a landmark label avoids the spot rings when any slot is free (dy 82 is the fallback, taken even if it overlaps): the rings are the answer
   const ringBoxes: Box[] = card.spots.map((sp) => {
     const r = ringR + 6;
@@ -413,14 +516,20 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
       const y = py(a.y) + dy;
       const box = { x0: x - 62, y0: y - 18, x1: x + 62, y1: y + 6 };
       if (dy === 82 || (!areaLabels.some((o) => hit(o.box, box)) && !ringBoxes.some((r) => hit(r, box)))) {
-        areaLabels.push({ id: a.id, x, y, box });
+        areaLabels.push({ id: a.id, x, y, ay: py(a.y), box });
         break;
       }
     }
   }
   // the HTML controls laid over the plate (Replay top-left, zoom top-right of the map area) are obstacles too: a pin
   // under a button cannot be read or clicked
-  const controlBoxes: Box[] = [{ x0: 18, y0: 68, x1: 280, y1: 122 }];
+  const barMin = size.w < 640 ? 40 : 70; // px; a phone gets the shorter bar so it fits beside the area labels
+  const barM = s * 1000 >= barMin ? 10 : s * 2000 >= barMin ? 20 : 50;
+  const barPx = barM * 100 * s;
+  const barX = size.w < 640 ? 24 : size.w - loupeW - 34 - barPx;
+  const barY = size.h - keyH - bandH - 22;
+  // the scale bar (with its "0" and "N m" above it) is an obstacle like the controls
+  const controlBoxes: Box[] = [{ x0: 18, y0: 68, x1: 280, y1: 122 }, { x0: barX - 6, y0: barY - 30, x1: barX + barPx + 6, y1: barY + 8 }];
   if (size.w >= 640) {
     const zx1 = size.w - loupeW - 22;
     const zy0 = size.w < 900 ? 80 : 22;
@@ -439,7 +548,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
     () =>
       placePins(
         card.spots.map((sp) => ({ x: px(sp.x), y: py(sp.y) })),
-        card.spots.map((_, i) => (showSoundings ? soundingFor(i).length * 12 + 70 : 0)),
+        card.spots.map((_, i) => (showSoundings ? soundingFor(i).length * 10.5 + 52 : 0)),
         ringR,
         { x0: 18, y0: top - 8, x1: size.w - loupeW - 14, y1: size.h - keyH - bandH - 14 },
         [...areaLabels.map((a) => a.box), ...controlBoxes],
@@ -449,9 +558,15 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
     [card, px, py, ringR, showSoundings, top, size.w, size.h, loupeW, keyH, bandH, obstacleKey, castPts],
   );
 
-  const barMin = size.w < 640 ? 40 : 70; // px; a phone gets the shorter bar so it fits beside the area labels
-  const barM = s * 1000 >= barMin ? 10 : s * 2000 >= barMin ? 20 : 50;
-  const barPx = barM * 100 * s;
+  const areaShown = yieldAreaLabels(
+    areaLabels,
+    pins,
+    card.spots.map((sp) => ({ x: px(sp.x), y: py(sp.y) })),
+    card.spots.map((_, i) => (showSoundings ? soundingFor(i).length * 10.5 + 52 : 0)),
+    ringR,
+    { x0: 18, y0: top - 8, x1: size.w - loupeW - 14, y1: size.h - keyH - bandH - 14 },
+    [{ x0: barX - 6, y0: barY - 30, x1: barX + barPx + 6, y1: barY + 8 }],
+  );
 
   // loupe slots: a margin column (wide) or a row under the map (narrow)
   const slotTop = top + 18;
@@ -569,7 +684,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
           );
         })}
 
-        {areaLabels.map((a) => (
+        {areaShown.map((a) => (
           <text key={`pa${a.id}`} className="area-label" x={a.x} y={a.y} textAnchor="middle">
             plant area {a.id}
           </text>
@@ -658,7 +773,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
               tabIndex={0}
               role="button"
               aria-pressed={selected === sp.rank}
-              aria-label={`${sp.rank + 1}${showSoundings ? ` ${soundingFor(i)} rounds` : ""}. Spot ${sp.rank + 1}: origin in ${sp.n_rounds} rounds across ${sp.n_series} series${card.focus ? `; ${card.focus.label} threw from it in ${card.focus.per_spot[i]} of its ${card.focus.n_rounds} rounds` : ""}`}
+              aria-label={`${sp.rank + 1}${showSoundings ? ` ${soundingFor(i)} rds` : ""}. Spot ${sp.rank + 1}: origin in ${sp.n_rounds} rounds across ${sp.n_series} series${card.focus ? `; ${card.focus.label} threw from it in ${card.focus.per_spot[i]} of its ${card.focus.n_rounds} rounds` : ""}`}
               className={`spot${on ? " is-active" : ""}`}
               style={{ opacity: dim ? 0.4 : 1 }}
               onPointerEnter={() => onHover(sp.rank)}
@@ -717,7 +832,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
                 {showSoundings && " "}
                 {showSoundings && (
                   <text className="sounding" x={pl.left ? -23 : 23} textAnchor={pl.left ? "end" : "start"} dy="0.34em" fill={C.ink} filter="url(#plate)">
-                    {soundingFor(i)} <tspan className="sounding-unit">rounds</tspan>
+                    {soundingFor(i)} <tspan className="sounding-unit">rds</tspan>
                   </text>
                 )}
               </g>
@@ -743,10 +858,15 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
           const cellW = mode === "row" ? (size.w - 40) / Math.max(1, K) : loupeW;
           const timeShort = sp.t_q1 != null && sp.t_q3 != null ? `${cellW < 150 ? "" : "50% in "}${halfRange(sp.t_q1, sp.t_q3)} s` : "";
           const timeTxt = timeShort ? `${timeShort} ${refShort}` : "";
-          const aimTxt = sp.lineup ? `lineup ±${sp.aim_spread_deg?.toFixed(0)}°` : sp.aim_spread_deg != null ? `aim ±${sp.aim_spread_deg.toFixed(0)}°` : `spread ${sp.spread_m?.toFixed(1)} m`;
+          // the column layout has no strip caption, so its time line carries its own reference ("after plant")
+          const timeBelow = wideL && timeShort ? timeTxt : timeShort;
+          // a spread that rounds to 0° reads as "<1°" (a "±0°" looked like a bug)
+          const deg = (d: number) => (d < 0.5 ? "<1°" : `±${d.toFixed(0)}°`);
+          const aimTxt =
+            sp.aim_spread_deg != null ? `${sp.lineup ? "lineup" : "aim"} ${deg(sp.aim_spread_deg)}` : sp.lineup ? "lineup" : `spread ${sp.spread_m?.toFixed(1)} m`;
           // the accessible name starts with the visible words in DOM order (WCAG 2.5.3); the spaces between them are text
           // nodes where the elements meet (see the pin above)
-          const shownTxt = (below ? [`${soundingFor(i, false)} rds`, timeShort, !wideL && rowAim ? aimTxt : ""] : [`${soundingFor(i, false)} rds`, timeShort, timeShort ? refShort : "", aimTxt]).filter(Boolean).join(" ");
+          const shownTxt = (below ? [`${soundingFor(i)} rds`, timeBelow, !wideL && rowAim ? aimTxt : ""] : [`${soundingFor(i)} rds`, timeShort, timeShort ? refShort : "", aimTxt]).filter(Boolean).join(" ");
           return (
             <g
               key={`l${sp.rank}`}
@@ -755,7 +875,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
               tabIndex={0}
               role="button"
               aria-pressed={pinned}
-              aria-label={`${sp.rank + 1} ${shownTxt}. Spot ${sp.rank + 1} close-up${card.focus ? `: ${card.focus.label}, ${soundingFor(i, false)} rounds` : ""}${timeTxt ? `, ${timeTxt}` : ""}`}
+              aria-label={`${sp.rank + 1} ${shownTxt}. Spot ${sp.rank + 1} close-up${card.focus ? `: ${card.focus.label}, ${soundingFor(i)} rounds` : ""}${timeTxt ? `, ${timeTxt}` : ""}`}
               onPointerEnter={() => onHover(sp.rank)}
               onPointerLeave={() => onHover(null)}
               onFocus={() => onHover(sp.rank)}
@@ -798,8 +918,8 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
                   ))}
                   <circle cx={lx} cy={ly} r={card.plan.radius_m * 100 * k} fill="none" stroke={C.after} strokeWidth={2.4} filter="url(#ink)" />
                 </g>
-                <circle cx={lx} cy={ly} r={R} fill="none" stroke={C.ink} strokeWidth={on || pinned ? 2.2 : 1.4} />
-                <circle cx={lx} cy={ly} r={R + 4} fill="none" stroke={pinned ? C.after : C.rule} strokeWidth={pinned ? 1.4 : 0.8} strokeDasharray={pinned ? "2 3" : undefined} />
+                <circle className="loupe-frame" cx={lx} cy={ly} r={R} fill="none" stroke={C.ink} strokeWidth={on || pinned ? 2.2 : 1.4} />
+                <circle className="loupe-halo" cx={lx} cy={ly} r={R + 4} fill="none" stroke={pinned ? C.after : C.rule} strokeWidth={pinned ? 1.4 : 0.8} strokeDasharray={pinned ? "2 3" : undefined} />
                 <circle cx={lx - R * 0.72} cy={ly - R * 0.72} r={14} fill={C.after} />
                 <text x={lx - R * 0.72} y={ly - R * 0.72} dy="0.36em" textAnchor="middle" className="pin-num" fill="#FBF7EC">
                   {sp.rank + 1}
@@ -807,11 +927,11 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
               </g>{" "}
               {below ? (
                 <g className="loupe-text" transform={`translate(${lx} ${ly + R + 26})`}>
-                  <text className="loupe-n" textAnchor="middle">
-                    {soundingFor(i, false)} <tspan className="sounding-unit">rds</tspan>
+                  <text className={`loupe-n${longCount(i) ? " is-long" : ""}`} textAnchor="middle">
+                    {soundingFor(i)} <tspan className="sounding-unit">rds</tspan>
                   </text>{" "}
-                  <text className="loupe-meta" textAnchor="middle" y={22}>
-                    {timeShort}
+                  <text className={`loupe-meta${mode === "col" && timeBelow.length > 24 ? " is-long" : ""}`} textAnchor="middle" y={22}>
+                    {timeBelow}
                   </text>
                   {!wideL && rowAim && " "}
                   {!wideL && rowAim && (
@@ -822,8 +942,8 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
                 </g>
               ) : (
                 <g className="loupe-text" transform={`translate(${lx - R - 16} ${ly})`}>
-                  <text className="loupe-n" textAnchor="end" y={-14}>
-                    {soundingFor(i, false)} <tspan className="sounding-unit">rds</tspan>
+                  <text className={`loupe-n${longCount(i) ? " is-long" : ""}`} textAnchor="end" y={-14}>
+                    {soundingFor(i)} <tspan className="sounding-unit">rds</tspan>
                   </text>{" "}
                   <text className="loupe-meta" textAnchor="end" y={12}>
                     {timeShort}
@@ -904,7 +1024,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
           </g>
         )}
         <g
-          transform={size.w < 640 ? `translate(24 ${size.h - keyH - bandH - 22})` : `translate(${size.w - loupeW - 34 - barPx} ${size.h - keyH - bandH - 22})`}
+          transform={`translate(${barX} ${barY})`}
           className="scale"
         >
           <rect width={barPx / 2} height={5} fill={C.ink} />

@@ -280,7 +280,7 @@ body {
 .sounding {
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 500;
   paint-order: stroke;
   stroke: var(--bg);
@@ -291,6 +291,10 @@ body {
 .sounding-unit {
   font-size: 18px;
   font-weight: 400;
+}
+/* map pins: the count is a label beside the ring, quieter than the loupe captions it repeats */
+.sounding .sounding-unit {
+  font-size: 14.5px;
 }
 
 .clock-t {
@@ -568,12 +572,15 @@ body {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   min-width: 3.1ch;
+  flex: 0 0 auto;
 }
 
 .heldout-cap {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: 16px;
   line-height: 1.3;
-  max-width: 200px;
+  max-width: 230px;
 }
 
 .heldout-n {
@@ -1064,9 +1071,6 @@ body {
   outline: none;
 }
 
-.loupe:focus-visible circle:first-of-type {
-  stroke: var(--before);
-}
 
 /* ---------- P1e: view tabs, scope bar, canned views */
 .tabs {
@@ -1520,8 +1524,8 @@ body {
   line-height: 1.4;
 }
 .synth-banner-h {
-  font-family: var(--font-data);
-  font-weight: 500;
+  font-family: var(--font-body);
+  font-weight: 700;
   font-size: 14px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1546,12 +1550,27 @@ body {
   outline-offset: 2px;
   color: var(--ink);
   background: color-mix(in srgb, var(--paper-hi) 86%, transparent);
-  font-family: var(--font-data);
+  font-family: var(--font-body);
+  font-weight: 700;
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
+}
+/* H5: on phones the rotated stamp sat on the map; it becomes a cartouche set into the top frame line instead */
+@media (max-width: 767px) {
+  .chart-stamp {
+    top: 3px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 1px 8px 0;
+    outline: none;
+    border-width: 1px;
+    background: var(--paper-hi);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+  }
 }
 @media (max-width: 767px) {
   .synth-banner {
@@ -1623,8 +1642,9 @@ body {
 }
 
 .habit-badge {
-  font-family: var(--font-data);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 12.5px;
   letter-spacing: 0.02em;
   padding: 2px 6px;
   border-radius: 3px;
@@ -1703,7 +1723,8 @@ body {
   /* the chart's key strip is off below 640 px; the habit view's two ring styles still need a key */
   .habit-key {
     display: block;
-    margin: 6px 12px 0;
+    order: 4;
+    margin: -6px 2px 14px;
     color: var(--muted);
   }
   .habit-key-red {
@@ -1961,6 +1982,10 @@ html {
   .scope-wrap:not(.is-open) > .controls {
     display: none;
   }
+  .scope-wrap.is-open .controls .chips {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
   .pick {
     min-height: 44px;
     flex: 1 1 auto;
@@ -2076,4 +2101,179 @@ html {
     padding-top: 5px;
     padding-bottom: 5px;
   }
+}
+
+/* ---------- P4 round 2: every control answers hover, press and focus (interaction-qa byte-diff) */
+/* a chosen chip or tab does nothing when pressed again: the arrow cursor says so, and hover still shows the pointer is on it */
+.chip[aria-checked="true"],
+.tab[aria-selected="true"] {
+  cursor: default;
+}
+.chip[aria-checked="true"]:hover {
+  background: #2d3c47;
+  box-shadow: 0 1px 0 var(--rule);
+}
+.tab[aria-selected="true"]:hover {
+  background: var(--paper-hi);
+}
+.cal-table summary {
+  transition: color var(--t-fast) var(--ease-out);
+}
+.cal-table summary:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.footer summary:focus-visible .how {
+  color: var(--ink);
+}
+.pick:active,
+.scope-toggle:active,
+.print-btn:active,
+.linkish:active {
+  transform: translateY(1px);
+}
+.pick,
+.print-btn {
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
+}
+/* list buttons sit inside the scrolling evidence column: an outside outline was clipped, so theirs is drawn inside */
+.habit-spot:focus-visible,
+.ledger-btn:focus-visible {
+  outline: 2px solid var(--before);
+  outline-offset: -2px;
+  background: var(--paper-hi);
+}
+/* L15: a focused close-up gets a real ring, not a 1 px stroke change */
+.loupe:focus-visible .loupe-frame {
+  stroke: var(--before);
+  stroke-width: 3px;
+}
+.loupe:focus-visible .loupe-halo {
+  stroke: var(--before);
+  stroke-width: 2px;
+  stroke-dasharray: none;
+}
+
+/* L18: the gate rule reads as a short numbered list, not a line of code */
+.cal-rule p {
+  margin: 0 0 4px;
+}
+.cal-rule-list {
+  margin: 0 0 6px;
+  padding-left: 22px;
+}
+.cal-rule-list li {
+  margin: 2px 0;
+}
+
+/* M11: tablets and small laptops (768-1279 px) get the phone order too: the call, then the map, then the evidence */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .plan-block {
+    display: contents;
+  }
+  .plan-block > * {
+    order: 5;
+  }
+  .plan-block > .plan-tools {
+    order: 0;
+    align-self: flex-end;
+    float: none;
+    margin: 14px 0 -40px;
+  }
+  .plan-block > .eyebrow {
+    order: 1;
+    padding-top: 18px;
+    padding-right: 150px;
+  }
+  .plan-block > .headline {
+    order: 2;
+  }
+  .plan-block > .verdict-short {
+    order: 3;
+  }
+  .chart-pane {
+    order: 4;
+    margin-bottom: 14px;
+  }
+  .floor {
+    order: 8;
+  }
+  .opponents {
+    order: 9;
+  }
+  .ledger {
+    order: 10;
+  }
+  .readable {
+    order: 11;
+  }
+  .habit-detail {
+    order: 8;
+  }
+  .habit-ledger {
+    order: 10;
+  }
+}
+
+/* M12: on phones the Replay pill gets its own band under the chart header (Chart.tsx reserves it), never over the map */
+@media (max-width: 639px) {
+  .replay {
+    top: 70px;
+    left: 18px;
+  }
+}
+
+/* the habit headline is a sentence ("Opponent D sets up where the league does: this 1 spot"); on phones it takes
+   two or three lines at a smaller size so the map still starts on the first screen */
+@media (max-width: 767px) {
+  .headline-long {
+    font-size: 34px;
+    line-height: 1.08;
+  }
+}
+
+/* M6: the printed coach card stacks: the map full width (it is the card), then the call and the evidence in two
+   newspaper columns, so no column is left blank under a short map */
+@media print {
+  .stage {
+    display: block !important;
+  }
+  .chart-pane {
+    height: 600px;
+    min-height: 600px;
+    margin: 0 0 16px;
+    border-right: 0 !important;
+  }
+  .stage > .log {
+    columns: 2;
+    column-gap: 28px;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+  }
+  .stage > .log > *,
+  .plan-block > *,
+  .ledger li {
+    break-inside: avoid;
+  }
+  .plan-block > .eyebrow {
+    margin-top: 0;
+  }
+}
+
+/* a phone's loupe cell is ~110 px: a count with a three-digit denominator steps down so it never runs into its neighbour */
+.loupe-n.is-long {
+  font-size: 18px;
+}
+.loupe-n.is-long .sounding-unit {
+  font-size: 14px;
+}
+/* the column layout's time line ("50% in 48–103 s after start") steps down when it would cross the column rule */
+.loupe-meta.is-long {
+  font-size: 13px;
 }

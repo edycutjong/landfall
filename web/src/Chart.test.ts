@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { placePins, segHitsBox, segHitsCircle } from "./Chart";
+import { placePins, segHitsBox, segHitsCircle, yieldAreaLabels } from "./Chart";
 
 type B = { x0: number; y0: number; x1: number; y1: number };
 const boxOf = (c: { x: number; y: number }, p: { dx: number; dy: number; left: boolean }, w: number): B => {
@@ -87,5 +87,27 @@ describe("placePins (P4: data, controls and leaders)", () => {
         expect(segHitsBox(c.x + (q.dx / L) * ringR, c.y + (q.dy / L) * ringR, c.x + q.dx, c.y + q.dy, box)).toBe(false);
       });
     });
+  });
+});
+
+describe("landmark labels yield to the pins", () => {
+  const frame = { x0: 0, y0: 0, x1: 800, y1: 800 };
+  const label = (id: number, x: number, ay: number, dy = 34) => ({ id, x, y: ay + dy, ay, box: { x0: x - 62, y0: ay + dy - 18, x1: x + 62, y1: ay + dy + 6 } });
+  it("moves a label that a pin leader runs through, and keeps one nothing touches", () => {
+    // spot at (400,400); its pin goes straight down 120 px, so the leader crosses a label centred under the spot
+    const pins = [{ dx: 0, dy: 120, left: false }];
+    const struck = label(1, 400, 420, 34); // box y 436-460, x 338-462: on the leader's path (x = 400)
+    const clear = label(2, 100, 100);
+    const out = yieldAreaLabels([struck, clear], pins, [{ x: 400, y: 400 }], [80], 12, frame);
+    expect(out[1]).toEqual(clear);
+    const b = out[0].box;
+    expect(segHitsBox(400, 412, 400, 505, b)).toBe(false);
+    expect(Math.abs(out[0].x - 400) + Math.abs(out[0].y - 454)).toBeGreaterThan(0);
+  });
+  it("leaves the label in place when no slot is free", () => {
+    const pins = [{ dx: 0, dy: 120, left: false }];
+    const struck = label(1, 400, 420, 34);
+    const tiny = { x0: 330, y0: 430, x1: 470, y1: 470 };
+    expect(yieldAreaLabels([struck], pins, [{ x: 400, y: 400 }], [80], 12, tiny)[0]).toEqual(struck);
   });
 });
