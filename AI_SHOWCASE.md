@@ -75,6 +75,13 @@ What this says about Junie, from six tasks and nothing more: it was fast on well
 pytest and ruff itself in J1 to J5, and it twice disagreed with us correctly (J4, J6). It was weakest where the task left
 room, J2's subagent most of all. Its failures were visible because every task had a test or lint command to run.
 
+## One PyCharm inspection, run by Claude Code
+
+On 26 Dec Claude Code ran PyCharm 2026.3's code inspection from the command line (`inspect.sh`) on a copy of this repo, over `model/`.
+Nobody worked in the IDE. It reported 24 problems. Claude fixed two: a database connection that `calibrate_ability` took and
+never used, and a redundant pair of parentheses. It left the other 22: spelling and style notes, name shadowing, a short duplicated
+block, and type warnings that the tests do not bear out.
+
 ## Where the AI was wrong (and how it was caught)
 
 The Junie rows above are one half. The other half is Claude Code's own mistakes, caught by Junie, the review agents or the chain's own checks:
@@ -114,8 +121,6 @@ On 26 Dec 2026 we rewrote this repo's history once, to remove tables of figures 
 
 - No human PyCharm, DataGrip, WebStorm or Air session is recorded (see the first table).
 - Junie did not write the throw model, the setups engine or the app (it wrote the baselines, held-out scorer and ellipse primitives that the calibration, ellipse and setups scripts call, including the fold assignment and bootstrap behind the 18.1% figure; the app does not call Junie's code, it recomputes plans from the derived store through `model/setups.py` and `model/selfscout.py` and reads the saved calibration and pre-plant evidence), and it was not used interactively in an IDE or in Air.
-- No CI result exists yet: the repo was private while this was written and the CI jobs are guarded to run only once it is public (they show as skipped).
-  Commit links in this file and the README return 404 until that flip.
 - The AI-assisted claims here come from our run log and git history. The run log is a private working file, not part of
   this repo, so figures that come only from it (the review-round counts) are ours to state, not yours to re-check.
 
@@ -124,8 +129,8 @@ On 26 Dec 2026 we rewrote this repo's history once, to remove tables of figures 
 ```bash
 git show --stat 5521f65 15ee02e 988c3b0 30b13dc 2485b9a 11ee573   # the six Junie commits, J1 to J6
 git show 99c0a03 --stat && git show cbfd437 --stat   # protocol first, code second
-make test                                            # 275 Python tests on synthetic fixtures
-cd web && npx vitest run                             # 53 UI tests
+make test                                            # 281 Python tests on synthetic fixtures
+cd web && npx vitest run                             # 55 UI tests
 make demo-synthetic                                  # the app with no GRID file, labelled synthetic
 ```
 

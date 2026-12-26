@@ -9,7 +9,8 @@ Expect an acknowledgement within a few days; this is a hackathon project maintai
 ## Scope
 
 - landfall runs locally against your own copy of the licensed GRID data and binds to `127.0.0.1`.
-  It is not a hosted service and holds no accounts, passwords or payment data.
+  It holds no accounts, passwords or payment data. The hosted demo (https://edycutjong.github.io/landfall/)
+  is static files made from invented data.
 - The repository must never contain GRID data, extracts, caches, fitted parameters or secrets.
   `.gitignore`, `scripts/guard_no_data.py` (pre-commit and CI) and gitleaks enforce that.
   If you find any of these in the tree or the history, report it as a vulnerability.

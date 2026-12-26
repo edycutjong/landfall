@@ -4,14 +4,11 @@
   <p><em>Which VALORANT utility spots to clear first, with the sample size and a held-out check.</em></p>
   <img src="docs/assets/readme-hero-animated.svg" alt="landfall: blue cast points pile up; red rings ink in around the usual spots to clear; the strays fade." width="100%">
   <br/>
-  <p>A VALORANT scouting app for coaches, built on your own clone of the GRID data for <b>Sky's the Limit 2026 (Cloud9 x JetBrains), Category 1</b>.<br/>
-  A coach asks what to clear first; GRID says where utility was thrown from, never where it landed.<br/>
-  <b>What a coach gets:</b> pick a map, side and plant phase; landfall names up to 3 origin spots to clear for an ability, each with its round count and when the middle half of its throws happen. The method is checked on series held out from learning: post-plant Sova shock-bolt spots re-picked without them held <b>18.1%</b> of team-rounds, all maps and sides pooled (24.4% on the series they were picked from; 3,297 team-rounds, 569 series; <a href="docs/SETUPS.md">SETUPS.md</a>).<br/>
-  <b>It also says no.</b> Before the plant, 1 of 14 setup abilities held up as a team habit on later series: Viper's toxic screen (in later rounds with that cast, teams' own earlier spots were the origin in 72.8% vs the league's 68.0%; 3,143 rounds). Pooled over all 14 the edge is small and fragile; a date-ordered stability check, not a confirmation (<a href="docs/PREPLANT.md">PREPLANT.md</a>). After the plant, for the two abilities the app serves, the plan is the league's: on random held-out series a team's own spots were not measurably better (shock bolt 15.4% vs 16.5%; snake bite 7.7% vs 7.5%). <b>Self-scout, Cloud9 GC</b> (one view: snake bite, before the plant, attacking, 7 series): no edge we can prove (held out, our spots caught 15 of 35 rounds, the league's 12 of 35; 95% interval -3.0 to +17.1 points).<br/>
-  Our own throw model failed its pre-registered test, so landfall draws where utility is thrown from, never where it lands, and its Calibration page shows the miss. <a href="#-jetbrains-tools-what-each-tool-did">JetBrains: 6 Junie CLI tasks, commits listed below.</a></p>
 
+  [![Live demo](https://img.shields.io/badge/🚀_Live_demo-invented_data-06b6d4?style=for-the-badge)](https://edycutjong.github.io/landfall/)
+  [![Demo video](https://img.shields.io/badge/🎬_Demo-Video-ef4444?style=for-the-badge)](https://youtu.be/PBdVQRjD-vA)
+  [![For judges](https://img.shields.io/badge/⏱️_For_judges-30_seconds-f59e0b?style=for-the-badge)](JUDGE.md)
   [![Devpost](https://img.shields.io/badge/Devpost-Sky's_the_Limit_2026-003e54?style=for-the-badge)](https://cloud9.devpost.com/)
-  [![No GRID clone?](https://img.shields.io/badge/🧪_No_GRID_clone%3F-make_demo--synthetic_(30_s)-06b6d4?style=for-the-badge)](docs/DEMO.md)
   [![Architecture](https://img.shields.io/badge/🏗️_Architecture-as_built-8b5cf6?style=for-the-badge)](docs/ARCHITECTURE.md)
 
   ![Python](https://img.shields.io/badge/Python_3.11--3.12-3776AB?style=flat&logo=python&logoColor=white)
@@ -20,12 +17,24 @@
   ![React](https://img.shields.io/badge/React_19-20232A?style=flat&logo=react&logoColor=61DAFB)
   ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)
   [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+  [![CI](https://github.com/edycutjong/landfall/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/edycutjong/landfall/actions/workflows/ci.yml)
+  [![Release](https://img.shields.io/github/v/release/edycutjong/landfall?sort=semver)](https://github.com/edycutjong/landfall/releases/latest)
+  [![Open in GitHub Codespaces](https://img.shields.io/badge/Codespaces-open-24292f?style=flat&logo=github)](https://codespaces.new/edycutjong/landfall?quickstart=1)
+
+  <p>A VALORANT scouting app for coaches, built on your own clone of the GRID data for <b>Sky's the Limit 2026 (Cloud9 x JetBrains), Category 1</b>.<br/>
+  A coach asks what to clear first; GRID says where utility was thrown from, never where it landed.<br/>
+  <b>What a coach gets:</b> pick a map, side and plant phase; landfall names up to 3 origin spots to clear for an ability, each with its round count and when the middle half of its throws happen. The method is checked on series held out from learning: post-plant Sova shock-bolt spots re-picked without them held <b>18.1%</b> of team-rounds, all maps and sides pooled (24.4% on the series they were picked from; 3,297 team-rounds, 569 series; <a href="docs/SETUPS.md">SETUPS.md</a>).<br/>
+  <b>It also says no.</b> Before the plant, 1 of 14 setup abilities held up as a team habit on later series: Viper's toxic screen (in later rounds with that cast, teams' own earlier spots were the origin in 72.8% vs the league's 68.0%; 3,143 rounds). Pooled over all 14 the edge is small and fragile; a date-ordered stability check, not a confirmation (<a href="docs/PREPLANT.md">PREPLANT.md</a>). After the plant, for the two abilities the app serves, the plan is the league's: on random held-out series a team's own spots were not measurably better (shock bolt 15.4% vs 16.5%; snake bite 7.7% vs 7.5%). <b>Self-scout, Cloud9 GC</b> (one view: snake bite, before the plant, attacking, 7 series): no edge we can prove (held out, our spots caught 15 of 35 rounds, the league's 12 of 35; 95% interval -3.0 to +17.1 points).<br/>
+  Our own throw model failed its pre-registered test, so landfall draws where utility is thrown from, never where it lands, and its Calibration page shows the miss. <a href="#-jetbrains-tools-what-each-tool-did">JetBrains: 6 Junie CLI tasks, commits listed below.</a></p>
 
 </div>
 
 ---
 
 ## 📸 See it in Action
+
+**[Open the live demo](https://edycutjong.github.io/landfall/)** (nothing to install): the same app with every answer saved from `make demo-synthetic`. All its data is
+invented, because GRID data is licensed to each participant and may not be hosted. [Watch the video](https://youtu.be/PBdVQRjD-vA) (2:36).
 
 <p align="center">
   <img src="docs/broll.gif" alt="landfall on an invented league: Replay the plant clock, invented casts rain in, three red rings lock onto the spots to clear, then the whole answer with its held-out check" width="100%">
@@ -73,7 +82,7 @@ crop of the map still says what it shows.
 
 ## 🏗️ Architecture & Tech Stack
 
-<a href="docs/ARCHITECTURE.md"><img src="docs/architecture.png" alt="landfall architecture as built: it maps where the utility is thrown from, and its own throw model failed its pre-registered test, so no landing is drawn. Your GRID clone streams into a derived DuckDB store outside the repo; the clearing plan (red; post-plant Sova shock bolt, one plan per map and side, 5 series folds: 18.1% of held-out team-rounds, 24.4% on the training folds) and the throw model (stamped GATE FAIL) read it; a local FastAPI server on 127.0.0.1:3107 serves the coach app, with no hosted copy; the scripts write only aggregates to evidence/*.json, and a pre-commit guard checks the names and sizes of the files being committed." width="100%"></a>
+<a href="docs/ARCHITECTURE.md"><img src="docs/architecture.png" alt="landfall architecture as built: it maps where the utility is thrown from, and its own throw model failed its pre-registered test, so no landing is drawn. Your GRID clone streams into a derived DuckDB store outside the repo; the clearing plan (red; post-plant Sova shock bolt, one plan per map and side, 5 series folds: 18.1% of held-out team-rounds, 24.4% on the training folds) and the throw model (stamped GATE FAIL) read it; a local FastAPI server on 127.0.0.1:3107 serves the coach app, and GRID data is never hosted; the scripts write only aggregates to evidence/*.json, and a pre-commit guard checks the names and sizes of the files being committed." width="100%"></a>
 
 landfall maps where the utility is thrown from. Red is its call, from a method scored on held-out series (plans re-picked without a series; the drawn plan uses all series): 18.1% of
 post-plant shock-bolt team-rounds, all maps and sides pooled, came from the plan's spots (24.4% on the training folds). The throw model
@@ -84,7 +93,7 @@ behind each box, what the plate's numbers mean and what the drawing leaves out.
 |---|---|---|
 | Ingest | streams the GRID extracts with `zstandard`, keeps `quality == ok`, writes a DuckDB store **outside** the repo | `ingest/`, `sql/` |
 | Model | origin spots, held-out hit rates, pre-registered throw model, nested error ellipses | `model/`, `scripts/` |
-| API | FastAPI on 127.0.0.1:3107, no hosted copy | `api/` |
+| API | FastAPI on 127.0.0.1:3107; GRID data is never hosted. The [live demo](https://edycutjong.github.io/landfall/) has no server: its answers are files saved from the invented league | `api/`, `scripts/export_static.py` |
 | UI | React 19 + TypeScript + Vite, built UI committed in `web/dist` | `web/` |
 | Evidence | aggregates only: counts, rates, distances | `evidence/*.json` |
 
@@ -109,6 +118,9 @@ wrote the rest. Commits are as Junie wrote them, except that the J3 commit also 
 
 The longer account, including how the Claude Code chain worked and where it was wrong, is in [`AI_SHOWCASE.md`](AI_SHOWCASE.md).
 
+**PyCharm inspection, no session:** Claude Code ran PyCharm 2026.3's inspection from the command line on `model/`: 24 problems
+reported, 2 fixed (an unused parameter and redundant parentheses).
+
 **Not done:** no human session in PyCharm, DataGrip, WebStorm or Air is recorded for this project, so there is no `.idea`,
 `.junie` or `.air` folder in this repo and we claim none.
 
@@ -116,8 +128,10 @@ The longer account, including how the Claude Code chain worked and where it was 
 
 | Check | Result |
 |---|---|
-| Python tests (`make test`) | 275, synthetic fixtures only |
-| UI tests (`cd web && npx vitest run`) | 53 |
+| Python tests (`make test`) | 281, synthetic fixtures only |
+| UI tests (`cd web && npx vitest run`) | 55 |
+| Browser tests (`make e2e`) | 6 tests, each run on the real app and on the hosted copy: every ability, phase, side, map and opponent must answer without an error |
+| Hosted page (Lighthouse, desktop, 3 local runs) | performance 99, accessibility 100, best practices 100, SEO 100 |
 | Judge fast path, GRID clone | 143.2 s from `make demo` to served, **warm uv cache, 62-series subset**, one clean run, measured at `b78b529` before later demo-script changes ([`evidence/bench.json`](evidence/bench.json)) |
 | No-data path | `make demo-synthetic`, 30.2 s, invented league ([`evidence/bench_synthetic.json`](evidence/bench_synthetic.json)) |
 | Data guard | pre-commit hook blocks data, archives and fitted-parameter files |
@@ -135,7 +149,7 @@ The longer account, including how the Claude Code chain worked and where it was 
    confirmation, and the origin is where the player stood, not where the device went ([`docs/PREPLANT.md`](docs/PREPLANT.md)).
 5. Error ellipses are the right size on average but are long lanes (19-29 m), not spots.
 6. The 143 s figure is one warm-cache run on 62 series, not a promise for a cold install.
-7. CI is written ([`ci.yml`](.github/workflows/ci.yml)); its job is gated to run only once the repo is public, so no CI job has executed yet (every push so far was skipped).
+7. CI and the live demo use invented data only, so neither can check a number measured on GRID data. Those come from the committed runs in `evidence/`.
 
 ## 🚀 Getting Started
 
@@ -179,6 +193,27 @@ never committed here:
   path inside it.
 - `.gitignore` blocks data and derived file types; tests and CI run on synthetic fixtures only.
 
+## 🧪 Testing & CI
+
+```bash
+make ci      # lint, Python and app tests, dependency audits, data guard
+make e2e     # browser tests (run make demo-synthetic and make site first)
+```
+
+Every push runs six stages ([`ci.yml`](.github/workflows/ci.yml)); a stage starts only when the ones before it pass:
+
+| Stage | What must pass |
+|---|---|
+| 1 Quality | ruff, pytest, TypeScript, vitest, and `web/dist` is the build of this source |
+| 2 Security | no licensed data in the repo, no secrets in the full history (gitleaks), pip-audit, npm audit; CodeQL runs beside it |
+| 3 Build | the pipeline runs on the invented league and its answers are saved as the hosted demo |
+| 4 Browser tests | Playwright on the real app and on the hosted copy |
+| 5 Performance | Lighthouse: performance at least 80, accessibility and best practices at least 90 |
+| 6 Deploy | GitHub Pages, then a check that the live site says its data is synthetic |
+
+After a green run on `main`, [`release.yml`](.github/workflows/release.yml) works out the next version from the commit messages
+(`feat:` minor, `fix:` patch) and publishes a [release](https://github.com/edycutjong/landfall/releases).
+
 ## 📜 Results log
 
 Every dated result, each with the protocol we committed before running it, newest first: [`docs/RESULTS.md`](docs/RESULTS.md)
@@ -186,4 +221,4 @@ Every dated result, each with the protocol we committed before running it, newes
 
 ## 📄 License
 
-MIT for the code (see [LICENSE](LICENSE)). The GRID data is not covered and is not included.
+MIT for the code (see [LICENSE](LICENSE)). The GRID data is not covered and is not included ([NOTICE.md](NOTICE.md)).
