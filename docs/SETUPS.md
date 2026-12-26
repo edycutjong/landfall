@@ -278,3 +278,28 @@ Spot radius r = 1.5 m and 4 m; cover target 70% and 90%. Verdict abilities only.
 8. **Addendum A's own wording:** it says the verdict run was "`make setups` at 97a0d42"; it was `scripts.setups` at
    97a0d42 with the context step skipped (the Makefile target cannot pass that flag). Its "reported below" now means
    above, under Results.
+
+## Addendum B: league cards for placeable utility (written 27 Dec 2026, before its code and its run)
+
+**Why.** On 17 Dec 2026 a Cloud9 organiser said in the hackathon Discord which utility coaches want first: placeables,
+naming "Cypher trapwires, Killjoy alarm bots, Vyse walls, Chamber trips". The app's league card served only two thrown
+abilities. This addendum gives those four the same card.
+
+**Abilities, fixed by that message, not by any result:** `trapwire` (Cypher), `alarmbot` (Killjoy), `shear` (Vyse's
+trap wall), `trademark` (Chamber's trip). All four are among the 14 of `docs/PREPLANT.md`.
+
+**What was already known when this was written.** The per-ability rows of `docs/PREPLANT.md` (a league plan cut to each
+team's own K hit 39.8% / 43.5% / 33.8% / 44.0% of later rounds) and the context run above. So this is **not blind**, and it
+has no pass or fail: it measures one descriptive number for a card that ships whatever the number is.
+
+**Method.** Addendum A's league card, unchanged: same code (`evaluate_league_scope`), 5 folds, seed, 2.5 m radius, cover
+target, at most 3 spots and whole-series bootstrap; pooled per ability and per map and side. **Pre-plant only**: that is
+when devices are set up, and the phase `docs/PREPLANT.md` tested. Post-plant casts of the four are not served.
+
+**What the card may say.** The spots are where players **stood** when they placed the device, not where the device is.
+The team-versus-league line comes from `docs/PREPLANT.md`'s date-ordered check with its corrected interval. None of the
+four passed it, so no card for them may claim a team habit; the league's usual spots are shown, with one opponent's own
+round counts beside them. An opponent's share is a count from all its series, never a held-out figure.
+
+**Default view.** The app opens on a placeable scope because coaches asked for those first, and on the one with the most
+rounds, never the best rate.
