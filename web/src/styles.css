@@ -1466,3 +1466,66 @@ body {
   .linkish { min-height: 44px; display: inline-flex; align-items: center; }
   .footer summary, .cal-table summary { min-height: 44px; display: flex; align-items: center; }
 }
+
+/* synthetic scope (make demo-synthetic): a permanent strip above everything, plus a stamp on the chart itself so a crop
+   of the map still says it. Ink, never the red: red stays reserved for landfall's call. */
+.synth-banner {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  margin: 0 -24px;
+  padding: 8px 24px 8px 52px;
+  background:
+    repeating-linear-gradient(-45deg, var(--paper-hi) 0 5px, var(--ink) 5px 10px) 0 0 / 30px 100% no-repeat,
+    var(--ink);
+  color: var(--paper-hi);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.synth-banner-h {
+  font-family: var(--font-data);
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.synth-banner-t {
+  color: color-mix(in srgb, var(--paper-hi) 84%, var(--ink));
+}
+.synth-banner code {
+  font-family: var(--font-data);
+  font-size: 13px;
+  color: var(--paper-hi);
+}
+.chart-stamp {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 34px;
+  transform: translate(-50%, -50%) rotate(-90deg);
+  padding: 3px 10px 2px;
+  border: 1.5px solid var(--ink);
+  outline: 1px solid var(--ink);
+  outline-offset: 2px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--paper-hi) 86%, transparent);
+  font-family: var(--font-data);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (max-width: 767px) {
+  .synth-banner {
+    margin: 0 -14px;
+    padding: 7px 14px 7px 40px;
+    background-size: 22px 100%, auto;
+    font-size: 13px;
+  }
+}

@@ -237,11 +237,21 @@ export function App() {
   const shown = useMemo(() => (card ? applyFloor(card, floor) : null), [card, floor]);
   const stale = !!card && !!sel && (card.scope.map !== sel.map || card.scope.ability !== sel.ability || card.scope.phase !== sel.phase || card.scope.side !== sel.side || (view === "scout") !== (card.mode === "scout"));
   const demo = health?.scope === "demo";
+  const synthetic = health?.scope === "synthetic";
+  const selfTeam = health?.self_team ?? "Cloud9 GC";
 
   if (error && !card && view !== "calibration") return <ErrorState error={error} />;
 
   return (
-    <div className="app" data-settled={settled ? "true" : "false"} data-view={view}>
+    <div className="app" data-settled={settled ? "true" : "false"} data-view={view} data-scope={health?.scope ?? "full"}>
+      {synthetic && (
+        <div className="synth-banner" role="note" aria-label="Synthetic data: not GRID">
+          <strong className="synth-banner-h">Synthetic data — not GRID</strong>
+          <span className="synth-banner-t">
+            Every team, cast and number on this screen is invented (<code>tests/fixtures/synth.py</code>). For the real data, run <code>make demo</code> on your GRID clone.
+          </span>
+        </div>
+      )}
       <header className="masthead">
         <div className="brand">
           {/* the mark (assets/icon.svg at 1/16): a red ring around the knot of casts it calls, strays left outside */}
@@ -260,27 +270,31 @@ export function App() {
             <circle cx="17.75" cy="14.5" r="7.4" fill="none" stroke="var(--after)" strokeWidth="2.2" />
           </svg>
           <span className="wordmark">landfall</span>
-          <span className="tagline">where the utility is thrown from · checked on series it never saw</span>
+          <span className="tagline">where the utility is thrown from · spots picked on some series, scored on others</span>
         </div>
         <nav className="tabs" role="tablist" aria-label="View">
           <button type="button" role="tab" aria-selected={view === "opponent"} className="tab" onClick={() => goView("opponent")}>
             Scout an opponent
           </button>
-          <button type="button" role="tab" aria-selected={view === "scout"} className="tab tab-c9" disabled={!scout} title={scout ? undefined : "No Cloud9 GC rounds in this store"} onClick={() => goView("scout")}>
-            Self-scout <span className="tab-team">Cloud9 GC</span>
+          <button type="button" role="tab" aria-selected={view === "scout"} className="tab tab-c9" disabled={!scout} title={scout ? undefined : `No ${selfTeam} rounds in this store`} onClick={() => goView("scout")}>
+            Self-scout <span className="tab-team">{selfTeam}</span>
           </button>
           <button type="button" role="tab" aria-selected={view === "calibration"} className="tab" onClick={() => goView("calibration")}>
             Calibration
           </button>
         </nav>
-        <span className="names-note" title="Team names are hidden unless LANDFALL_NAMES=real; Cloud9 GC is named because the self-scout tab is about it">
+        <span className="names-note" title={`Team names are hidden unless LANDFALL_NAMES=real; ${selfTeam} is named because the self-scout tab is about it`}>
           {card?.names === "real" ? "team names shown" : "opponents anonymised"}
         </span>
       </header>
 
-      {(demo || (views && views.views.length > 0)) && (
-        <div className={`scopebar${demo ? " is-demo" : ""}`}>
-          {demo ? (
+      {(demo || synthetic || (views && views.views.length > 0)) && (
+        <div className={`scopebar${demo || synthetic ? " is-demo" : ""}`}>
+          {synthetic ? (
+            <span className="scopebar-label">
+              <strong>Synthetic scope</strong> · {health?.series_loaded ?? "?"} invented series · no GRID file read
+            </span>
+          ) : demo ? (
             <span className="scopebar-label">
               <strong>Demo scope</strong> · {health?.series_loaded ?? "?"} series picked by rule from your clone (docs/DEMO.md), not the full data
             </span>
@@ -296,7 +310,7 @@ export function App() {
               </span>
               <span className="canned-rule">picked by largest n, never by result</span>
               {views.views.map((v) => (
-                <button key={v.id} type="button" className="canned-btn" title={cannedTitle(v)} onClick={() => openCanned(v)} aria-current={isCurrent(v, view, sel, calAbility) ? "true" : undefined}>
+                <button key={v.id} type="button" className="canned-btn" title={cannedTitle(v, selfTeam)} onClick={() => openCanned(v)} aria-current={isCurrent(v, view, sel, calAbility) ? "true" : undefined}>
                   <span className="canned-id">{v.id}</span> {v.kind === "scout-opponent" ? "Opponent plan" : v.kind === "calibration" ? "Calibration" : "Self-scout"}
                 </button>
               ))}
@@ -334,7 +348,7 @@ export function App() {
                 value={sel.map}
                 options={maps.map((m) => ({ value: m, label: titleCase(m), enabled: has({ map: m }) }))}
                 onChange={(v) => choose({ map: v })}
-                note={view === "scout" ? "dashed: no Cloud9 GC plan here (fewer than 3 of our rounds, or no league card)" : "dashed: under 30 held-out rounds for this choice, so no card"}
+                note={view === "scout" ? `dashed: no ${selfTeam} plan here (fewer than 3 of our rounds, or no league card)` : "dashed: under 30 held-out rounds for this choice, so no card"}
               />
             </nav>
           )}
@@ -358,6 +372,7 @@ export function App() {
                     selected={selected}
                     onHover={setHovered}
                     onSelect={(r) => setSelected((cur) => (cur === r ? null : r))}
+                    stamp={synthetic ? "Synthetic data · not GRID" : null}
                     onSettled={() => setSettled(true)}
                   />
                   <button
@@ -412,17 +427,17 @@ export function App() {
             )}
           </main>
 
-          {card && <Footer card={card} onCalibration={() => goView("calibration", { ability: card.scope.ability })} />}
+          {card && <Footer card={card} synthetic={synthetic} onCalibration={() => goView("calibration", { ability: card.scope.ability })} />}
         </>
       )}
     </div>
   );
 }
 
-function cannedTitle(v: DemoView): string {
+function cannedTitle(v: DemoView, selfTeam: string): string {
   if (v.kind === "calibration") return "The throw model's held-out error and the error-ellipse coverage for V1's ability";
   const where = `${titleCase(v.map ?? "")}, ${v.phase === "post" ? "after the plant" : "before the plant"}, ${v.side === "attacker" ? "attackers" : "defenders"}`;
-  return v.kind === "self-scout" ? `Cloud9 GC's scope with the most of its own rounds: ${where} (${v.n_rounds} rounds, ${v.n_series} series)` : `${v.label}: the opponent and post-plant scope with the most rounds: ${where} (${v.n_rounds} rounds, ${v.n_series} series)`;
+  return v.kind === "self-scout" ? `${selfTeam}'s scope with the most of its own rounds: ${where} (${v.n_rounds} rounds, ${v.n_series} series)` : `${v.label}: the opponent and post-plant scope with the most rounds: ${where} (${v.n_rounds} rounds, ${v.n_series} series)`;
 }
 
 function isCurrent(v: DemoView, view: View, sel: Sel | null, calAbility: string | null): boolean {
@@ -513,7 +528,7 @@ function Log(props: {
     <aside className="log" aria-label={sc ? "What we give away" : "Clearing plan and evidence"}>
       <div className="plan-block fade-in" key={revealKey} style={{ animationDelay: `${delay}ms` }}>
         <p className="eyebrow">
-          {sc && <span className="eyebrow-team">Self-scout · Cloud9 GC · </span>}
+          {sc && <span className="eyebrow-team">Self-scout · {sc.team} · </span>}
           {titleCase(s.map)} · thrown by {sc ? (s.side === "attacker" ? "us, attacking" : "us, defending") : s.side === "attacker" ? "attackers" : "defenders"} · {s.ability_label} ({s.agent}) ·{" "}
           {s.phase_label}
         </p>
@@ -784,13 +799,13 @@ function EvidenceFloor({ floor, onChange, shown, full }: { floor: number; onChan
   );
 }
 
-function Footer({ card, onCalibration }: { card: Card; onCalibration: () => void }) {
+function Footer({ card, synthetic, onCalibration }: { card: Card; synthetic: boolean; onCalibration: () => void }) {
   const cal = card.calibration.abilities[card.scope.ability];
   return (
     <footer className="footer">
       <details>
         <summary>
-          <strong>Landing layer: off.</strong> Spots are where the thrower stood (GRID records that), not where the throw landed. <span className="how">How this is computed</span>
+          <strong>Landing layer: off.</strong> Spots are where the thrower stood ({synthetic ? "the synthetic feed records that, as GRID does" : "GRID records that"}), not where the throw landed. <span className="how">How this is computed</span>
         </summary>
         <p>
           GRID gives the cast point but not the landing. The pre-registered throw model did not beat a constant-range baseline on held-out series
@@ -803,7 +818,11 @@ function Footer({ card, onCalibration }: { card: Card; onCalibration: () => void
           </button>
         </p>
       </details>
-      <p className="excerpt">Excerpt of licensed GRID-derived analysis, computed on this machine; not for redistribution.</p>
+      <p className="excerpt">
+        {synthetic
+          ? "Synthetic data invented by tests/fixtures/synth.py: no GRID file was read, and no number here is a real result."
+          : "Excerpt of licensed GRID-derived analysis, computed on this machine; not for redistribution."}
+      </p>
     </footer>
   );
 }

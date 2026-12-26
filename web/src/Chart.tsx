@@ -104,9 +104,11 @@ interface Props {
   onHover: (rank: number | null) => void;
   onSelect: (rank: number) => void;
   onSettled: () => void;
+  /** overprinted on the chart itself, so a crop of the map still says it (the synthetic scope) */
+  stamp?: string | null;
 }
 
-export function Chart({ card, base, revealKey, reduced, active, selected, onHover, onSelect, onSettled }: Props) {
+export function Chart({ card, base, revealKey, reduced, active, selected, onHover, onSelect, onSettled, stamp }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const baseCanvas = useRef<HTMLCanvasElement>(null);
   const castCanvas = useRef<HTMLCanvasElement>(null);
@@ -410,6 +412,11 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
       onPointerUp={() => (drag.current = null)}
       data-zoomed={view.k > 1 ? "true" : "false"}
     >
+      {stamp && (
+        <div className="chart-stamp" aria-hidden="true">
+          {stamp}
+        </div>
+      )}
       <canvas ref={baseCanvas} className="layer" style={{ width: size.w, height: size.h }} aria-hidden="true" />
       <canvas ref={castCanvas} className="layer" style={{ width: size.w, height: size.h }} aria-hidden="true" />
       <svg
@@ -691,7 +698,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             </text>
           ) : (
             <text className="clock-t settled">
-              {nf.format(card.n_casts)} casts <tspan className="clock-sub">· {nf.format(card.plan.n_series)} series · {card.mode === "scout" ? "Cloud9 GC only" : "every team"}</tspan>
+              {nf.format(card.n_casts)} casts <tspan className="clock-sub">· {nf.format(card.plan.n_series)} series · {card.mode === "scout" ? `${card.scout?.team ?? "Cloud9 GC"} only` : "every team"}</tspan>
             </text>
           )}
         </g>

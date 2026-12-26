@@ -165,8 +165,10 @@ export interface DemoView {
   n_series?: number;
 }
 
+export type ScopeName = "demo" | "full" | "synthetic";
+
 export interface ViewsResponse {
-  scope: "demo" | "full";
+  scope: ScopeName;
   rule: string;
   views: DemoView[];
 }
@@ -174,7 +176,9 @@ export interface ViewsResponse {
 export interface Health {
   status: string;
   series_loaded?: number;
-  scope?: "demo" | "full";
+  scope?: ScopeName;
+  /** the self-scout team: "Cloud9 GC" on GRID data, an invented team on the synthetic scope */
+  self_team?: string;
   names?: "anon" | "real";
 }
 
