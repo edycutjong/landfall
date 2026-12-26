@@ -2277,3 +2277,20 @@ html {
 .loupe-meta.is-long {
   font-size: 13px;
 }
+/* a map pin answers the pointer itself (the other spots dimming happens elsewhere on the map) */
+.pin-badge {
+  transition: stroke-width var(--t-fast) var(--ease-out);
+  stroke: var(--ink);
+  stroke-width: 0;
+}
+.spot:hover .pin-badge,
+.spot:focus-visible .pin-badge {
+  stroke-width: 2.5px;
+}
+/* the open row of the self-scout list re-selects itself: arrow cursor, and hover still answers */
+.readable-btn[aria-current="true"] {
+  cursor: default;
+}
+.readable-btn[aria-current="true"]:hover {
+  background: #fffaf0;
+}

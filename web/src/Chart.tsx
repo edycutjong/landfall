@@ -823,7 +823,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
                 </g>
               )}
               <g style={{ opacity: clamp01(pinP) }} transform={`translate(${cx + pl.dx} ${cy + pl.dy}) scale(${Math.max(0.01, pinP)})`}>
-                <circle r={15} fill={C.after} />
+                <circle className="pin-badge" r={15} fill={C.after} />
                 {/* WCAG 2.5.3 (label in name): axe joins sibling elements with no separator and trims each, so the spaces
                     between the visible words are text nodes at the level where the elements meet (SVG never paints them) */}
                 <text className="pin-num" textAnchor="middle" dy="0.36em" fill="#FBF7EC">
