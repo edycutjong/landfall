@@ -279,14 +279,19 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
 
   // margin column for the loupes on wide charts; a key strip along the bottom
   const K = card.spots.length;
-  // wide: loupe column with text beside it; col (700-859 px): narrower column, text under each loupe; row: band under map
-  const mode: "wide" | "col" | "row" = size.w >= 860 ? "wide" : size.w >= 700 ? "col" : "row";
-  const wideL = mode !== "row" && K > 0;
-  const loupeW = !wideL ? 0 : mode === "wide" ? 300 : 210;
   const keyTwo = size.w < 900; // the opponent key entry wraps to its own row (reserved always, so the map never jumps)
   const keyH = size.w >= 640 ? (keyTwo ? 64 : 40) : 0;
   // phones reserve a band under the header for the Replay pill (M12): it never sits on the map
   const top = size.w < 640 ? 122 : 74;
+  // wide: loupe column with text beside it; col (700-859 px): narrower column, text under each loupe; row: band under map.
+  // A col chart too short for readable under-text close-ups (1280x720 laptops, 820 px tablets) takes the beside layout in
+  // the same 300 px column instead, so the close-ups roughly double in radius (QA round 3)
+  const slotH0 = K ? (size.h - keyH - 20 - (top + 18)) / K : 0;
+  const widthMode: "wide" | "col" | "row" = size.w >= 860 ? "wide" : size.w >= 700 ? "col" : "row";
+  const besideCol = widthMode === "col" && (slotH0 - 92) / 2 < 44 && slotH0 / 2 - 10 >= 44;
+  const mode: "wide" | "col" | "row" = besideCol ? "wide" : widthMode;
+  const wideL = mode !== "row" && K > 0;
+  const loupeW = !wideL ? 0 : mode === "wide" ? 300 : 210;
   const Rn = Math.max(34, Math.min(62, (size.w - 40) / Math.max(1, K) / 2 - 14));
   const rowAim = (size.w - 40) / Math.max(1, K) >= 150;
   const bandH = !wideL && K > 0 ? 2 * Rn + 24 + 6 + 26 + 22 + (rowAim ? 22 : 0) + 22 : 0; // +10 px keeps the times clear of the frame
@@ -301,6 +306,13 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
     const oy = top + (h - (y1 - y0) * s) / 2;
     return { s, ox, oy, x0, y1 };
   }, [base.bounds_cm, size, loupeW, keyH, bandH]);
+  // the plot rectangle: map, rings, pins and labels never paint outside it (zoomed, the map used to run under the header,
+  // the close-ups and the key; QA round 3). At zoom 1 the whole map sits inside it.
+  const plot = useMemo(
+    () => ({ x: 14, y: top - 12, w: Math.max(0, size.w - loupeW - (loupeW > 0 ? 8 : 14) - 14), h: Math.max(0, size.h - keyH - bandH - 10 - (top - 12)) }),
+    [size.w, size.h, loupeW, keyH, bandH, top],
+  );
+  const inPlot = (x: number, y: number) => x >= plot.x && x <= plot.x + plot.w && y >= plot.y && y <= plot.y + plot.h;
 
   const s = fit.s * view.k;
   const px = useCallback((x: number) => (fit.ox + (x - fit.x0) * fit.s) * view.k + view.tx, [fit, view]);
@@ -344,6 +356,9 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
     if (!g) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, size.w, size.h);
+    g.beginPath();
+    g.rect(plot.x, plot.y, plot.w, plot.h);
+    g.clip();
     const cell = base.cell_cm * s;
     const { ix, iy, v } = base.cells;
     g.fillStyle = C.wall;
@@ -405,6 +420,9 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
     if (!g) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, size.w, size.h);
+    g.beginPath();
+    g.rect(plot.x, plot.y, plot.w, plot.h);
+    g.clip();
     const { x, y, t, spot, team } = card.casts;
     const settle = easeOutCubic((elapsed - CLOCK_MS) / SETTLE_MS);
     const r0 = Math.max(2.1, Math.min(3.6, s * 32));
@@ -505,7 +523,9 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
   // the plan's own evidence is the number beside each spot (the 10-second test: the decision with ITS sample size); an
   // overlaid opponent's per-spot count lives in the ledger, the chart header and the accessible names
   const soundingFor = (i: number) => `${nf.format(card.spots[i].n_rounds)} of ${nf.format(card.plan.n_rounds)}`;
-  const longCount = (i: number) => mode !== "col" && soundingFor(i).length > 7;
+  // one size per card, set by its longest count (QA round 3: the biggest count must not get the smallest type)
+  const anyLong = mode !== "col" && card.spots.some((_, j) => soundingFor(j).length > 7);
+  const longCount = (_i: number) => anyLong;
 
   const areaLabels: AreaLabel[] = [];
   // a landmark label avoids the spot rings when any slot is free (dy 82 is the fallback, taken even if it overlaps): the rings are the answer
@@ -574,7 +594,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
   // loupe slots: a margin column (wide) or a row under the map (narrow)
   const slotTop = top + 18;
   const slotH = K ? (size.h - keyH - 20 - slotTop) / K : 0;
-  const Rw = Math.max(34, Math.min(74, slotH / 2 - 10));
+  const Rw = Math.max(34, Math.min(74, slotH / 2 - 10, (loupeW - 134) / 2));
   const Rc = Math.max(28, Math.min(64, (slotH - 92) / 2, loupeW / 2 - 14)); // room for the pin badge above + 2 text lines below (aim is in the ledger)
   const loupeAt = (i: number) =>
     mode === "wide" && wideL
@@ -614,9 +634,14 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
         width={size.w}
         height={size.h}
         role="group"
-        aria-label={`Chart of ${card.scope.map}: ${nf.format(card.n_casts)} cast origins and ${card.spots.length} spots to clear`}
+        aria-label={`Chart of ${card.scope.map}: ${nf.format(card.n_casts)} cast origins and ${
+          card.mode === "scout" ? `${card.spots.length} of our spots` : card.mode === "habit" ? `${card.spots.length} of their spots` : `${card.spots.length} spots to clear`
+        }`}
       >
         <defs>
+          <clipPath id="plotclip">
+            <rect x={plot.x} y={plot.y} width={plot.w} height={plot.h} />
+          </clipPath>
           <filter id="ink" x="-20%" y="-20%" width="140%" height="140%">
             <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="7" result="n" />
             <feDisplacementMap in="SourceGraphic" in2="n" scale="1.1" />
@@ -639,6 +664,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
         <rect x={13} y={13} width={size.w - 26} height={size.h - 26} fill="none" stroke={C.rule} strokeWidth={0.8} />
         {loupeW > 0 && <line x1={size.w - loupeW} y1={top - 6} x2={size.w - loupeW} y2={size.h - keyH - 16} stroke={C.rule} strokeWidth={0.8} strokeDasharray="2 4" />}
 
+        <g clipPath="url(#plotclip)">
         {/* aim wedges: measured aim spread at the spot (a heading, not a landing) */}
         {card.spots.map((sp) => {
           if (sp.heading_deg == null || sp.aim_spread_deg == null || active !== sp.rank) return null;
@@ -693,6 +719,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
           </text>
         ))}
 
+        </g>
         {/* leaders: drawn once during the reveal, then gone (no permanent wiring across the map); drawn under the
             spots and every loupe, and the pin labels and close-up text carry a paper halo, so a line passes behind
             the text instead of over it */}
@@ -736,6 +763,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             );
           })}
 
+        <g clipPath="url(#plotclip)">
         {/* habit view: the league's usual spots (forced to the team's K) as dashed blue rings, so a coach sees where the
             team differs; a red ring with no blue dash around it is the team's own spot */}
         {card.mode === "habit" &&
@@ -769,6 +797,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
           const on = active === sp.rank;
           const dim = active != null && !on;
           const pl = pins[i];
+          if (view.k > 1 && !inPlot(cx, cy)) return null;
           return (
             <g
               key={`s${sp.rank}`}
@@ -858,6 +887,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
           );
         })}
 
+        </g>
         {/* loupes ("walk-up cards"): 6 m radius around each spot: the walkable footprint (observed positions, walls are
             what is left), the real casts sized by how many stack on one position, the measured aim fan, the 2.5 m ring */}
         {card.spots.map((sp, i) => {
@@ -884,6 +914,11 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             sp.aim_spread_deg != null ? `${sp.lineup ? "lineup" : "aim"} ${deg(sp.aim_spread_deg)}` : sp.lineup ? "lineup" : `spread ${sp.spread_m?.toFixed(1)} m`;
           // the accessible name starts with the visible words in DOM order (WCAG 2.5.3); the spaces between them are text
           // nodes where the elements meet (see the pin above)
+          // a stack of 20+ casts on one point is counted beside its ring; the count leads the accessible name (DOM order)
+          let stack: (typeof loupeCasts)[number][number] | null = null;
+          for (const g of loupeCasts[i]) if (!stack || g.n > stack.n) stack = g;
+          if (stack && stack.n < 20) stack = null;
+          const stackTxt = stack ? `×${nf.format(stack.n)}` : "";
           const shownTxt = (below ? [`${soundingFor(i)} rds`, timeBelow, !wideL && rowAim ? aimTxt : ""] : [`${soundingFor(i)} rds`, timeShort, timeShort ? refShort : "", aimTxt]).filter(Boolean).join(" ");
           return (
             <g
@@ -893,7 +928,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
               tabIndex={0}
               role="button"
               aria-pressed={pinned}
-              aria-label={`${sp.rank + 1} ${shownTxt}. Spot ${sp.rank + 1} close-up${card.focus ? `: ${card.focus.label} threw from it in ${card.focus.per_spot[i]} of its ${card.focus.n_rounds} rounds` : ""}${timeTxt ? `, ${timeTxt}` : ""}`}
+              aria-label={`${stackTxt ? `${stackTxt} ` : ""}${sp.rank + 1} ${shownTxt}. Spot ${sp.rank + 1} close-up${card.focus ? `: ${card.focus.label} threw from it in ${card.focus.per_spot[i]} of its ${card.focus.n_rounds} rounds` : ""}${timeTxt ? `, ${timeTxt}` : ""}${stack ? `; ${stackTxt}: ${nf.format(stack.n)} casts share one point` : ""}`}
               onPointerEnter={() => onHover(sp.rank)}
               onPointerLeave={() => onHover(null)}
               onFocus={() => onHover(sp.rank)}
@@ -922,20 +957,35 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
                       strokeDasharray="3 3"
                     />
                   )}
-                  {loupeCasts[i].map((g, gi) => (
-                    <circle
-                      key={gi}
-                      cx={lx + (g.x - sp.x) * k}
-                      cy={ly - (g.y - sp.y) * k}
-                      r={Math.min(R * 0.26, (g.mine ? 2.4 : 2) * Math.sqrt(g.n))}
-                      fill={g.mine ? C.before : "#7D8E99"}
-                      fillOpacity={g.mine ? 0.55 : 0.3}
-                      stroke={card.focus && g.team ? C.ink : "none"}
-                      strokeWidth={card.focus && g.team ? 1.2 : 0}
-                    />
-                  ))}
+                  {loupeCasts[i].map((g, gi) => {
+                    const full = (g.mine ? 2.4 : 2) * Math.sqrt(g.n);
+                    const r = Math.min(R * 0.13, full);
+                    const gx = lx + (g.x - sp.x) * k;
+                    const gy = ly - (g.y - sp.y) * k;
+                    return (
+                      <g key={gi}>
+                        <circle
+                          cx={gx}
+                          cy={gy}
+                          r={r}
+                          fill={g.mine ? C.before : "#7D8E99"}
+                          fillOpacity={g.mine ? 0.55 : 0.3}
+                          stroke={card.focus && g.team ? C.ink : "none"}
+                          strokeWidth={card.focus && g.team ? 1.2 : 0}
+                        />
+                        {/* a capped dot hides how many casts share the point: a thin ring marks the stack (QA round 3) */}
+                        {full > r && <circle cx={gx} cy={gy} r={r + 3.5} fill="none" stroke={g.mine ? C.before : "#7D8E99"} strokeOpacity={0.7} strokeWidth={1.1} />}
+                      </g>
+                    );
+                  })}
+                  {stack && (
+                    <text className="loupe-stack" x={lx + (stack.x - sp.x) * k + Math.min(R * 0.13, 2.4 * Math.sqrt(stack.n)) + 7} y={ly - (stack.y - sp.y) * k + 4}>
+                      {stackTxt}
+                    </text>
+                  )}
                   <circle cx={lx} cy={ly} r={card.plan.radius_m * 100 * k} fill="none" stroke={C.after} strokeWidth={2.4} filter="url(#ink)" />
                 </g>
+                {stack && " "}
                 <circle className="loupe-frame" cx={lx} cy={ly} r={R} fill="none" stroke={C.ink} strokeWidth={on || pinned ? 2.2 : 1.4} />
                 <circle className="loupe-halo" cx={lx} cy={ly} r={R + 4} fill="none" stroke={pinned ? C.after : C.rule} strokeWidth={pinned ? 1.4 : 0.8} strokeDasharray={pinned ? "2 3" : undefined} />
                 <circle cx={lx - R * 0.72} cy={ly - R * 0.72} r={14} fill={C.after} />
@@ -1003,7 +1053,11 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             </text>
           ) : card.focus ? (
             <text className="clock-t settled">
-              League spots <tspan className="clock-sub">· {focusShort} overlaid: {card.focus.m_rounds} of their {card.focus.n_rounds} rds</tspan>
+              League spots <tspan className="clock-sub">
+                {size.w < 400
+                  ? `· ${focusShort}: ${card.focus.m_rounds} of ${card.focus.n_rounds} rds`
+                  : `· ${focusShort} overlaid: ${card.focus.m_rounds} of their ${card.focus.n_rounds} rds`}
+              </tspan>
             </text>
           ) : (
             <text className="clock-t settled">

@@ -84,7 +84,7 @@ describe("verdict + opponent wording", () => {
     expect(opponentSentence({ ...f, n_rounds: 20, m_rounds: 5, enough: true })).toContain("5 of its 20 rounds with this throw (25%");
   });
   it("gives a short verdict line per reading and the held-out complement", () => {
-    expect(verdictShort(card())).toContain("teams' own spots did no better than other teams'");
+    expect(verdictShort(card())).toContain("teams' own spots did not measurably beat the league's usual spots");
     expect(verdictShort(card({ verdict: { ...card().verdict, reading: "no_habit" } }))).toContain("no team habit");
     expect(elsewhereSentence(card())).toBe("In the other 80% of those rounds, no throw came from them.");
   });

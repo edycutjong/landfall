@@ -1275,7 +1275,7 @@ body {
 }
 .readable-n em {
   font-style: normal;
-  color: var(--after);
+  color: var(--before);
   font-weight: 600;
 }
 .readable-bar {
@@ -1299,7 +1299,7 @@ body {
 .readable-bar span {
   display: block;
   height: 100%;
-  background: var(--after);
+  background: var(--before);
   border-radius: 2px;
 }
 .linkish {
@@ -2320,5 +2320,52 @@ html {
   }
   .ring-halo {
     stroke: #fff;
+  }
+}
+
+/* QA round 3: Replay keeps the call on screen; only the evidence under it fades back in after the clock */
+.plan-block.fade-in.keep-call {
+  animation: none;
+  opacity: 1;
+}
+.plan-block.keep-call > :not(.plan-tools):not(.eyebrow):not(.headline) {
+  animation: fadein 520ms var(--ease-out) both;
+  animation-delay: inherit;
+}
+/* a stack of casts on one point, counted beside its ring in the close-up */
+.loupe-stack {
+  font-family: var(--font-data);
+  font-size: 11.5px;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: #f6f1e3;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+/* 375 px: the calibration table fits the screen; 360 px: all four tabs fit */
+@media (max-width: 400px) {
+  .cal-table {
+    font-size: 13px;
+  }
+  .cal-table th,
+  .cal-table td {
+    padding-right: 7px;
+  }
+}
+@media (max-width: 380px) {
+  .tab {
+    padding-left: 8px;
+    padding-right: 8px;
+    font-size: 15px;
+  }
+}
+
+/* CLS: while the calibration evidence loads, the page footer stays below the fold instead of jumping down later */
+.cal {
+  min-height: calc(100vh - 160px);
+}
+@media print {
+  .cal {
+    min-height: 0;
   }
 }

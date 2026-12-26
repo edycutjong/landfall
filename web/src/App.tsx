@@ -535,7 +535,7 @@ function Log(props: {
 
   return (
     <aside className="log" aria-label={sc ? "What we give away" : "Clearing plan and evidence"}>
-      <div className="plan-block fade-in" key={revealKey} style={{ animationDelay: `${delay}ms` }}>
+      <div className="plan-block fade-in keep-call" key={revealKey} style={{ animationDelay: `${delay}ms` }}>
         <div className="plan-tools">
           <button type="button" className="print-btn" onClick={() => window.print()} title="Print this card for the players: tabs, controls and the evidence-floor slider are left off the page">
             <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
@@ -720,14 +720,14 @@ function ScoutHeldout({ sc }: { sc: NonNullable<Card["scout"]> }) {
   const reading = scoutReading(h);
   const skipped = h.series_skipped > 0 ? ` ${plural(h.series_skipped, "series", "series")} skipped: too little left to train on without it.` : "";
   return (
-    <section className="heldout scout-held" aria-label="Does our past give away our next series?">
+    <section className="heldout scout-held" aria-label="Do our own past spots give us away on a held-out series?">
       <p className={`duel-read is-${reading.tone}`}>{reading.text}</p>
       <div className="duel" role="img" aria-label={`Held out: our own spots from other series caught ${h.m_team} of ${h.n_rounds} rounds; other teams' spots caught ${h.m_league}`}>
         <DuelRow label="Our own spots" m={h.m_team} n={h.n_rounds} rate={h.team.rate} lo={h.team.lo} hi={h.team.hi} tone="after" />
         <DuelRow label="League's spots" m={h.m_league} n={h.n_rounds} rate={h.league.rate} lo={h.league.lo} hi={h.league.hi} tone="before" />
       </div>
       <p className="small">
-        Held out: each of our {plural(h.n_series, "series", "series")} in turn, scored with spots picked without it: ours from our other series, the league's from every other team, same number of spots per fold
+        Held out: {h.series_skipped > 0 ? `${h.n_series} of our ${plural(h.n_series + h.series_skipped, "series", "series")}` : `each of our ${plural(h.n_series, "series", "series")}`} in turn, scored with spots picked without it: ours from our other series, the league's from every other team, same number of spots per fold
         {!ci
           ? " · under 5 series, so no interval"
           : Math.round(h.diff.lo! * 1000) === Math.round(h.diff.hi! * 1000)
@@ -843,7 +843,7 @@ function Footer({ card, synthetic, onCalibration }: { card: Card; synthetic: boo
       <p className="excerpt">
         {synthetic
           ? "Synthetic data invented by tests/fixtures/synth.py: no GRID file was read, and no number here is a real result."
-          : "Excerpt of licensed GRID-derived analysis, computed on this machine; not for redistribution."}
+          : "Excerpt of licensed GRID-derived analysis; not for redistribution."}
       </p>
     </footer>
   );
@@ -855,7 +855,7 @@ function PageFooter({ synthetic }: { synthetic: boolean }) {
       <p className="excerpt">
         {synthetic
           ? "Synthetic data invented by tests/fixtures/synth.py: no GRID file was read, and no number here is a real result."
-          : "Excerpt of licensed GRID-derived analysis, computed on this machine; not for redistribution."}
+          : "Excerpt of licensed GRID-derived analysis; not for redistribution."}
       </p>
     </footer>
   );

@@ -109,7 +109,7 @@ export function CalibrationPage(props: {
         <h2 className="section-h">How far off, on held-out series</h2>
         <p className="small muted">
           Median distance from each guess to the damage-evidenced point, the proxy for where it landed (dot, 95% interval as the whisker; tick = 80th percentile). Evidence: {nf.format(a.evidenced)} of {nf.format(a.casts)} casts
-          ({pct(a.yield, 1)}) over {nf.format(a.series)} series. Lower is better. The Placebo row is the model scored against time-shifted, deliberately wrong evidence.
+          ({pct(a.yield, 1)}); those {nf.format(a.casts)} casts come from {nf.format(a.series)} series. Lower is better. The Placebo row is the model scored against time-shifted, deliberately wrong evidence.
         </p>
         <ErrorPlot rows={a.errors} floor={a.noise_floor_m} />
         {a.noise_floor_m != null && (

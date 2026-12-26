@@ -686,7 +686,7 @@ def calibration_page() -> dict[str, Any]:
                 for lvl in ("68", "90"):
                     L = r["levels"][lvl]
                     cov.append({"estimator": est, "rule": rule, "nominal": L["nominal"], "observed": _r(L["observed"]),
-                                "ci": [_r(x) for x in L.get("ci") or []], "n": ed["scored_casts"],
+                                "ci": [_r(x, 4) for x in L.get("ci") or []], "n": ed["scored_casts"],
                                 "semi_major_m": L.get("semi_major_m_median"), "semi_minor_m": L.get("semi_minor_m_median")})
         out["abilities"][a["ability"]] = {
             "casts": a["casts_in_scope"], "series": a["series_with_casts"],

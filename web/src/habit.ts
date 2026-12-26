@@ -70,7 +70,10 @@ export function habitCover(card: Card): string {
     : `Each spot of their plan comes from fewer than ${h.floor} of ${base}`;
   const league = `the league's usual ${h.league_k === 1 ? "spot" : `${h.league_k} spots`} in ${nf.format(h.m_league)}`;
   const hidden = h.hidden ? ` ${plural(h.hidden, "spot")} under ${h.floor} of their rounds ${h.hidden === 1 ? "is" : "are"} hidden.` : "";
-  return `${theirs}; ${league}. Their count is on the rounds their spots were learned from, so it flatters them; the check above does not.${hidden}`;
+  const caveat = k
+    ? " Their count is on the rounds their spots were learned from, so it flatters them. The check above scores later series, for all teams together."
+    : "";
+  return `${theirs}; ${league}.${caveat}${hidden}`;
 }
 
 export function habitHeldHeading(h: Habit): string {

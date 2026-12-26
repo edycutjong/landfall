@@ -25,10 +25,16 @@ export function interval(lo: number | null | undefined, hi: number | null | unde
 }
 
 /** The interval clause of a held-out line; never prints an interval nobody computed. */
-export function heldoutInterval(h: { lo: number | null; hi: number | null; n_series: number }): string {
-  return hasInterval(h.lo, h.hi)
-    ? `95% interval ${interval(h.lo, h.hi)}`
-    : `no interval: ${plural(h.n_series, "series", "series")}, under the 5 a bootstrap needs`;
+export function heldoutInterval(h: { lo: number | null; hi: number | null; n_series: number; hit?: number; n_rounds?: number }): string {
+  if (!hasInterval(h.lo, h.hi)) return `no interval: ${plural(h.n_series, "series", "series")}, under the 5 a bootstrap needs`;
+  // a bootstrap with no spread (every draw the same rate) sizes nothing: say why instead of printing "0.0–0.0%"
+  if (Math.round(h.lo! * 1000) === Math.round(h.hi! * 1000)) {
+    const n = h.n_rounds != null ? ` ${nf.format(h.n_rounds)}` : "";
+    if (h.hit === 0) return `no spread: none of the${n} held-out rounds was hit, so the bootstrap cannot size the uncertainty`;
+    if (h.hit === 1) return `no spread: all of the${n} held-out rounds were hit, so the bootstrap cannot size the uncertainty`;
+    return "no spread: every bootstrap draw gave the same rate, so it cannot size the uncertainty";
+  }
+  return `95% interval ${interval(h.lo, h.hi)}`;
 }
 
 export function secs(x: number | null | undefined, digits = 1): string {
@@ -120,9 +126,9 @@ export function elsewhereSentence(card: Card): string {
 export function verdictShort(card: Card): string {
   switch (card.verdict.reading) {
     case "habit":
-      return "Teams' own spots beat other teams' on held-out series.";
+      return "Teams' own spots beat the league's usual spots on held-out series.";
     case "same_as_league":
-      return "League spots: on held-out series, teams' own spots did no better than other teams'.";
+      return "League spots: on held-out series, teams' own spots did not measurably beat the league's usual spots.";
     default:
       return "League spots: held-out tests found no team habit for this throw.";
   }
@@ -159,7 +165,12 @@ export function verdictSentence(card: Card): string {
     return `${base}, all maps and sides pooled: a team's own spots from its other series did not catch measurably more of its held-out rounds than other teams' usual spots on the same map and side, with the same number of spots (${pp(
       tl.point,
     )} [${pp(tl.lo)}, ${pp(tl.hi)}]; series split at random, not by date).`;
-  return `${base}: no team habit found; a team's own spots did no better than other teams' or the league's.`;
+  const tn = v.team_minus_null;
+  return `${base}, all maps and sides pooled: no team habit found; a team's own spots from its other series did not catch measurably more of its held-out rounds than another team's spots (${pp(
+    tn.point,
+  )} [${pp(tn.lo)}, ${pp(tn.hi)}], on rounds with another team to compare) or the league's usual spots (${pp(tl.point)} [${pp(tl.lo)}, ${pp(
+    tl.hi,
+  )}]); series split at random, not by date.`;
 }
 
 export function opponentSentence(f: Focus): string {

@@ -293,7 +293,7 @@ export function HabitsPage({ reduced, stamp, synthetic = false, onOpponent }: { 
                         <span className={s.league_rank == null ? "habit-badge habit-own" : "habit-badge habit-league"}>{s.league_rank == null ? "not a league usual" : "league's usual too"}</span>
                         <span className="habit-spot-t">
                           {s.n_rounds} of their {nf.format(card.plan.n_rounds)} rounds · {s.n_series} series
-                          {s.t_q1 != null && s.t_q3 != null ? ` · cast ${s.t_q1.toFixed(0)}–${s.t_q3.toFixed(0)} s after round start` : ""}
+                          {s.t_q1 != null && s.t_q3 != null ? ` · half cast ${s.t_q1.toFixed(0)}–${s.t_q3.toFixed(0)} s after round start` : ""}
                         </span>
                       </button>
                     </li>
