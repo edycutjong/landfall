@@ -746,7 +746,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             </text>
           ) : (
             <text className="clock-t settled">
-              {nf.format(card.n_casts)} casts <tspan className="clock-sub">· {nf.format(card.plan.n_series)} series · {card.mode === "scout" ? `${card.scout?.team ?? "Cloud9 GC"} only` : "every team"}</tspan>
+              {nf.format(card.n_casts)} casts <tspan className="clock-sub">· {nf.format(card.plan.n_series)} series · {card.mode === "scout" ? `${card.scout?.team ?? "Cloud9 GC"} only` : card.mode === "habit" ? `${card.habit?.team.label ?? "one team"} only` : "every team"}</tspan>
             </text>
           )}
         </g>
@@ -757,7 +757,7 @@ export function Chart({ card, base, revealKey, reduced, active, selected, onHove
             <circle cx={5} cy={-5} r={4.5} fill={C.before} />
             <text x={16}>where the caster stood</text>
             <circle cx={214} cy={-5} r={7} fill="none" stroke={C.after} strokeWidth={2.2} />
-            <text x={228}>{card.mode === "scout" ? "our spot" : "spot to clear"}, {card.plan.radius_m} m</text>
+            <text x={228}>{card.mode === "scout" ? "our spot" : card.mode === "habit" ? "their spot" : "spot to clear"}, {card.plan.radius_m} m</text>
             <path d="M398,0 L408,-12 M398,0 L414,-4" stroke={C.ink} strokeDasharray="2 2" />
             <text x={420}>aim spread</text>
             <text x={520} className="kx">×</text>

@@ -129,6 +129,37 @@ def scout_scope(ability: str = Query(...), phase: str = Query(...), map: str = Q
 
 
 @lru_cache(maxsize=1)
+def _habit_scopes() -> dict:
+    return engine.habit_scopes(_store(), _names())
+
+
+@app.get("/api/habit/scopes")
+def habit_scopes() -> dict:
+    _ready()
+    return _habit_scopes()
+
+
+@lru_cache(maxsize=64)
+def _habit(ability: str, mp: str, side: str, team: str) -> dict:
+    return engine.habit_card(_store(), _names(), ability, mp, side, team)
+
+
+@app.get("/api/habit/scope")
+def habit_scope(ability: str = Query(...), map: str = Query(...), side: str = Query(...),  # noqa: A002 - API field name
+                team: str = Query(...)) -> JSONResponse:
+    _ready()
+    try:
+        card = _habit(ability, map, side, team)
+    except KeyError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    if not card["plan_matches_store"]:
+        raise HTTPException(status_code=409, detail="recomputed plan differs from the stored product table; rerun make setups")
+    return JSONResponse(card)
+
+
+@lru_cache(maxsize=1)
 def _views() -> dict:
     return engine.demo_views(_store(), _names())
 

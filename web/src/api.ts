@@ -105,8 +105,62 @@ export interface Card {
   timing: { reference: string; scope: (TimingStats & { map: string; side: string }) | null; pooled: TimingStats } | null;
   calibration: { verdict: string; abilities: Record<string, { model_median_m: number; medrange_median_m: number | null; n: number }> };
   names: "anon" | "real";
-  mode?: "scout";
+  mode?: "scout" | "habit";
   scout?: Scout;
+  habit?: Habit;
+}
+
+/** Habit view (docs/PREPLANT.md): one opponent's own pre-plant plan beside the league's usual spots, plus the
+ * date-ordered check pooled over every team's scopes of the ability. */
+export interface Habit {
+  team: { key: string; label: string };
+  k_full: number;
+  hidden: number;
+  m_full: number;
+  league_k: number;
+  m_league: number;
+  shared_spots: number;
+  floor: number;
+  check: {
+    ability: {
+      hit_team: number;
+      hit_league: number;
+      team_minus_league: Interval;
+      team_minus_null: Interval;
+      corrected: { level: number; team_minus_league: Interval; team_minus_null: Interval | null; both_above_zero: boolean } | null;
+      n_rounds: number;
+      n_series: number;
+      n_team_scopes: number;
+    };
+    pooled: { n_abilities: number; team_minus_league: Interval; n_rounds: number; n_series: number; holds: boolean };
+    cut50: { team_minus_league: Interval | null; holds: boolean };
+    cut_date: string;
+    train_series: number;
+    test_series: number;
+    protocol: string;
+  };
+}
+
+export interface HabitScope {
+  ability: string;
+  map: string;
+  side: Side;
+  team: string;
+  label: string;
+  k: number;
+  n_rounds: number;
+  n_series: number;
+  cover: number;
+}
+
+export interface HabitScopesResponse {
+  ran: boolean;
+  served: string[];
+  abilities: Record<string, { label: string; agent: string }>;
+  scopes: HabitScope[];
+  default: HabitScope | null;
+  floor: number;
+  min_spot_rounds: number;
 }
 
 /** Self-scout block (Cloud9 GC): our plan's overlap with the league plan and the leave-one-series-out check. */
@@ -256,4 +310,7 @@ export const api = {
   views: (s?: AbortSignal) => get<ViewsResponse>("/api/demo/views", s),
   health: (s?: AbortSignal) => get<Health>("/api/health", s),
   calibration: (s?: AbortSignal) => get<CalibrationResponse>("/api/calibration", s),
+  habitScopes: (s?: AbortSignal) => get<HabitScopesResponse>("/api/habit/scopes", s),
+  habitScope: (q: { ability: string; map: string; side: Side; team: string }, s?: AbortSignal) =>
+    get<Card>(`/api/habit/scope?${new URLSearchParams(q).toString()}`, s),
 };

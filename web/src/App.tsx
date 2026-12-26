@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError, api, type Card, type DemoView, type Health, type MapBase, type Phase, type ScopesResponse, type ScoutScope, type ScoutScopesResponse, type Side, type ViewsResponse } from "./api";
 import { CalibrationPage } from "./Calibration";
+import { ChipGroup } from "./ChipGroup";
+import { HabitsPage } from "./Habits";
 import { CLOCK_MS, Chart } from "./Chart";
 import { FLOOR_DEFAULT, FLOOR_MAX, FLOOR_MIN, applyFloor, floorSentence } from "./floor";
 import {
@@ -28,7 +30,7 @@ import {
   verdictShort,
 } from "./format";
 
-type View = "opponent" | "scout" | "calibration";
+type View = "opponent" | "scout" | "habits" | "calibration";
 
 interface Sel {
   ability: string;
@@ -54,7 +56,7 @@ function usePrefersReducedMotion(): boolean {
 function readHash(): Partial<Sel> & { view?: View } {
   const p = new URLSearchParams(window.location.hash.replace(/^#/, ""));
   const out: Partial<Sel> & { view?: View } = {};
-  if (p.get("view") === "scout" || p.get("view") === "calibration") out.view = p.get("view") as View;
+  if (p.get("view") === "scout" || p.get("view") === "habits" || p.get("view") === "calibration") out.view = p.get("view") as View;
   if (p.get("ability")) out.ability = p.get("ability")!;
   if (p.get("phase") === "post" || p.get("phase") === "pre") out.phase = p.get("phase") as Phase;
   if (p.get("map")) out.map = p.get("map")!;
@@ -112,6 +114,12 @@ export function App() {
           setLoading(false);
           return;
         }
+        if (hh.view === "habits") {
+          setView("habits");
+          setSel({ ability: d.ability, phase: d.phase, map: d.map, side: d.side, team: null });
+          setLoading(false);
+          return;
+        }
         if (hh.view === "scout" && sc?.default) {
           const want = { ability: hh.ability, phase: hh.phase, map: hh.map, side: hh.side };
           const sd = sc.default;
@@ -137,7 +145,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (!sel || view === "calibration") return;
+    if (!sel || view === "calibration" || view === "habits") return;
     const ac = new AbortController();
     setLoading(true);
     const req = view === "scout" ? api.scoutScope(sel, ac.signal) : api.scope(sel, ac.signal);
@@ -199,6 +207,11 @@ export function App() {
     if (v === "calibration") {
       setCalAbility(target?.ability ?? card?.scope.ability ?? sel?.ability ?? null);
       setView("calibration");
+      return;
+    }
+    if (v === "habits") {
+      if (view === "opponent" && sel) lastOpp.current = sel;
+      setView("habits");
       return;
     }
     if (v === "scout") {
@@ -279,6 +292,9 @@ export function App() {
           <button type="button" role="tab" aria-selected={view === "scout"} className="tab tab-c9" disabled={!scout} title={scout ? undefined : `No ${selfTeam} rounds in this store`} onClick={() => goView("scout")}>
             Self-scout <span className="tab-team">{selfTeam}</span>
           </button>
+          <button type="button" role="tab" aria-selected={view === "habits"} className="tab" title="Pre-plant setup habits: one opponent's own spots vs the league's, checked on later series" onClick={() => goView("habits")}>
+            Setup habits
+          </button>
           <button type="button" role="tab" aria-selected={view === "calibration"} className="tab" onClick={() => goView("calibration")}>
             Calibration
           </button>
@@ -321,6 +337,8 @@ export function App() {
 
       {view === "calibration" ? (
         <CalibrationPage ability={calAbility} onAbility={setCalAbility} abilities={scopes?.abilities ?? {}} demo={demo} />
+      ) : view === "habits" ? (
+        <HabitsPage reduced={reduced} stamp={synthetic ? "Synthetic data · not GRID" : null} />
       ) : (
         <>
           {scopes && sel && (
@@ -445,58 +463,6 @@ function isCurrent(v: DemoView, view: View, sel: Sel | null, calAbility: string 
   if (!sel) return false;
   const same = sel.ability === v.ability && sel.phase === v.phase && sel.map === v.map && sel.side === v.side;
   return v.kind === "self-scout" ? view === "scout" && same : view === "opponent" && same && sel.team === (v.team ?? null);
-}
-
-function ChipGroup(props: {
-  label: string;
-  value: string;
-  options: { value: string; label: string; hint?: string; enabled: boolean }[];
-  onChange: (v: string) => void;
-  note?: string;
-}) {
-  const { label, value, options, onChange, note } = props;
-  const onKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-    const group = e.currentTarget;
-    const en = options.filter((o) => o.enabled);
-    const i = en.findIndex((o) => o.value === value);
-    const n = en[(i + (e.key === "ArrowRight" ? 1 : en.length - 1)) % en.length];
-    e.preventDefault();
-    if (!n) return;
-    onChange(n.value);
-    requestAnimationFrame(() => (group.querySelector(`[data-v="${n.value}"]`) as HTMLElement | null)?.focus());
-  };
-  const hasDisabled = options.some((o) => !o.enabled);
-  const rowRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const row = rowRef.current;
-    const btn = row?.querySelector<HTMLElement>('[aria-checked="true"]');
-    if (row && btn && row.scrollWidth > row.clientWidth) row.scrollLeft = btn.offsetLeft - row.offsetLeft - row.clientWidth / 2 + btn.offsetWidth / 2;
-  }, [value]);
-  return (
-    <div className="chipgroup" role="radiogroup" aria-label={label} onKeyDown={onKey}>
-      <span className="chipgroup-label">{label}</span>
-      <div className="chips" ref={rowRef}>
-        {options.map((o) => (
-          <button
-            key={o.value}
-            type="button"
-            role="radio"
-            data-v={o.value}
-            aria-checked={o.value === value}
-            tabIndex={o.value === value ? 0 : -1}
-            className="chip"
-            disabled={!o.enabled}
-            onClick={() => onChange(o.value)}
-          >
-            {o.label}
-            {o.hint && <span className="chip-hint">{o.hint}</span>}
-          </button>
-        ))}
-      </div>
-      {note && hasDisabled && <span className="chip-note">{note}</span>}
-    </div>
-  );
 }
 
 function Log(props: {

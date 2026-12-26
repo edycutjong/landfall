@@ -443,6 +443,159 @@ def scout_card(store: Store, names: Names, ability: str, phase: str, mp: str, si
     }
 
 
+# ---------------------------------------------------------------- habit view: team vs league (docs/PREPLANT.md)
+
+# Labels for the 14 setup-utility abilities of the pre-plant check. Which of them the habit view shows is read from
+# evidence/preplant.json "served" (the protocol's rule), never chosen here.
+HABIT_LABELS = {
+    "alarmbot": ("Alarmbot", "Killjoy"), "arc-rose": ("Arc rose", "Vyse"), "cyber-cage": ("Cyber cage", "Cypher"),
+    "nanoswarm": ("Nanoswarm", "Killjoy"), "poison-cloud": ("Poison cloud", "Viper"), "razorvine": ("Razorvine", "Vyse"),
+    "rendezvous": ("Rendezvous", "Chamber"), "shear": ("Shear", "Vyse"), "sonic-sensor": ("Sonic sensor", "Deadlock"),
+    "spycam": ("Spycam", "Cypher"), "toxic-screen": ("Toxic screen", "Viper"), "trademark": ("Trademark", "Chamber"),
+    "trapwire": ("Trapwire", "Cypher"), "turret": ("Turret", "Killjoy"),
+}
+HABIT_PHASE = "pre"
+
+
+def _preplant() -> dict[str, Any] | None:
+    try:
+        return evidence("preplant")
+    except FileNotFoundError:
+        return None
+
+
+def _habit_check(pp: dict[str, Any], ability: str) -> dict[str, Any]:
+    m, s50 = pp["main"], pp["sensitivity_cut50"]
+    a, p = m["per_ability"][ability], m["primary"]
+    return {
+        "ability": {"hit_team": a["hit_team"]["rate"], "hit_league": a["hit_league"]["rate"],
+                    "team_minus_league": a["team_minus_league"], "team_minus_null": a["team_minus_null"],
+                    "corrected": a["bonferroni"], "n_rounds": a["n_test_rounds"], "n_series": a["n_test_series"],
+                    "n_team_scopes": a["n_team_scopes"]},
+        "pooled": {"n_abilities": len(pp["abilities"]), "team_minus_league": p["team_minus_league"],
+                   "n_rounds": p["n_test_rounds"], "n_series": p["n_test_series"], "holds": m["holds"]},
+        "cut50": {"team_minus_league": s50["primary"].get("team_minus_league"), "holds": s50["holds"]},
+        "cut_date": m["cut_date"], "train_series": m["train_series"], "test_series": m["test_series"],
+        "protocol": "docs/PREPLANT.md",
+    }
+
+
+def habit_scopes(store: Store, names: Names) -> dict[str, Any]:
+    """Opponents with a stored pre-plant plan (>= OPPONENT_FLOOR rounds) for each ability the check let through."""
+    pp = _preplant()
+    served = [a for a in (pp or {}).get("served", []) if a in HABIT_LABELS]
+    out = []
+    for ab in served:
+        for r in store.query("habit_plans", {"ability": ab, "floor": OPPONENT_FLOOR}):
+            out.append({"ability": ab, "map": r["map"], "side": r["side"], "team": team_key(r["team_id"]),
+                        "label": names.label(r["team_id"]), "k": int(r["k"]), "n_rounds": int(r["n_rounds"]),
+                        "n_series": int(r["n_series"]), "cover": _r(r["cover_share"])})
+    out.sort(key=lambda s: (-s["n_rounds"], -s["n_series"], s["ability"], s["map"], s["side"], s["team"]))
+    labels = {a: {"label": HABIT_LABELS[a][0], "agent": HABIT_LABELS[a][1]} for a in served}
+    return {"ran": pp is not None, "served": served, "abilities": labels,
+            "scopes": out, "default": out[0] if out else None, "floor": OPPONENT_FLOOR,
+            "min_spot_rounds": S.MIN_SPOT_ROUNDS}
+
+
+def habit_card(store: Store, names: Names, ability: str, mp: str, side: str, team: str) -> dict[str, Any]:
+    """One opponent's own pre-plant plan for a served setup-utility ability, beside the league's usual spots.
+
+    The plan is the stored greedy cover of the team's rounds over the scope's team-blind spots (all series),
+    recomputed live and checked against the stored table. The league plan is the same cover over every OTHER team's
+    rounds, forced to the team plan's K (the pre-plant check's comparator). Spots with fewer than MIN_SPOT_ROUNDS of
+    the team's rounds are hidden (the evidence floor) and the cover is recounted without them. The held-out line is
+    the date-ordered check of docs/PREPLANT.md, pooled over every team's scopes of this ability."""
+    pp = _preplant()
+    if pp is None or ability not in pp.get("served", []) or ability not in HABIT_LABELS or side not in SIDES:
+        raise KeyError("unknown habit scope")
+    tid = names.by_key.get(team)
+    if tid is None:
+        raise KeyError("unknown opponent")
+    phase = HABIT_PHASE
+    q = {"ability": ability, "phase": phase, "map": mp, "side": side}
+    setup = store.query("team_plan", {"team": tid, **q})
+    if not setup or int(setup[0]["k"]) == 0:
+        raise LookupError("no stored plan for this opponent here")
+    setup = setup[0]
+    a = _scope_arrays(store, ability, phase, mp, side)
+    keys = list(zip(a["series"].tolist(), a["game"].tolist(), a["rnd"].tolist(), strict=True))
+    centres, lab = S.find_spots(a["xy"], keys)
+    counts = np.bincount(lab[lab >= 0], minlength=len(centres))
+    weight = {i: int(c) for i, c in enumerate(counts)}
+    is_team = a["team"] == tid
+    sel = np.flatnonzero(is_team)
+    rsets = S.round_spot_sets([keys[i] for i in sel], lab[sel])
+    plan = S.greedy_cover(rsets, spot_weight=weight)
+    stored = store.query("team_spots", {"team": tid, **q})
+    matches = (len(plan) == len(stored) and all(
+        int(sp) == int(st["spot_id"]) and abs(centres[sp][0] - st["cx"]) <= CENTRE_TOL_CM
+        and abs(centres[sp][1] - st["cy"]) <= CENTRE_TOL_CM for sp, st in zip(plan, stored, strict=False))
+        and S.covered(rsets, plan) == int(setup["m_rounds"]) and len(rsets) == int(setup["n_rounds"]))
+
+    oth = np.flatnonzero(~is_team)
+    lsets = S.round_spot_sets([(a["team"][i], *keys[i]) for i in oth], lab[oth])
+    league = S.greedy_cover(lsets, k_fixed=len(plan), spot_weight=weight, pad_from=weight) if plan else []
+    m_league = S.covered(rsets, league)
+
+    kept = [st for st in stored if int(st["n_rounds"]) >= S.MIN_SPOT_ROUNDS]
+    kept_ids = [int(st["spot_id"]) for st in kept]
+    rank_of = {sp: i for i, sp in enumerate(kept_ids)}
+    spots, seen = [], set()
+    for i, st in enumerate(kept):
+        sp = int(st["spot_id"])
+        mem = sel[lab[sel] == sp]
+        heading = _circ_mean_deg(a["bx"][mem], a["by"][mem]) if st["aim_spread_deg"] is not None else None
+        new = {u for u, ss in rsets.items() if sp in ss} - seen
+        seen |= new
+        spots.append({"rank": i, "x": float(st["cx"]), "y": float(st["cy"]), "n_casts": int(st["n_casts"]),
+                      "n_rounds": int(st["n_rounds"]), "n_series": int(st["n_series"]), "t_q1": _r(st["t_q1"], 1),
+                      "t_q3": _r(st["t_q3"], 1), "spread_m": _r(st["spread_cm"] / 100.0, 1),
+                      "aim_spread_deg": _r(st["aim_spread_deg"], 1), "lineup": bool(st["lineup"]),
+                      "dt_dmg_med": None, "n_dmg": 0, "heading_deg": _r(heading, 1), "adds_rounds": len(new),
+                      "league_rank": league.index(sp) if sp in league else None})
+    m_kept = S.covered(rsets, kept_ids)
+
+    t_rel = a["t_rel"][sel]
+    plan_rank = np.array([rank_of.get(int(la), -1) for la in lab[sel].tolist()], dtype=int)
+    order = np.argsort(np.where(np.isfinite(t_rel), t_rel, 1e9), kind="stable")
+    xy = a["xy"][sel]
+    casts = {"x": [round(float(v), 0) for v in xy[order, 0]], "y": [round(float(v), 0) for v in xy[order, 1]],
+             "t": [None if not math.isfinite(v) else round(float(v), 1) for v in t_rel[order]],
+             "spot": plan_rank[order].tolist(), "team": [0] * len(order)}
+    chk = _habit_check(pp, ability)
+    ab = chk["ability"]
+    label = names.label(tid)
+    n_series = len({u[0] for u in rsets})
+    return {
+        "scope": {**q, "ability_label": HABIT_LABELS[ability][0], "agent": HABIT_LABELS[ability][1],
+                  "phase_label": PHASES[phase], "side_label": SIDES[side]},
+        "plan": {"k": len(kept), "m_rounds": m_kept, "n_rounds": len(rsets), "n_series": n_series,
+                 "ladder": setup["ladder"], "radius_m": S.SPOT_RADIUS_CM / 100.0, "cover_target": S.COVER_TARGET,
+                 "close_pairs": _close_pairs(kept)},
+        # the card's held-out block is the ability-level date-ordered check, never a per-team number
+        "heldout": {"hit": ab["hit_team"], "lo": ab["team_minus_league"]["lo"], "hi": ab["team_minus_league"]["hi"],
+                    "n_rounds": ab["n_rounds"], "n_series": ab["n_series"]},
+        "plan_matches_store": bool(matches),
+        "spots": spots,
+        "casts": casts,
+        "n_casts": int(len(sel)),
+        "n_in_plan_casts": int((plan_rank >= 0).sum()),
+        "opponents": [],
+        "focus": None,
+        "verdict": {"reading": "habit", "n_test_rounds": ab["n_rounds"], "n_test_series": ab["n_series"],
+                    "team_minus_league": ab["team_minus_league"], "team_minus_null": ab["team_minus_null"],
+                    "hit_team": ab["hit_team"], "hit_league": ab["hit_league"]},
+        "timing": None,
+        "calibration": _calibration(),
+        "names": names.mode,
+        "mode": "habit",
+        "habit": {"team": {"key": team, "label": label}, "k_full": len(plan), "hidden": len(plan) - len(kept),
+                  "m_full": S.covered(rsets, plan), "league_k": len(league), "m_league": m_league,
+                  "shared_spots": sum(1 for s in spots if s["league_rank"] is not None),
+                  "floor": S.MIN_SPOT_ROUNDS, "check": chk},
+    }
+
+
 # ---------------------------------------------------------------- canned views (make demo) + calibration page
 
 def demo_views(store: Store, names: Names) -> dict[str, Any]:

@@ -1542,3 +1542,101 @@ body {
     font-size: 13px;
   }
 }
+
+/* ---------------------------------------------------------------- habit view (docs/PREPLANT.md) */
+.habit-held .section-h {
+  margin: 0 0 6px;
+}
+
+.habit-limits {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0 0 0 12px;
+  border-left: 2px solid var(--rule);
+  color: var(--muted);
+}
+
+.habit-limits li + li {
+  margin-top: 4px;
+}
+
+.habit-spots {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.habit-spot {
+  display: grid;
+  grid-template-columns: 28px auto 1fr;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 4px;
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+
+.habit-spot:hover,
+.habit-spot[aria-pressed="true"] {
+  background: var(--paper-hi);
+}
+
+.habit-spot:active {
+  background: var(--shoal);
+}
+
+.habit-spot-n {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--after);
+  line-height: 1;
+}
+
+.habit-badge {
+  font-family: var(--font-data);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  padding: 2px 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.habit-own {
+  color: var(--paper-hi);
+  background: var(--after);
+}
+
+.habit-league {
+  color: var(--before);
+  border: 1px solid var(--before);
+}
+
+.habit-spot-t {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.habit-empty {
+  max-width: 62ch;
+  margin: 48px auto;
+  padding: 0 24px;
+}
+
+@media (max-width: 1279px) {
+  /* same order as the league card: plan, chart, then the spot ledger */
+  .habit-ledger {
+    order: 3;
+    padding-top: 14px;
+  }
+}
