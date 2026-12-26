@@ -91,7 +91,7 @@ export function CalibrationPage(props: {
 
       {a.gate_rule && (
         <p className="small cal-rule">
-          Gate rule, fixed before the test: {a.gate_rule}. Here c is the contamination estimate: the time-shifted placebo&rsquo;s evidence yield divided by the real yield.
+          Gate rule, fixed before the test: {a.gate_rule}. In the chart, median-range is the &ldquo;Constant range&rdquo; baseline and aim-ray is &ldquo;Aim ray to the floor&rdquo;. Here c is the contamination estimate: the time-shifted placebo&rsquo;s evidence yield divided by the real yield.
         </p>
       )}
 

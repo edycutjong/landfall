@@ -29,7 +29,7 @@ const same = (a: HabitScope, s: Partial<HSel>) => a.ability === s.ability && a.m
 
 /** Habit view (docs/PREPLANT.md): one opponent's own pre-plant spots for a setup ability that passed the date-ordered
  * check, beside the league's usual spots. Nothing is shown for abilities that did not pass. */
-export function HabitsPage({ reduced, stamp }: { reduced: boolean; stamp: string | null }) {
+export function HabitsPage({ reduced, stamp, synthetic = false, onOpponent }: { reduced: boolean; stamp: string | null; synthetic?: boolean; onOpponent?: () => void }) {
   const [scopes, setScopes] = useState<HabitScopesResponse | null>(null);
   const [sel, setSel] = useState<HSel | null>(null);
   const [card, setCard] = useState<Card | null>(null);
@@ -97,12 +97,26 @@ export function HabitsPage({ reduced, stamp }: { reduced: boolean; stamp: string
   if (scopes && !scopes.served.length) {
     return (
       <main className="habit-empty">
-        <h1 className="headline">No habit view on this scope</h1>
+        <h1 className="headline">{synthetic ? "Setup habits needs the real GRID data" : "No habit view on this scope"}</h1>
         <p className="decision">
-          {scopes.ran
-            ? "No setup ability passed the pre-registered date-ordered check, so no team habit is drawn (docs/PREPLANT.md)."
-            : "The pre-plant check (make preplant, docs/PREPLANT.md) has not been run on this store, so no team habit is drawn."}
+          {synthetic
+            ? "This tab sets one team's pre-plant setup spots beside the league's usual spots, and shows an ability only if it passed a date-ordered check written down before the run (docs/PREPLANT.md). The invented league has shock bolt and snake bite casts only, no setup utility, so the check has nothing to run on. The tab stays empty rather than borrow a real result."
+            : scopes.ran
+              ? "No setup ability passed the pre-registered date-ordered check, so no team habit is drawn (docs/PREPLANT.md)."
+              : "The pre-plant check (make preplant, docs/PREPLANT.md) has not been run on this store, so no team habit is drawn."}
         </p>
+        <div className="habit-empty-actions">
+          {onOpponent && (
+            <button type="button" className="print-btn" onClick={onOpponent}>
+              Open the opponent plan
+            </button>
+          )}
+          {synthetic && (
+            <span className="small muted">
+              On your GRID clone, <code>make demo</code> shows this tab with the full-data check, labelled as such.
+            </span>
+          )}
+        </div>
       </main>
     );
   }
@@ -112,6 +126,17 @@ export function HabitsPage({ reduced, stamp }: { reduced: boolean; stamp: string
       <main className="habit-empty">
         <h1 className="headline">No opponent to show here</h1>
         <p className="decision">No team has {scopes.floor} or more rounds of {scopes.served.map((a) => scopes.abilities[a].label.toLowerCase()).join(", ")} before the plant in this store.</p>
+      </main>
+    );
+  }
+
+  // one boot panel until the first card arrives, then controls + chart + card at once (nothing shifts as data lands)
+  if (!card && !err) {
+    return (
+      <main className="stage boot" aria-busy="true">
+        <div className="skeleton" aria-label="Loading">
+          <span>Loading the habit view…</span>
+        </div>
       </main>
     );
   }
@@ -141,12 +166,18 @@ export function HabitsPage({ reduced, stamp }: { reduced: boolean; stamp: string
             onChange={(v) => choose({ side: v as Side })}
             note={`dashed: no team with ${scopes.floor}+ rounds here`}
           />
-          <ChipGroup
-            label="Opponent"
-            value={sel.team}
-            options={teams.map((t) => ({ value: t.team, label: t.label, hint: `${t.n_rounds} rds`, enabled: true }))}
-            onChange={(v) => choose({ team: v })}
-          />
+          <div className="chipgroup">
+            <label className="chipgroup-label" htmlFor="habit-opp">
+              Opponent
+            </label>
+            <select id="habit-opp" className="pick is-set" value={sel.team} onChange={(e) => choose({ team: e.target.value })}>
+              {teams.map((t) => (
+                <option key={t.team} value={t.team}>
+                  {t.label} · {t.n_rounds} rds
+                </option>
+              ))}
+            </select>
+          </div>
         </nav>
       )}
 

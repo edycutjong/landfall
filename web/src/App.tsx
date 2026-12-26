@@ -86,6 +86,7 @@ export function App() {
   const [floor, setFloor] = useState(FLOOR_DEFAULT);
   // canned view V1 opens with the clearing plan already settled (spec: decision + n on the first screen); Replay plays it
   const [instant, setInstant] = useState(false);
+  const [scopeOpen, setScopeOpen] = useState(false);
   const lastOpp = useRef<Sel | null>(null);
   const active = hovered ?? selected;
 
@@ -283,11 +284,14 @@ export function App() {
             <circle cx="17.75" cy="14.5" r="7.4" fill="none" stroke="var(--after)" strokeWidth="2.2" />
           </svg>
           <span className="wordmark">landfall</span>
-          <span className="tagline">where the utility is thrown from · spot picking tested on held-out series</span>
+          <span className="tagline">
+            where the utility is thrown from<span className="tagline-more"> · spot picking tested on held-out series</span>
+          </span>
         </div>
         <nav className="tabs" role="tablist" aria-label="View">
           <button type="button" role="tab" aria-selected={view === "opponent"} className="tab" onClick={() => goView("opponent")}>
-            Scout an opponent
+            <span className="tab-long">Scout an opponent</span>
+            <span className="tab-short">Opponent</span>
           </button>
           <button type="button" role="tab" aria-selected={view === "scout"} className="tab tab-c9" disabled={!scout} title={scout ? undefined : `No ${selfTeam} rounds in this store`} onClick={() => goView("scout")}>
             Self-scout <span className="tab-team">{selfTeam}</span>
@@ -305,9 +309,10 @@ export function App() {
         </span>
       </header>
 
-      {(demo || synthetic || (views && views.views.length > 0)) && (
         <div className={`scopebar${demo || synthetic ? " is-demo" : ""}`}>
-          {synthetic ? (
+          {!health ? (
+            <span className="scopebar-label" />
+          ) : synthetic ? (
             <span className="scopebar-label">
               <strong>Synthetic scope</strong> · {health?.series_loaded ?? "?"} invented series · no GRID file read
             </span>
@@ -334,16 +339,37 @@ export function App() {
             </span>
           )}
         </div>
-      )}
 
       {view === "calibration" ? (
-        <CalibrationPage ability={calAbility} onAbility={setCalAbility} abilities={scopes?.abilities ?? {}} demo={demo} />
+        <>
+          <CalibrationPage ability={calAbility} onAbility={setCalAbility} abilities={scopes?.abilities ?? {}} demo={demo} />
+          <PageFooter synthetic={synthetic} />
+        </>
       ) : view === "habits" ? (
-        <HabitsPage reduced={reduced} stamp={synthetic ? "Synthetic data · not GRID" : null} />
+        <>
+          <HabitsPage reduced={reduced} stamp={synthetic ? "Synthetic data · not GRID" : null} synthetic={synthetic} onOpponent={() => goView("opponent")} />
+          <PageFooter synthetic={synthetic} />
+        </>
+      ) : !card ? (
+        <main className="stage boot" aria-busy="true">
+          <div className="skeleton" aria-label="Loading">
+            <span>Loading the derived store…</span>
+          </div>
+        </main>
       ) : (
         <>
           {scopes && sel && (
-            <nav className="controls" aria-label="Scope">
+            <div className={`scope-wrap${scopeOpen ? " is-open" : ""}`}>
+            <button type="button" className="scope-toggle" aria-expanded={scopeOpen} aria-controls="scope-controls" onClick={() => setScopeOpen((o) => !o)}>
+              <span className="scope-toggle-k">Scope</span>
+              <span className="scope-toggle-v">
+                {titleCase(sel.map)} · {scopes.abilities[sel.ability]?.label ?? sel.ability} · {view === "scout" ? (sel.side === "attacker" ? "us, attacking" : "us, defending") : SIDE_LABEL[sel.side].toLowerCase()} ·{" "}
+                {sel.phase === "post" ? "after the plant" : "before the plant"}
+                {view === "opponent" && card?.focus ? ` · ${card.focus.label}` : ""}
+              </span>
+              <span className="scope-toggle-cta">{scopeOpen ? "Done" : "Change"}</span>
+            </button>
+            <nav id="scope-controls" className="controls" aria-label="Scope">
               <ChipGroup
                 label="Ability"
                 value={sel.ability}
@@ -362,14 +388,30 @@ export function App() {
                 options={(Object.keys(scopes.sides) as Side[]).map((k) => ({ value: k, label: view === "scout" ? (k === "attacker" ? "Us, attacking" : "Us, defending") : SIDE_LABEL[k], enabled: list.some((s) => s.ability === sel.ability && s.phase === sel.phase && s.side === k) }))}
                 onChange={(v) => choose({ side: v as Side })}
               />
+              {view === "opponent" && card && card.mode !== "scout" && card.opponents.length > 0 && (
+                <div className="chipgroup">
+                  <label className="chipgroup-label" htmlFor="opp-pick">
+                    Opponent
+                  </label>
+                  <select id="opp-pick" className={`pick${sel.team ? " is-set" : ""}`} value={sel.team ?? ""} onChange={(e) => choose({ team: e.target.value || null })}>
+                    <option value="">League only</option>
+                    {card.opponents.map((o) => (
+                      <option key={o.key} value={o.key}>
+                        {o.label} · {o.n_rounds} rds
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <ChipGroup
                 label="Map"
                 value={sel.map}
                 options={maps.map((m) => ({ value: m, label: titleCase(m), enabled: has({ map: m }) }))}
                 onChange={(v) => choose({ map: v })}
-                note={view === "scout" ? `dashed: no ${selfTeam} plan here (fewer than 3 of our rounds, or no league card)` : "dashed: under 30 held-out rounds for this choice, so no card"}
+                note={view === "scout" ? `dashed: no ${selfTeam} plan here (fewer than 3 of our rounds, or no league card)` : "dashed: no card (under 30 held-out rounds)"}
               />
             </nav>
+            </div>
           )}
 
           {error && card && (
@@ -436,7 +478,6 @@ export function App() {
                 selected={selected}
                 onHover={setHovered}
                 onSelect={(r) => setSelected((cur) => (cur === r ? null : r))}
-                sel={sel}
                 choose={choose}
                 scoutList={view === "scout" ? scout?.scopes ?? [] : null}
                 scoutFloor={scout?.floor ?? 5}
@@ -476,14 +517,13 @@ function Log(props: {
   selected: number | null;
   onHover: (r: number | null) => void;
   onSelect: (r: number) => void;
-  sel: Sel;
   choose: (q: Partial<Sel>) => void;
   scoutList: ScoutScope[] | null;
   scoutFloor: number;
   abilities: Record<string, { label: string; agent: string }>;
   onCalibration: () => void;
 }) {
-  const { card, floorControl, base, reduced, revealKey, active, selected, onHover, onSelect, sel, choose, scoutList, scoutFloor, abilities } = props;
+  const { card, floorControl, base, reduced, revealKey, active, selected, onHover, onSelect, choose, scoutList, scoutFloor, abilities } = props;
   const sc = card.mode === "scout" ? card.scout ?? null : null;
   const h = sc ? scoutHeadline(card) : headline(card);
   const train = card.plan.m_rounds / card.plan.n_rounds;
@@ -494,6 +534,14 @@ function Log(props: {
   return (
     <aside className="log" aria-label={sc ? "What we give away" : "Clearing plan and evidence"}>
       <div className="plan-block fade-in" key={revealKey} style={{ animationDelay: `${delay}ms` }}>
+        <div className="plan-tools">
+          <button type="button" className="print-btn" onClick={() => window.print()} title="Print this card for the players: tabs, controls and the evidence-floor slider are left off the page">
+            <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M4.5 6V1.75h7V6M4.5 12H2.75a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h10.5a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H11.5M4.5 9.25h7v5h-7z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+            </svg>
+            Print card
+          </button>
+        </div>
         <p className="eyebrow">
           {sc && <span className="eyebrow-team">Self-scout · {sc.team} · </span>}
           {titleCase(s.map)} · thrown by {sc ? (s.side === "attacker" ? "us, attacking" : "us, defending") : s.side === "attacker" ? "attackers" : "defenders"} · {s.ability_label} ({s.agent}) ·{" "}
@@ -519,12 +567,6 @@ function Log(props: {
         ) : (
           <>
             {!card.floorView && <p className="verdict-short">{verdictShort(card)}</p>}
-            {card.spots.length > 0 || !card.floorView ? (
-              <p className="decision">{decisionSentence(card)}</p>
-            ) : (
-              <p className="decision">No spot of the plan was thrown in {card.floorView.floor} or more rounds. Lower the floor to see them.</p>
-            )}
-
             {card.floorView ? (
               <section className="heldout heldout-off" aria-label="Held-out check">
                 <p className="small">
@@ -545,6 +587,11 @@ function Log(props: {
               </p>
             </section>
             )}
+            {card.spots.length > 0 || !card.floorView ? (
+              <p className="decision">{decisionSentence(card)}</p>
+            ) : (
+              <p className="decision">No spot of the plan was thrown in {card.floorView.floor} or more rounds. Lower the floor to see them.</p>
+            )}
             {blurNote(card) && <p className="small blur-note">{blurNote(card)}</p>}
           </>
         )}
@@ -553,19 +600,12 @@ function Log(props: {
       {floorControl}
       {!sc && card.opponents.length > 0 && (
         <section className="opponents" aria-label="Opponent">
-          <h2 className="section-h">Check an opponent against these spots</h2>
-          <div className="chips chips-wrap" role="radiogroup" aria-label="Opponent">
-            <button type="button" role="radio" aria-checked={!sel.team} className="chip" onClick={() => choose({ team: null })}>
-              League
-            </button>
-            {card.opponents.map((o) => (
-              <button key={o.key} type="button" role="radio" aria-checked={sel.team === o.key} className="chip" onClick={() => choose({ team: o.key })}>
-                {o.label}
-                <span className="chip-hint">{o.n_rounds} rds</span>
-              </button>
-            ))}
-          </div>
-          {card.focus ? <p className="focus-line">{opponentSentence(card.focus)}</p> : <p className="small muted">Counts that team's rounds from these league spots. The spots stay the league's.</p>}
+          <h2 className="section-h">{card.focus ? `${card.focus.label} against these spots` : "Check an opponent against these spots"}</h2>
+          {card.focus ? (
+            <p className="focus-line">{opponentSentence(card.focus)}</p>
+          ) : (
+            <p className="small muted">Pick an opponent in the scope controls to count its rounds from these league spots. The spots stay the league&rsquo;s.</p>
+          )}
           {!card.floorView && <p className="small verdict">{verdictSentence(card)}</p>}
         </section>
       )}
@@ -597,7 +637,7 @@ function Log(props: {
                       {sp.league_rank != null ? `Also league spot ${sp.league_rank + 1}` : "Not in the league plan"}
                     </div>
                   )}
-                  <div className="ledger-meta mono">
+                  <div className="ledger-meta">
                     {sp.t_q1 != null && sp.t_q3 != null && (
                       <span>
                         half: {halfRange(sp.t_q1, sp.t_q3)} s {card.scope.phase === "post" ? "after plant" : "after start"}
@@ -700,7 +740,7 @@ function DuelRow({ label, m, n, rate, lo, hi, tone }: { label: string; m: number
       <span className="bar-label">{label}</span>
       <div className="bar-track">
         {lo != null && hi != null && <div className="bar-ci" style={{ left: `${lo * 100}%`, width: `${(hi - lo) * 100}%` }} />}
-        <div className={`bar-fill ${tone === "after" ? "held" : "train"}`} style={{ width: `${rate * 100}%` }} />
+        <div className={`bar-fill ${tone === "after" ? "held" : "train"}`} style={{ transform: `scaleX(${rate})` }} />
       </div>
       <span className="bar-val mono">
         {m}/{n}
@@ -715,7 +755,7 @@ function CoverBars({ train, held, lo, hi }: { train: number; held: number; lo: n
       <div className="bar-row">
         <span className="bar-label">Series used to pick</span>
         <div className="bar-track">
-          <div className="bar-fill train" style={{ width: `${train * 100}%` }} />
+          <div className="bar-fill train" style={{ transform: `scaleX(${train})` }} />
         </div>
         <span className="bar-val mono">{pct(train, 0)}</span>
       </div>
@@ -723,7 +763,7 @@ function CoverBars({ train, held, lo, hi }: { train: number; held: number; lo: n
         <span className="bar-label">Series held out</span>
         <div className="bar-track">
           <div className="bar-ci" style={{ left: `${lo * 100}%`, width: `${(hi - lo) * 100}%` }} />
-          <div className="bar-fill held" style={{ width: `${held * 100}%` }} />
+          <div className="bar-fill held" style={{ transform: `scaleX(${held})` }} />
         </div>
         <span className="bar-val mono">{pct(held, 0)}</span>
       </div>
@@ -794,17 +834,53 @@ function Footer({ card, synthetic, onCalibration }: { card: Card; synthetic: boo
   );
 }
 
+function PageFooter({ synthetic }: { synthetic: boolean }) {
+  return (
+    <footer className="footer footer-page">
+      <p className="excerpt">
+        {synthetic
+          ? "Synthetic data invented by tests/fixtures/synth.py: no GRID file was read, and no number here is a real result."
+          : "Excerpt of licensed GRID-derived analysis, computed on this machine; not for redistribution."}
+      </p>
+    </footer>
+  );
+}
+
 function ErrorState({ error }: { error: { status: number; detail: unknown } }) {
-  const d = error.detail as { error?: string; missing?: string; fix?: string } | null;
+  const d = (error.detail && typeof error.detail === "object" ? error.detail : null) as { error?: string; missing?: string; fix?: string } | null;
+  const text = typeof error.detail === "string" ? error.detail : null;
+  // only the API's own store_missing answer means "build the store"; any other failure says so, instead of sending a
+  // judge to rebuild data that is not the problem
+  if (d?.error === "store_missing") {
+    return (
+      <div className="app error-state">
+        <div className="error-card">
+          <p className="eyebrow">landfall</p>
+          <h1 className="headline">The derived store is not built yet</h1>
+          {d.missing && <p className="mono error-missing">missing: {d.missing}</p>}
+          <p>Set STL_DATA_DIR to your clone of the GRID starter, then build a small store and serve this app in one step (timings in docs/DEMO.md):</p>
+          <pre className="mono">make demo</pre>
+          <p className="small muted">
+            No GRID clone? <code>make demo-synthetic</code> runs the same app on an invented league. The full store: <code>make store &amp;&amp; make setups &amp;&amp; make app</code>.
+          </p>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="app error-state">
       <div className="error-card">
         <p className="eyebrow">landfall</p>
-        <h1 className="headline">The derived store is not built yet</h1>
-        {d?.missing && <p className="mono">missing: {d.missing}</p>}
-        <p>Set STL_DATA_DIR to your clone of the GRID starter, then build the store on this machine:</p>
-        <pre className="mono">make store && make setups && make app</pre>
-        <p className="small muted">{d?.fix ?? `API status ${error.status}`}</p>
+        <h1 className="headline">The local API returned an error</h1>
+        <p>
+          {text ? `${text}. ` : ""}The terminal that runs <code>make app</code> or <code>make demo</code> shows the details.
+        </p>
+        <p>
+          <button type="button" className="print-btn" onClick={() => window.location.reload()}>
+            Reload
+          </button>
+        </p>
+        <p className="small muted">API status {error.status}</p>
       </div>
     </div>
   );
