@@ -130,7 +130,7 @@ On 26 Dec 2026 we rewrote this repo's history once, to remove tables of figures 
 ```bash
 git show --stat 5521f65 15ee02e 988c3b0 30b13dc 2485b9a 11ee573   # the six Junie commits, J1 to J6
 git show 99c0a03 --stat && git show cbfd437 --stat   # protocol first, code second
-make test                                            # 291 Python tests
+make test                                            # 292 Python tests
 cd web && npx vitest run                             # 60 UI tests
 make demo-synthetic                                  # the app with no GRID file, labelled synthetic
 ```

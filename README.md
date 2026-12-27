@@ -143,7 +143,7 @@ reported, 2 fixed (an unused parameter and redundant parentheses) ([`evidence/py
 
 | Check | Result |
 |---|---|
-| Python tests (`make test`) | 291: synthetic fixtures. 2 of them need the live demo's saved answers, so they run only on the author's machine: the league cards repeat the committed held-out figures, and no answer holds an id-like string |
+| Python tests (`make test`) | 292: synthetic fixtures. 2 of them need the live demo's saved answers, so they run only on the author's machine: the league cards repeat the committed held-out figures, and no answer holds an id-like string |
 | UI tests (`cd web && npx vitest run`) | 60 |
 | Browser tests (`make e2e`) | 6 tests, each run on the app and on the hosted invented league, and by the author on the live demo's build before an upload: every ability, phase, side, map and opponent must answer without an error |
 | Hosted builds, served locally (Lighthouse, desktop, 3 runs each) | performance 88-92 (live demo) and 99 (invented data); accessibility, best practices and SEO 100 on both ([`evidence/lighthouse.json`](evidence/lighthouse.json)) |

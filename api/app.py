@@ -6,6 +6,7 @@ derived store outside the repo; the hosted demo is a saved copy of its answers (
 
 from __future__ import annotations
 
+import logging
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -24,6 +25,11 @@ DIST = Path(__file__).resolve().parents[1] / "web" / "dist"
 # which make target writes each evidence file, so a 503 names the right fix
 _MAKE_FOR = {"setups.json": "make setups", "calibration.json": "make calibrate", "ellipse.json": "make ellipse",
              "timing.json": "make preplant", "preplant.json": "make preplant"}
+
+log = logging.getLogger("landfall.api")
+# the exception text names local folders, so it goes to the terminal; an HTTP answer carries only these fixed strings
+_MISSING = "a data file or a setting; the terminal running the server says which one"
+_FIX = "set STL_DATA_DIR to your GRID starter clone, then run: make store && make setups"
 
 app = FastAPI(title="landfall", docs_url=None, redoc_url=None, openapi_url=None)
 # the UI bundle and the card JSON compress about 3:1; a judge on a slow laptop gets the first paint sooner
@@ -44,9 +50,8 @@ def _ready() -> Store:
     try:
         return _store()
     except (StoreMissing, ConfigError) as exc:
-        raise HTTPException(status_code=503, detail={
-            "error": "store_missing", "missing": str(exc),
-            "fix": "set STL_DATA_DIR to your GRID starter clone, then run: make store && make setups"}) from exc
+        log.warning("store not ready: %s", exc)
+        raise HTTPException(status_code=503, detail={"error": "store_missing", "missing": _MISSING, "fix": _FIX}) from exc
 
 
 @app.get("/api/health")
@@ -54,7 +59,8 @@ def health() -> dict:
     try:
         s = _store()
     except (StoreMissing, ConfigError) as exc:
-        return {"status": "store_missing", "missing": str(exc), "scope": scope_name(), "self_team": self_team()}
+        log.warning("store not ready: %s", exc)
+        return {"status": "store_missing", "missing": _MISSING, "scope": scope_name(), "self_team": self_team()}
     h = s.query("health")[0]
     return {"status": "ok", "store": "landfall.duckdb + setups.duckdb", "store_version": h["store_version"],
             "built_at": h["built_at"], "series_loaded": int(h["series_loaded"]), "names": _names().mode,

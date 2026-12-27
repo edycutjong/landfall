@@ -363,6 +363,19 @@ def test_team_alias_match_ignores_case_and_separator_spacing(tmp_path):
     assert _norm("Cloud9 GC") not in [_norm(x) for x in re.split(r"\s*;\s*", "Cloud9 GCx; Other")]
 
 
+def test_store_missing_answers_never_carry_the_local_folder_path(monkeypatch, caplog):
+    def boom():
+        raise api.StoreMissing("no store at /Users/someone/private/landfall.duckdb")
+
+    monkeypatch.setattr(api, "Store", boom)
+    c = TestClient(api.app)
+    health, scopes = c.get("/api/health"), c.get("/api/scopes")
+    assert health.json()["status"] == "store_missing"
+    assert scopes.status_code == 503 and "make store" in scopes.json()["detail"]["fix"]
+    assert "/Users/" not in health.text + scopes.text
+    assert "/Users/someone/private" in caplog.text  # the person running the server still sees it
+
+
 def test_missing_evidence_file_is_a_503_that_names_the_file_not_a_500(client, monkeypatch):
     def boom(name):
         raise FileNotFoundError(2, "No such file", f"/x/evidence/{name}.json")
