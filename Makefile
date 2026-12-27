@@ -97,7 +97,7 @@ demo-synthetic:
 # invented league. Export from a running `make demo-synthetic`. Needs Node, no GRID data. CI builds and deploys this one.
 site:
 	cd web && npx vite build --mode static
-	cp docs/assets/og-image.png site/og-image.png
+	cp docs/assets/og-image.png docs/architecture.html docs/architecture.png site/
 	uv run --frozen python -m scripts.export_static --base http://127.0.0.1:$(PORT) --scope synthetic --out site
 
 # Author steps for the results site (https://landfall.edycu.dev/), kept OUTSIDE the repo in LANDFALL_HOSTED_DIR because its files
@@ -108,7 +108,7 @@ hosted:
 
 real-site:
 	cd web && LANDFALL_SITE_URL=https://landfall.edycu.dev/ npx vite build --mode static --outDir "$(LANDFALL_HOSTED_DIR)/site" --emptyOutDir
-	cp docs/assets/og-image.png "$(LANDFALL_HOSTED_DIR)/site/og-image.png"
+	cp docs/assets/og-image.png docs/architecture.html docs/architecture.png "$(LANDFALL_HOSTED_DIR)/site/"
 	cp -R "$(LANDFALL_HOSTED_DIR)/api" "$(LANDFALL_HOSTED_DIR)/site/api"
 
 # Browser tests. Need a running `make demo-synthetic`, and `make site` for the hosted copy.

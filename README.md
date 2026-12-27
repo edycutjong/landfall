@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/assets/icon.svg" alt="landfall icon" width="120">
+  <img src="docs/assets/icon-animated.svg" alt="landfall icon" width="144">
   <h1>landfall 🎯</h1>
   <p><em>Where VALORANT players stand to set up and throw utility, with the sample size and a held-out check.</em></p>
   <img src="docs/assets/readme-hero-animated.svg" alt="landfall: blue cast points pile up; red rings ink in around the usual spots to clear; the strays fade." width="100%">
@@ -19,6 +19,7 @@
   [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
   [![CI](https://github.com/edycutjong/landfall/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/edycutjong/landfall/actions/workflows/ci.yml)
   [![Release](https://img.shields.io/github/v/release/edycutjong/landfall?sort=semver)](https://github.com/edycutjong/landfall/releases/latest)
+
   [![Open in GitHub Codespaces](https://img.shields.io/badge/Codespaces-open-24292f?style=flat&logo=github)](https://codespaces.new/edycutjong/landfall?quickstart=1)
 
   <p>A VALORANT scouting app for coaches, built on your own clone of the GRID data for <b>Sky's the Limit 2026 (Cloud9 x JetBrains), Category 1</b>.<br/>
@@ -96,7 +97,7 @@ crop of the map still says what it shows.
 
 ## 🏗️ Architecture & Tech Stack
 
-<a href="docs/ARCHITECTURE.md"><img src="docs/architecture.png" alt="landfall architecture, drawn before the placeables were added: it maps where the utility is thrown from, and its own throw model failed its pre-registered test, so no landing is drawn. Your GRID clone streams into a derived DuckDB store outside the repo; the clearing plan (red; post-plant Sova shock bolt, one plan per map and side, 5 series folds: 18.1% of held-out team-rounds, 24.4% on the training folds) and the throw model (stamped GATE FAIL) read it; a local FastAPI server on 127.0.0.1:3107 serves the coach app, and only derived results are hosted, never a GRID file; the scripts write only aggregates to evidence/*.json, and a pre-commit guard checks the names and sizes of the files being committed." width="100%"></a>
+<a href="https://landfall.edycu.dev/architecture.html"><img src="docs/architecture.png" alt="landfall architecture, drawn before the placeables were added: it maps where the utility is thrown from, and its own throw model failed its pre-registered test, so no landing is drawn. Your GRID clone streams into a derived DuckDB store outside the repo; the clearing plan (red; post-plant Sova shock bolt, one plan per map and side, 5 series folds: 18.1% of held-out team-rounds, 24.4% on the training folds) and the throw model (stamped GATE FAIL) read it; a local FastAPI server on 127.0.0.1:3107 serves the coach app, and only derived results are hosted, never a GRID file; the scripts write only aggregates to evidence/*.json, and a pre-commit guard checks the names and sizes of the files being committed." width="100%"></a>
 
 landfall maps where the player stood. Red is its call, from a method scored on held-out series (plans re-picked without a series; the drawn plan uses all series): 18.1% of
 post-plant shock-bolt team-rounds, all maps and sides pooled, came from the plan's spots (24.4% on the training folds). The throw model

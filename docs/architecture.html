@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>landfall: architecture, as built</title>
+<meta name="description" content="How landfall works: GRID clone, ingest, held-out clearing plan, a throw model that failed its gate, and the coach app.">
+<link rel="icon" type="image/svg+xml" href="https://landfall.edycu.dev/icon.svg">
+<meta property="og:title" content="landfall: architecture, as built">
+<meta property="og:url" content="https://landfall.edycu.dev/architecture.html">
+<meta property="og:image" content="https://landfall.edycu.dev/architecture.png">
+<meta name="twitter:card" content="summary_large_image">
 <!-- Diagram: diagram-design skill (Architecture type, secure paved road pattern), landfall skin. Fonts: Newsreader,
      Hanken Grotesk, DM Mono (SIL Open Font License 1.1) from Google Fonts; offline, the page falls back to system faces.
      docs/architecture.png is this SVG rendered at 2x. The schematic map is assets' shared invented chart, not GRID data.
@@ -23,11 +29,17 @@ td{padding:8px 0;border-top:1px solid rgba(30,42,51,.14);color:#4E555B}
 code{font-family:'DM Mono', ui-monospace, Menlo, monospace;font-size:.92em;color:#1E2A33}
 ul{padding-left:20px} li{margin:6px 0}
 .note{font-family:'Newsreader', 'Iowan Old Style', Georgia, serif;font-style:italic;font-size:17px;color:#4E555B;margin-top:16px}
-@media print{.diagram-container{overflow-x:visible} svg{min-width:0}}
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;margin-bottom:16px;font-size:15px}
+.top a{color:#2B5C7E;text-underline-offset:3px;padding:4px 0} .top a:first-child{font-family:'Newsreader', 'Iowan Old Style', Georgia, serif;font-style:italic;font-size:24px;color:#1E2A33;text-decoration:none;margin-right:auto}
+.top a:focus-visible{outline:2px solid #B2321B;outline-offset:3px}
+@media (max-width:640px){body{padding:20px 16px 48px} th,td{display:block;white-space:normal;padding-right:0} td{border-top:0;padding-top:0} code{overflow-wrap:anywhere}}
+@media print{.top{display:none} .diagram-container{overflow-x:visible} svg{min-width:0}}
+td a{color:#2B5C7E}
 </style>
 </head>
 <body>
 <div class="frame">
+<nav class="top" aria-label="landfall"><a href="https://landfall.edycu.dev/">landfall</a><a href="https://landfall.edycu.dev/">Open the live demo</a><a href="https://github.com/edycutjong/landfall">Code on GitHub</a></nav>
 <div class="diagram-container">
 <svg viewBox="0 0 1024 944" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-title architecture-desc">
 <title id="architecture-title">landfall architecture, as built</title>
@@ -344,7 +356,7 @@ ul{padding-left:20px} li{margin:6px 0}
 <text data-fit="evidence" x="380.0" y="796" fill="#1E2A33" font-size="16" font-weight="600" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif" text-anchor="middle">Aggregate evidence</text>
 <text data-fit="evidence" x="380.0" y="812" fill="#1E2A33" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" text-anchor="middle">evidence/*.json · counts, rates, distances · no rows</text>
 </g>
-<path d="M 870,388 L 870,420" stroke="rgba(30,42,51,0.45)" stroke-width="1"/><circle cx="870" cy="388" r="2.2" fill="#1E2A33"/><rect data-node-rect="note" x="764" y="420" width="212" height="212" rx="2" fill="#F6F1E3" stroke="rgba(30,42,51,0.4)" stroke-width="0.8"/><rect x="767" y="423" width="206" height="206" rx="1" fill="none" stroke="rgba(30,42,51,0.18)" stroke-width="0.6"/><text data-fit="note" x="778" y="442" fill="#4E555B" font-size="11.5" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.14em">JUDGE PATH</text><text data-fit="note" x="778" y="464" fill="#1E2A33" font-size="15" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500">make demo</text><text data-fit="note" x="778" y="486" fill="#4E555B" font-size="13" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">reruns this pipeline on a</text><text data-fit="note" x="778" y="502" fill="#4E555B" font-size="13" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">62-series subset of your clone:</text><text data-fit="note" x="778" y="526" fill="#1E2A33" font-size="12.5" font-family="'DM Mono', ui-monospace, Menlo, monospace">1 select</text><text data-fit="note" x="876" y="526" fill="#1E2A33" font-size="12.5" font-family="'DM Mono', ui-monospace, Menlo, monospace">5 calibrate</text><text data-fit="note" x="778" y="542" fill="#1E2A33" font-size="12.5" font-family="'DM Mono', ui-monospace, Menlo, monospace">2 store</text><text data-fit="note" x="876" y="542" fill="#1E2A33" font-size="12.5" font-family="'DM Mono', ui-monospace, Menlo, monospace">6 ellipse</text><text data-fit="note" x="778" y="558" fill="#1E2A33" font-size="12.5" font-family="'DM Mono', ui-monospace, Menlo, monospace">3 setups</text><text data-fit="note" x="876" y="558" fill="#1E2A33" font-size="12.5" font-family="'DM Mono', ui-monospace, Menlo, monospace">7 serve</text><text data-fit="note" x="778" y="574" fill="#1E2A33" font-size="12.5" font-family="'DM Mono', ui-monospace, Menlo, monospace">4 timing</text><text data-fit="note" x="778" y="602" fill="#4E555B" font-size="13" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">served 143.2 s after install,</text><text data-fit="note" x="778" y="618" fill="#4E555B" font-size="13" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">one measured run</text>
+<path d="M 870,388 L 870,420" stroke="rgba(30,42,51,0.45)" stroke-width="1"/><circle cx="870" cy="388" r="2.2" fill="#1E2A33"/><rect data-node-rect="note" x="764" y="420" width="212" height="212" rx="2" fill="#F6F1E3" stroke="rgba(30,42,51,0.4)" stroke-width="0.8"/><rect x="767" y="423" width="206" height="206" rx="1" fill="none" stroke="rgba(30,42,51,0.18)" stroke-width="0.6"/><text data-fit="note" x="778" y="442" fill="#4E555B" font-size="11.5" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.14em">JUDGE PATH</text><text data-fit="note" x="778" y="464" fill="#1E2A33" font-size="15" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500">make demo</text><text data-fit="note" x="778" y="486" fill="#4E555B" font-size="13" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">reruns this pipeline on a</text><text data-fit="note" x="778" y="502" fill="#4E555B" font-size="13" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">62-series subset of your clone:</text><text data-fit="note" x="778" y="526" fill="#1E2A33" font-size="12.5" font-family="'DM Mono', ui-monospace, Menlo, monospace">1 select</text><text data-fit="note" x="876" y="526" fill="#1E2A33" font-size="12.5" font-family="'DM Mono', ui-monospace, Menlo, monospace">5 calibrate</text><text data-fit="note" x="778" y="542" fill="#1E2A33" font-size="12.5" font-family="'DM Mono', ui-monospace, Menlo, monospace">2 store</text><text data-fit="note" x="876" y="542" fill="#1E2A33" font-size="12.5" font-family="'DM Mono', ui-monospace, Menlo, monospace">6 ellipse</text><text data-fit="note" x="778" y="558" fill="#1E2A33" font-size="12.5" font-family="'DM Mono', ui-monospace, Menlo, monospace">3 setups</text><text data-fit="note" x="876" y="558" fill="#1E2A33" font-size="12.5" font-family="'DM Mono', ui-monospace, Menlo, monospace">7 serve</text><text data-fit="note" x="778" y="574" fill="#1E2A33" font-size="12.5" font-family="'DM Mono', ui-monospace, Menlo, monospace">4 timing</text><text data-fit="note" x="778" y="602" fill="#4E555B" font-size="13" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">served 76.0 s after install,</text><text data-fit="note" x="778" y="618" fill="#4E555B" font-size="13" font-family="'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif">one measured run</text>
 <line x1="32" y1="854" x2="992" y2="854" stroke="#1E2A33" stroke-opacity="0.18" stroke-width="0.8"/>
 <text x="44" y="876" fill="#4E555B" font-size="13" font-family="'DM Mono', ui-monospace, Menlo, monospace" font-weight="500" letter-spacing="0.14em">KEY</text>
 <circle cx="94" cy="870" r="2.1" fill="#2B5C7E"/><circle cx="101" cy="875" r="2.1" fill="#2B5C7E"/><circle cx="106" cy="869" r="2.1" fill="#2B5C7E"/><circle cx="111" cy="874" r="2.1" fill="#2B5C7E"/><circle cx="99" cy="867" r="2.1" fill="#2B5C7E"/>
@@ -374,7 +386,8 @@ ul{padding-left:20px} li{margin:6px 0}
 <tr><th>Coach app</th><td><code>web/src/App.tsx</code> (the four tabs), <code>web/src/Habits.tsx</code>, <code>web/src/Chart.tsx</code>, <code>web/src/Calibration.tsx</code>; prebuilt in <code>web/dist</code></td></tr>
 <tr><th>Aggregate evidence</th><td><code>evidence/*.json</code>: counts, rates, distances, times; the throw model's fitted parameter values stay in the derived store</td></tr>
 <tr><th>Data guard</th><td><code>scripts/guard_no_data.py</code> (pre-commit hook, installed by <code>make setup</code>; also <code>.pre-commit-config.yaml</code>) and <code>.gitignore</code>. It checks file names and sizes, not contents</td></tr>
-<tr><th>Judge path</th><td><code>make demo</code> (<code>scripts/demo.py</code>) runs store, setups (verdict, league and product parts), timing, calibration and ellipses on a rule-selected subset of your clone, then serves the app; 143.2 s after install in <code>evidence/bench.json</code>. It writes its data outputs, its evidence included, to <code>$LANDFALL_DEMO_DIR</code>, outside the repo</td></tr>
+<tr><th>Judge path</th><td><code>make demo</code> (<code>scripts/demo.py</code>) runs store, setups (verdict, league and product parts), timing, calibration and ellipses on a rule-selected subset of your clone, then serves the app; 76.0 s after install in <code>evidence/bench.json</code>. It writes its data outputs, its evidence included, to <code>$LANDFALL_DEMO_DIR</code>, outside the repo</td></tr>
+<tr><th>Live demo</th><td><code>scripts/export_static.py</code> saves the server's answers; <code>make site</code> builds the <a href="https://edycutjong.github.io/landfall/">invented-data copy</a> that CI deploys. The author builds the <a href="https://landfall.edycu.dev/">live demo</a> on the full data (<code>make hosted</code>, <code>make real-site</code>) and uploads it from outside the repo, because it holds one mark per cast. Team keys are replaced, cast marks rounded to 10 cm, and any id-like string stops the export</td></tr>
 </table>
 <h2>What the plate's numbers mean</h2>
 <ul>
@@ -382,6 +395,7 @@ ul{padding-left:20px} li{margin:6px 0}
 <li>The figures are the share of team-rounds with that throw that had a cast from the plan's spots: 24.4% on the training folds, 18.1% held out (3,297 team-rounds, 569 series; <code>league</code> in <code>evidence/setups.json</code>).</li>
 <li>The plan the app draws is then learned from all series. Cloud9 GC's self-scout plan is scored leaving one series out at a time (<code>model/selfscout.py</code>).</li>
 <li>On held-out series a team's own habit did not beat a league plan built from other teams' rounds (post-plant shock bolt: −1.1 points, 95% CI −3.0 to +0.9; <code>verdict</code> in <code>evidence/setups.json</code>).</li>
+<li>Placeables were added after this plate was drawn: usual trapwire spots held 45.0% of 21,113 held-out team-rounds, all maps and sides pooled (<code>docs/SETUPS.md</code>, addendum B).</li>
 <li>The map is the same invented schematic as <code>docs/assets/readme-hero.png</code> and <code>docs/assets/og-image.png</code>, not GRID data.</li>
 </ul>
 <h2>Left out of the drawing</h2>
