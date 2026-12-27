@@ -9,7 +9,9 @@
   [![Demo video](https://img.shields.io/badge/🎬_Demo-Video-ef4444?style=for-the-badge)](https://youtu.be/1wLy4ykpeJo)
   [![For judges](https://img.shields.io/badge/⏱️_For_judges-30_seconds-f59e0b?style=for-the-badge)](JUDGE.md)
   [![Devpost](https://img.shields.io/badge/Devpost-Sky's_the_Limit_2026-003e54?style=for-the-badge)](https://cloud9.devpost.com/)
-  [![Architecture](https://img.shields.io/badge/🏗️_Architecture-as_built-8b5cf6?style=for-the-badge)](docs/ARCHITECTURE.md)
+  [![Architecture](https://img.shields.io/badge/🏗️_Architecture-as_built-8b5cf6?style=for-the-badge)](https://landfall.edycu.dev/architecture.html)
+  [![dev.to article](https://img.shields.io/badge/dev.to-The_AI_story-0A0A0A?style=for-the-badge&logo=devdotto&logoColor=white)](https://dev.to/edycutjong/junie-told-us-our-test-was-false-six-junie-cli-tasks-on-a-scouting-app-and-where-the-ai-was-wrong-1i7h)
+  [![X post](https://img.shields.io/badge/Post-landfall-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/edycutjong/status/2137054778920505491)
 
   ![Python](https://img.shields.io/badge/Python_3.11--3.12-3776AB?style=flat&logo=python&logoColor=white)
   ![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?style=flat&logo=duckdb&logoColor=black)
@@ -20,7 +22,7 @@
   [![CI](https://github.com/edycutjong/landfall/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/edycutjong/landfall/actions/workflows/ci.yml)
   [![Release](https://img.shields.io/github/v/release/edycutjong/landfall?sort=semver)](https://github.com/edycutjong/landfall/releases/latest)
 
-  [![Open in GitHub Codespaces](https://img.shields.io/badge/Codespaces-open-24292f?style=flat&logo=github)](https://codespaces.new/edycutjong/landfall?quickstart=1)
+  [![Open in GitHub Codespaces](https://img.shields.io/badge/Codespaces-open-24292f?style=for-the-badge&logo=github)](https://codespaces.new/edycutjong/landfall?quickstart=1)
 
   <p>A VALORANT scouting app for coaches, built on your own clone of the GRID data for <b>Sky's the Limit 2026 (Cloud9 x JetBrains), Category 1</b>.<br/>
   <b>Not tied to one roster:</b> the league plan is learned from every team in the data, so any VALORANT team can use it.<br/>
