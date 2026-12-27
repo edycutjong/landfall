@@ -9,9 +9,9 @@ Expect an acknowledgement within a few days; this is a hackathon project maintai
 ## Scope
 
 - landfall runs locally against your own copy of the licensed GRID data and binds to `127.0.0.1`.
-  It holds no accounts, passwords or payment data. The hosted demo (https://edycutjong.github.io/landfall/)
-  is static files: results derived from GRID data (no GRID file, no player, series, game or team id), and an
-  invented-data copy under `/synthetic/`.
+  It holds no accounts, passwords or payment data. The live demo (https://landfall.edycu.dev/)
+  is static files: results derived from GRID data (no GRID file, no player, series, game or team id). The
+  invented-data copy (https://edycutjong.github.io/landfall/) is static files too.
 - The repository must never contain GRID data, extracts, caches, fitted parameters or secrets.
   `.gitignore`, `scripts/guard_no_data.py` (pre-commit and CI) and gitleaks enforce that.
   If you find any of these in the tree or the history, report it as a vulnerability.

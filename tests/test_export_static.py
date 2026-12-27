@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pytest
 
-from scripts.export_static import ID_LIKE, Refused, collect, static_path
+from scripts.export_static import ID_LIKE, Refused, collect, main, static_path
 
 ROOT = Path(__file__).resolve().parents[1]
-HOSTED = ROOT / "hosted" / "api"
+HOSTED = Path(os.environ.get("LANDFALL_HOSTED_DIR", "~/Data/landfall-derived/hosted")).expanduser() / "api"
+author_only = pytest.mark.skipif(not HOSTED.is_dir(), reason="the results site's answers are kept outside the repo")
 Q = {"ability": "a", "phase": "post", "map": "M 1", "side": "attacker"}
 KEYS = {"A": "0123abcdef", "B": "fedcba3210"}
 
@@ -75,12 +77,18 @@ def test_file_names_do_not_depend_on_query_order():
     assert static_path("/api/scopes") == "api/scopes.json"
 
 
-# ---- the committed real answers (hosted/), checked without any GRID data
+def test_full_answers_are_refused_inside_the_repo():
+    with pytest.raises(SystemExit):
+        main(["--scope", "full", "--out", str(ROOT / "hosted")])
+
+
+# ---- the results site's answers (outside the repo), checked on the author's machine before an upload
 
 def _saved(name: str):
     return json.loads((HOSTED / name).read_text())
 
 
+@author_only
 def test_hosted_cards_repeat_the_committed_evidence_exactly():
     league = json.loads((ROOT / "evidence" / "setups.json").read_text())["league"]
     scopes = _saved("scopes.json")["scopes"]
@@ -100,6 +108,7 @@ def test_hosted_cards_repeat_the_committed_evidence_exactly():
     assert checked == sum(len(p["scopes"]) for a in league.values() for p in a.values())
 
 
+@author_only
 def test_hosted_answers_hold_no_id_path_or_player():
     def strings(o):
         if isinstance(o, dict):

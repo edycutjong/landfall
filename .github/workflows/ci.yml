@@ -178,9 +178,8 @@ jobs:
           path: site/
       - id: pages
         uses: actions/deploy-pages@v5
-      - name: Both live pages answer, and each names its data correctly
+      - name: The live page answers and names its data correctly
         env:
           URL: ${{ steps.pages.outputs.page_url }}
         run: |
-          curl -sSfL --retry 6 --retry-delay 5 --retry-all-errors "${URL%/}/api/health.json" | grep -q '"scope":"full"'
-          curl -sSfL --retry 6 --retry-delay 5 --retry-all-errors "${URL%/}/synthetic/api/health.json" | grep -q '"scope":"synthetic"'
+          curl -sSfL --retry 6 --retry-delay 5 --retry-all-errors "${URL%/}/api/health.json" | grep -q '"scope":"synthetic"'

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ApiError, STATIC, api, type Card, type DemoView, type Health, type MapBase, type Phase, type ScopesResponse, type ScoutScope, type ScoutScopesResponse, type Side, type ViewsResponse } from "./api";
+import { ApiError, INVENTED_DEMO, RESULTS_DEMO, STATIC, api, type Card, type DemoView, type Health, type MapBase, type Phase, type ScopesResponse, type ScoutScope, type ScoutScopesResponse, type Side, type ViewsResponse } from "./api";
 import { CalibrationPage } from "./Calibration";
 import { ChipGroup } from "./ChipGroup";
 import { HabitsPage } from "./Habits";
@@ -283,7 +283,7 @@ export function App() {
         <div className="synth-banner" role="note" aria-label="Synthetic data: not GRID">
           <strong className="synth-banner-h">Synthetic data — not GRID</strong>
           <span className="synth-banner-t">
-            Every team, cast and number on this screen is invented (<code>tests/fixtures/synth.py</code>). For the real data, run <code>make demo</code> on your GRID clone.
+            Every team, cast and number on this screen is invented (<code>tests/fixtures/synth.py</code>). {STATIC ? <a href={RESULTS_DEMO}>See the results on GRID data</a> : <>For the real data, run <code>make demo</code> on your GRID clone.</>}
           </span>
         </div>
       )}
@@ -347,7 +347,7 @@ export function App() {
               {STATIC && (
                 <>
                   {" "}
-                  · saved results, no GRID file here · <a href={`${import.meta.env.BASE_URL}synthetic/`}>invented-data version</a>
+                  · saved results, no GRID file here · <a href={INVENTED_DEMO}>invented-data version</a>
                 </>
               )}
             </span>

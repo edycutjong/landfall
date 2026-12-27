@@ -4,7 +4,7 @@
 
 ## Click path (nothing to install)
 
-1. Open the **[live demo](https://edycutjong.github.io/landfall/)**. It opens on Cypher trapwires, Haven attack: 3 spots, each with
+1. Open the **[live demo](https://landfall.edycu.dev/)**. It opens on Cypher trapwires, Haven attack: 3 spots, each with
    its round count, and 65.5% of 4,784 held-out rounds had a setup from spots picked without their series.
    That is the scope with the most rounds, not a typical one: all trapwire scopes pooled give 45.0%.
 2. Press **Watch every cast in order**. Every cast appears on the plant clock and the red rings close on the usual spots.
@@ -13,7 +13,7 @@
 4. Open **Calibration**. This is the throw model we tried and turned off. It missed its own bar, so no landing is drawn.
 
 The demo shows results derived from the hackathon's GRID data, all 856 series, opponents anonymised; there is no GRID file in it. An
-[invented-data version](https://edycutjong.github.io/landfall/synthetic/) is one click away. The **[video](https://youtu.be/PBdVQRjD-vA)**
+[invented-data version](https://edycutjong.github.io/landfall/) is one click away. The **[video](https://youtu.be/PBdVQRjD-vA)**
 (2:36) was recorded on invented data, before placeables were added.
 
 ## On your own GRID clone (real data)

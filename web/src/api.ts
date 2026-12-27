@@ -311,6 +311,9 @@ export function staticPath(path: string, base: string): string {
 }
 
 export const STATIC = import.meta.env.MODE === "static";
+/** The two hosted copies: the invented league (built by CI) and the results derived from GRID data (uploaded by the author). */
+export const INVENTED_DEMO = "https://edycutjong.github.io/landfall/";
+export const RESULTS_DEMO = "https://landfall.edycu.dev/";
 
 /** Hosted copy: one file per scope holds the league card and, per opponent, their counts and which marks are theirs. */
 export type SavedCard = Card & { by_team: Record<string, { focus: Focus; casts: number[] }> };

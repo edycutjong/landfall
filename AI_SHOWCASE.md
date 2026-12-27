@@ -111,7 +111,7 @@ degraded branch: origin spots only, no landing, no metres. Later phases built th
 
 ## The data claim, worded exactly
 
-No GRID data file was ever committed here or uploaded. Since 27 Dec the live demo shows results derived from it (`hosted/`); we read Cloud9's Discord answers on heatmaps, match summaries and precomputed reports as allowing that. **Claude Code agents wrote and
+No GRID data file was ever committed here or uploaded. The [live demo](https://landfall.edycu.dev/) shows results derived from it; its files, with one mark per cast, are on that site and not in this repo. We read Cloud9's Discord answers on heatmaps, match summaries and not re-uploading the files as allowing that. **Claude Code agents wrote and
 ran code that read the data; what they printed into their sessions was limited to aggregates** (counts, rates, sample
 sizes, fit metrics). Since the live demo was built on 27 Dec, sessions have also displayed what it publishes (spots, map cells, plotted cast marks). That limit was a rule we set, not something a tool enforces; the repo is scanned for data files, but we did not audit the Claude Code session transcripts. The Junie tasks
 ran on synthetic fixtures and read no GRID file. Outside model reviewers were sent code, README or spec text, with the GRID figures withheld by a bundle script. One reviewer's file tools also read the unscrubbed README, screenshots of the app on real data and private working files; none of the raw or derived data files were reached. Data sharing was on in that reviewer's tool when we checked later that day. We then switched on its no-training mode and blocked its access to our files. We have logged that for the licence check rather than hide it.
@@ -130,7 +130,7 @@ On 26 Dec 2026 we rewrote this repo's history once, to remove tables of figures 
 ```bash
 git show --stat 5521f65 15ee02e 988c3b0 30b13dc 2485b9a 11ee573   # the six Junie commits, J1 to J6
 git show 99c0a03 --stat && git show cbfd437 --stat   # protocol first, code second
-make test                                            # 290 Python tests
+make test                                            # 291 Python tests
 cd web && npx vitest run                             # 60 UI tests
 make demo-synthetic                                  # the app with no GRID file, labelled synthetic
 ```

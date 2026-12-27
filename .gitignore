@@ -74,6 +74,8 @@ web/.vite/
 # web/dist/ is committed on purpose: the judge path (make demo) needs no Node (docs/DEMO.md)
 web/*.tsbuildinfo
 /site/
+# the results site holds one mark per cast: it is kept and uploaded from outside the repo (make hosted, make real-site)
+/hosted/
 .audit-requirements.txt
 web/test-results/
 web/playwright-report/

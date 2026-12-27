@@ -1,7 +1,7 @@
 """Freeze the running app into plain files, so the coach app can be hosted without a server.
 
-    uv run python -m scripts.export_static --scope synthetic --out site/synthetic   # make demo-synthetic running
-    uv run python -m scripts.export_static --scope full --out hosted                # make app running on the full store
+    uv run python -m scripts.export_static --scope synthetic --out site   # make demo-synthetic running
+    uv run python -m scripts.export_static --scope full --out <outside the repo>   # make app running on the full store
 
 It asks the running API every question the app can ask and saves each answer as JSON under ``<out>/api``; the app built
 with ``vite build --mode static`` reads those files instead of calling FastAPI (``staticPath`` in web/src/api.ts must
@@ -10,9 +10,8 @@ name files the same way as ``static_path`` here).
 ``--scope`` must match what the API reports on both calls that carry it, so invented and real numbers cannot be mixed up.
 The ``full`` answers are results derived from GRID data: spots, counts, held-out rates and the plotted cast marks. They
 hold no GRID file and no player, series or game id; opponents are "Opponent A, B, ...", team keys are replaced, and cast
-marks are rounded to 10 cm. Cloud9 staff said on Discord that heatmaps and match summaries may be public
-(18 Dec 2026) and that precomputed team reports may be in a public repo with the aggregation script (22 Dec): this is
-that script.
+marks are rounded to 10 cm. They are published on the results site only and never committed: one mark per cast is closer to
+an extract than to an aggregate, so ``full`` refuses to write inside this repo.
 """
 
 from __future__ import annotations
@@ -186,6 +185,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
+    if a.scope == "full" and a.out.resolve().is_relative_to(Path(__file__).resolve().parents[1]):
+        ap.error("the full answers must be written outside this repo")
     if urlsplit(a.base).scheme not in ("http", "https"):
         ap.error("--base must be an http(s) address")
     try:

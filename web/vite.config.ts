@@ -1,7 +1,9 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
-const SITE = "https://edycutjong.github.io/landfall/";
+declare const process: { env: Record<string, string | undefined> };
+
+const SITE = process.env.LANDFALL_SITE_URL ?? "https://edycutjong.github.io/landfall/";
 
 /** Hosted demo only: the boot preloads point at the saved answers, and link previews get an image. */
 const staticPage = (base: string): Plugin => ({
@@ -17,7 +19,7 @@ const staticPage = (base: string): Plugin => ({
 
 // No dev server: the UI is built to web/dist and served by the FastAPI process on PORT (3107) with the API.
 // `vite build --mode static` builds the hosted demo instead (saved answers, no server) into ../site: see `make site`. Its
-// addresses are relative, so the same build serves the GRID results at / and the invented league at /synthetic/.
+// addresses are relative, so it works under any path. `make real-site` builds the same page around the GRID results.
 export default defineConfig(({ mode }) => {
   const hosted = mode === "static";
   const base = hosted ? "./" : "/";

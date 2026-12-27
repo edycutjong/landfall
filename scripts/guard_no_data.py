@@ -18,7 +18,8 @@ BLOCKED_EXTENSION = re.compile(
     r"(?=\.|$)",
     re.IGNORECASE,
 )
-BLOCKED_COMPONENTS = {"stl-hackathon-2026-grid-starter", "landfall-derived", "derived", "meta", "val-ability-supplements"}
+BLOCKED_COMPONENTS = {"stl-hackathon-2026-grid-starter", "landfall-derived", "derived", "meta", "val-ability-supplements",
+                      "hosted"}
 MAX_SIZE = 5_000_000
 
 

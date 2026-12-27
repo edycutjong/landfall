@@ -5,7 +5,7 @@
   <img src="docs/assets/readme-hero-animated.svg" alt="landfall: blue cast points pile up; red rings ink in around the usual spots to clear; the strays fade." width="100%">
   <br/>
 
-  [![Live demo](https://img.shields.io/badge/🚀_Live_demo-real_results-06b6d4?style=for-the-badge)](https://edycutjong.github.io/landfall/)
+  [![Live demo](https://img.shields.io/badge/🚀_Live_demo-real_results-06b6d4?style=for-the-badge)](https://landfall.edycu.dev/)
   [![Demo video](https://img.shields.io/badge/🎬_Demo-Video-ef4444?style=for-the-badge)](https://youtu.be/PBdVQRjD-vA)
   [![For judges](https://img.shields.io/badge/⏱️_For_judges-30_seconds-f59e0b?style=for-the-badge)](JUDGE.md)
   [![Devpost](https://img.shields.io/badge/Devpost-Sky's_the_Limit_2026-003e54?style=for-the-badge)](https://cloud9.devpost.com/)
@@ -34,9 +34,9 @@
 
 ## 📸 See it in Action
 
-**[Open the live demo](https://edycutjong.github.io/landfall/)** (nothing to install). It shows our results on the hackathon's GRID data, all 856 series, with
+**[Open the live demo](https://landfall.edycu.dev/)** (nothing to install). It shows our results on the hackathon's GRID data, all 856 series, with
 opponents anonymised. It is a saved copy: spots, counts, held-out rates and the plotted cast marks, made by [`scripts/export_static.py`](scripts/export_static.py).
-There is no GRID file in it and no player, series or team id. The [invented-data version](https://edycutjong.github.io/landfall/synthetic/) is the same app on the league `make demo-synthetic` makes up.
+There is no GRID file in it and no player, series or team id. Those saved files are on the demo site only, not in this repo. The [invented-data version](https://edycutjong.github.io/landfall/) is the same app on the league `make demo-synthetic` makes up.
 [Watch the video](https://youtu.be/PBdVQRjD-vA) (2:36; recorded on invented data, before placeables were added).
 
 <p align="center">
@@ -107,7 +107,7 @@ behind each box, what the plate's numbers mean and what the drawing leaves out.
 |---|---|---|
 | Ingest | streams the GRID extracts with `zstandard`, keeps `quality == ok`, writes a DuckDB store **outside** the repo | `ingest/`, `sql/` |
 | Model | origin spots, held-out hit rates, pre-registered throw model, nested error ellipses | `model/`, `scripts/` |
-| API | FastAPI on 127.0.0.1:3107. The [live demo](https://edycutjong.github.io/landfall/) has no server: its answers are files saved from this API (`hosted/` on GRID data, `synthetic/` on the invented league) | `api/`, `scripts/export_static.py` |
+| API | FastAPI on 127.0.0.1:3107. The [live demo](https://landfall.edycu.dev/) and its [invented-data version](https://edycutjong.github.io/landfall/) have no server: their answers are files saved from this API | `api/`, `scripts/export_static.py` |
 | UI | React 19 + TypeScript + Vite, built UI committed in `web/dist` | `web/` |
 | Evidence | aggregates only: counts, rates, distances | `evidence/*.json` |
 
@@ -142,9 +142,9 @@ reported, 2 fixed (an unused parameter and redundant parentheses) ([`evidence/py
 
 | Check | Result |
 |---|---|
-| Python tests (`make test`) | 290: synthetic fixtures, plus a check that the hosted league cards repeat the committed held-out figures and no hosted answer holds an id-like string |
+| Python tests (`make test`) | 291: synthetic fixtures. 2 of them need the live demo's saved answers, so they run only on the author's machine: the league cards repeat the committed held-out figures, and no answer holds an id-like string |
 | UI tests (`cd web && npx vitest run`) | 60 |
-| Browser tests (`make e2e`) | 6 tests, each run on the app, on the hosted invented league and on the hosted GRID results: every ability, phase, side, map and opponent must answer without an error |
+| Browser tests (`make e2e`) | 6 tests, each run on the app and on the hosted invented league, and by the author on the live demo's build before an upload: every ability, phase, side, map and opponent must answer without an error |
 | Hosted build, served locally (Lighthouse, desktop, 3 runs) | performance 94, accessibility 100, best practices 100, SEO 100 ([`evidence/lighthouse.json`](evidence/lighthouse.json)) |
 | Judge fast path, GRID clone | 76.0 s from `make demo` to served, **warm uv cache, 62-series subset**, empty output folder, one run on 27 Dec ([`evidence/bench.json`](evidence/bench.json)) |
 | No-data path | `make demo-synthetic`, 35.3 s, invented league ([`evidence/bench_synthetic.json`](evidence/bench_synthetic.json)) |
@@ -164,7 +164,7 @@ reported, 2 fixed (an unused parameter and redundant parentheses) ([`evidence/py
    confirmation, and the origin is where the player stood, not where the device went ([`docs/PREPLANT.md`](docs/PREPLANT.md)).
 5. Error ellipses are the right size on average but are long lanes (19-29 m), not spots.
 6. The 76 s figure is one warm-cache run on 62 series, not a promise for a cold install.
-7. CI has no GRID data, so it cannot re-measure a number. It checks the hosted league cards' held-out figures against `evidence/`; re-measuring needs your own clone.
+7. CI has no GRID data, so it cannot re-measure a number. The live demo's held-out figures are checked against `evidence/` on the author's machine; re-measuring needs your own clone.
 
 ## 🚀 Getting Started
 
@@ -199,11 +199,11 @@ make app-full             # serve the full-scope store on http://127.0.0.1:3107 
 
 The Junie tasks ran on synthetic fixtures and read no GRID file, and Claude Code sessions were told to print aggregates only (a rule we set, not one a tool enforces); they wrote and ran code that read the data.
 
-This repo contains code, documentation and results: `evidence/` (counts, rates, distances) and `hosted/` (the live demo's
-saved answers: spots, counts, held-out rates, map outlines and the plotted cast marks, rounded to 10 cm). It has no GRID file, no player,
-series, game or team id and no fitted model parameters. On the hackathon Discord, Cloud9 staff said heatmaps and match summaries
-may be kept in public materials (18 Dec 2026), that small precomputed team reports may be in a public repo with their aggregation script (22 Dec),
-and that what matters is not re-uploading the files as given (24 Dec). We read that as covering `hosted/`; nobody has reviewed this demo. The GRID data itself is licensed to each participant and is never committed here:
+This repo contains code, documentation and results: `evidence/` (counts, rates, distances). It has no GRID file, no player,
+series, game or team id and no fitted model parameters. The live demo's saved answers (spots, counts, held-out rates, map outlines and
+one plotted mark per cast, rounded to 10 cm) are on the demo site only; `scripts/export_static.py` makes them and refuses to write them here. On the hackathon Discord, Cloud9 staff said heatmaps and match summaries
+may be kept in public materials (18 Dec 2026)
+and that what matters is not re-uploading the files as given (24 Dec). We read that as covering the demo site; nobody has reviewed this demo. The GRID data itself is licensed to each participant and is never committed here:
 
 - Point `STL_DATA_DIR` at your own clone of the official data starter (kept outside this repo).
 - Derived data goes to `LANDFALL_DERIVED_DIR` (default `~/Data/landfall-derived`), also outside the repo; the code refuses a
@@ -224,10 +224,10 @@ then 4 and 5 side by side. Stage 6 runs only on `main`, after all the others pas
 |---|---|
 | 1 Quality | ruff, pytest, TypeScript, vitest, and `web/dist` is the build of this source |
 | 2 Security | no licensed data in the repo, no secrets in the full history (gitleaks), pip-audit, npm audit; CodeQL runs beside it |
-| 3 Build | the pipeline runs on the invented league and its answers are saved as `synthetic/`; the front page is the committed `hosted/` results |
-| 4 Browser tests | Playwright on the app and on both hosted pages |
+| 3 Build | the pipeline runs on the invented league and its answers are saved as the [invented-data demo](https://edycutjong.github.io/landfall/) |
+| 4 Browser tests | Playwright on the app and on the hosted copy |
 | 5 Performance | Lighthouse: performance at least 80, accessibility and best practices at least 90 |
-| 6 Deploy | GitHub Pages, then a check that each live page names its data correctly |
+| 6 Deploy | the invented-data demo to GitHub Pages, then a check that it names its data correctly. The live demo is uploaded by the author |
 
 After a green run on `main`, [`release.yml`](.github/workflows/release.yml) works out the next version from the commit messages
 and, if there is a `feat:` (minor) or `fix:`/`perf:` (patch) commit, publishes a [release](https://github.com/edycutjong/landfall/releases).
