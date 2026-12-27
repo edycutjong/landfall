@@ -41,11 +41,9 @@ There is no GRID file in it and no player, series or team id. Those saved files 
 [Watch the video](https://youtu.be/1wLy4ykpeJo) (2:50; recorded on the live demo with real results).
 
 <p align="center">
-  <img src="docs/broll.gif" alt="landfall on an invented league: Replay the plant clock, invented casts rain in, three red rings lock onto the spots to clear, then the whole answer with its held-out check" width="100%">
-  <br><sub>Recorded on <code>make demo-synthetic</code>: invented data, not GRID. No number or verdict in this loop is a real result;
-  the pointer and the caption bar under the app are added for the clip, and the camera moves are crops of the real screen.
-  On GRID data, held-out tests found no team habit for post-plant snake bite (team 7.7%, league 7.5%, 979 rounds;
-  <a href="docs/SETUPS.md">SETUPS.md</a>).</sub>
+  <img src="docs/broll.gif" alt="landfall live demo, Cypher trapwire on Haven attack: Replay every cast in order, the casts appear by the round clock, then three red rings close on the usual spots, each with its round count" width="100%">
+  <br><sub>Real results, cut from the demo video: Cypher trapwire, Haven, attack, before the plant. The three spots were used in 2,054, 1,192 and 1,202
+  of 4,784 team-rounds. The caption bar and the camera crop are added for the clip, and the last frame is held.</sub>
 </p>
 
 ## 💡 The Problem & Solution

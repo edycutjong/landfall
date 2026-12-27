@@ -27,9 +27,8 @@ The same app (its Setup habits tab stays empty: that check was run on GRID data 
 permanent "SYNTHETIC DATA — not GRID" strip sits above the app, a stamp sits on the chart, and the self-scout team is
 "Home (synthetic)", never Cloud9 GC. Every number it shows is invented and says nothing about any real team. It
 regenerates on every run (deterministic); a clean run served in 35.3 s on an Apple Silicon Mac (10 CPUs),
-dependency install not included (`evidence/bench_synthetic.json`). The README b-roll (`docs/broll.gif`) is recorded
-from this mode: two real presses of "Replay the plant clock"; the camera moves are crops of the real screen, and the
-pointer (headless Chrome draws none) and the caption bar under the frame are added for the clip.
+dependency install not included (`evidence/bench_synthetic.json`). The README clip
+(`docs/broll.gif`) is not from this mode: it is cut from the demo video, recorded on the live demo with real results.
 
 ## Measured
 
