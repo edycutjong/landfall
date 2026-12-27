@@ -8,7 +8,7 @@
   [![Live demo](https://img.shields.io/badge/🚀_Live_demo-real_results-06b6d4?style=for-the-badge)](https://landfall.edycu.dev/)
   [![Demo video](https://img.shields.io/badge/🎬_Demo-Video-ef4444?style=for-the-badge)](https://youtu.be/1wLy4ykpeJo)
   [![For judges](https://img.shields.io/badge/⏱️_For_judges-30_seconds-f59e0b?style=for-the-badge)](JUDGE.md)
-  [![Devpost](https://img.shields.io/badge/Devpost-Sky's_the_Limit_2026-003e54?style=for-the-badge)](https://cloud9.devpost.com/)
+  [![Devpost](https://img.shields.io/badge/Devpost-Sky's_the_Limit_2026-003e54?style=for-the-badge)](https://devpost.com/software/landfall-h8jfnz)
   [![Architecture](https://img.shields.io/badge/🏗️_Architecture-as_built-8b5cf6?style=for-the-badge)](https://landfall.edycu.dev/architecture.html)
   [![dev.to article](https://img.shields.io/badge/dev.to-The_AI_story-0A0A0A?style=for-the-badge&logo=devdotto&logoColor=white)](https://dev.to/edycutjong/junie-told-us-our-test-was-false-six-junie-cli-tasks-on-a-scouting-app-and-where-the-ai-was-wrong-1i7h)
   [![X post](https://img.shields.io/badge/Post-landfall-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/edycutjong/status/2137054778920505491)
