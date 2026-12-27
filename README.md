@@ -22,9 +22,10 @@
   [![Open in GitHub Codespaces](https://img.shields.io/badge/Codespaces-open-24292f?style=flat&logo=github)](https://codespaces.new/edycutjong/landfall?quickstart=1)
 
   <p>A VALORANT scouting app for coaches, built on your own clone of the GRID data for <b>Sky's the Limit 2026 (Cloud9 x JetBrains), Category 1</b>.<br/>
+  <b>Not tied to one roster:</b> the league plan is learned from every team in the data, so any VALORANT team can use it.<br/>
   A coach asks what to clear first; GRID says where the player stood, never where the utility ended up.<br/>
   <b>What a coach gets:</b> pick a map, side and ability; landfall names up to 3 spots players use it from, each with its round count and when the middle half of the casts happen. <b>Placeables come first</b>, because the Category 1 brief gives them priority: Cypher trapwire, Killjoy alarmbot, Vyse shear, Chamber trademark. Every league plan is checked on series held out from learning: usual trapwire spots re-picked without them held <b>45.0%</b> of 21,113 team-rounds, all maps and sides pooled; Haven attack, the scope with the most rounds and the one the app opens on, held 65.5% of 4,784 (<a href="docs/SETUPS.md">SETUPS.md</a>).<br/>
-  <b>It also says no.</b> Before the plant, 1 of 14 setup abilities held up as a team habit on later series: Viper's toxic screen (in later rounds with that cast, teams' own earlier spots were the origin in 72.8% vs the league's 68.0%; 3,143 rounds). Pooled over all 14 the edge is small and fragile; a date-ordered stability check, not a confirmation (<a href="docs/PREPLANT.md">PREPLANT.md</a>). For the four placeables no team habit passed that check, so their cards show the league's spots. After the plant, for shock bolt and snake bite, the same: on random held-out series a team's own spots were not measurably better (shock bolt 15.4% vs 16.5%; snake bite 7.7% vs 7.5%). <b>Self-scout, Cloud9 GC</b> (one view: shear, Lotus, attacking, 7 series): no edge we can prove (held out, our spots caught 46 of 70 rounds, the league's 41 of 70; 95% interval -4.5 to +20.6 points).<br/>
+  <b>It also says no.</b> Before the plant, 1 of 14 setup abilities held up as a team habit on later series: Viper's toxic screen (in later rounds with that cast, teams' own earlier spots were the origin in 72.8% vs the league's 68.0%; 3,143 rounds). Pooled over all 14 the edge is small and fragile; a date-ordered stability check, not a confirmation (<a href="docs/PREPLANT.md">PREPLANT.md</a>). For the four placeables no team habit passed that check, so their cards show the league's spots. After the plant, for shock bolt and snake bite, the same: on random held-out series a team's own spots were not measurably better (shock bolt 15.4% vs 16.5%; snake bite 7.7% vs 7.5%). <b>Self-scout, with Cloud9 GC's past matches as the example</b> (one view: shear, Lotus, attacking, 7 series): no edge we can prove (held out, the team's own spots caught 46 of 70 rounds, the league's 41 of 70; 95% interval -4.5 to +20.6 points).<br/>
   Our own throw model failed its pre-registered test, so landfall draws where the player stood, never where the utility lands or the device sits, and its Calibration page shows the miss. <a href="#-jetbrains-tools-what-each-tool-did">JetBrains: 6 Junie CLI tasks, commits listed below.</a></p>
 
 </div>
@@ -71,8 +72,9 @@ landfall is a coach app with no typing and no chat box. It ships four views:
 
    Pick an opponent and the card counts that team's own rounds from the same spots. It claims no team habit for any of
    the six, because none passed its held-out check.
-2. **Cloud9 GC self-scout** ("what do we give away?"), tested one series at a time with that series left out. Verdict: **not
-   settled**. For shear on Lotus attack, one of our three spots is not a league spot; held out, our spots caught 46 of 70 rounds
+2. **Self-scout** (a team checks its own habits). The example is Cloud9 GC's past matches in the GRID data, tested one series at
+   a time with that series left out. Verdict: **not settled**. For shear on Lotus attack, one of the team's three spots is not a
+   league spot; held out, its own spots caught 46 of 70 rounds
    and the league's 41 of 70 (95% interval -4.5 to +20.6 points, which includes zero) ([`docs/DEMO.md`](docs/DEMO.md)).
 3. **Setup habits, before the plant** (team vs league). One opponent's own Viper toxic-screen spots (red rings) with the
    league's usual spots as dashed blue rings, any spot outside the league's usual ones named, with the middle half of its cast times and how often they also use the league's other spots, and the date-ordered
