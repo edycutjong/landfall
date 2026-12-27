@@ -27,7 +27,7 @@ Blue is what GRID gives (where each ability was cast from); red is landfall’s 
 - The plan the app draws is then learned from all series. Cloud9 GC's self-scout plan is scored leaving one series out at a time (`model/selfscout.py`).
 - On held-out series a team's own habit did not beat a league plan built from other teams' rounds (post-plant shock bolt: −1.1 points, 95% CI −3.0 to +0.9; `verdict` in `evidence/setups.json`).
 - Placeables were added after this plate was drawn: their held-out rates are in `docs/SETUPS.md`, addendum B.
-- The map is the same invented schematic as `docs/assets/readme-hero.png` and `docs/assets/og-image.png`, not GRID data.
+- The map is the same invented schematic as `docs/assets/readme-hero-animated.svg` and `docs/assets/og-image.png`, not GRID data.
 
 ## Left out of the drawing
 
