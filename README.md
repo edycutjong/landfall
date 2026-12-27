@@ -145,7 +145,7 @@ reported, 2 fixed (an unused parameter and redundant parentheses) ([`evidence/py
 | Python tests (`make test`) | 291: synthetic fixtures. 2 of them need the live demo's saved answers, so they run only on the author's machine: the league cards repeat the committed held-out figures, and no answer holds an id-like string |
 | UI tests (`cd web && npx vitest run`) | 60 |
 | Browser tests (`make e2e`) | 6 tests, each run on the app and on the hosted invented league, and by the author on the live demo's build before an upload: every ability, phase, side, map and opponent must answer without an error |
-| Hosted build, served locally (Lighthouse, desktop, 3 runs) | performance 94, accessibility 100, best practices 100, SEO 100 ([`evidence/lighthouse.json`](evidence/lighthouse.json)) |
+| Hosted builds, served locally (Lighthouse, desktop, 3 runs each) | performance 88-92 (live demo) and 99 (invented data); accessibility, best practices and SEO 100 on both ([`evidence/lighthouse.json`](evidence/lighthouse.json)) |
 | Judge fast path, GRID clone | 76.0 s from `make demo` to served, **warm uv cache, 62-series subset**, empty output folder, one run on 27 Dec ([`evidence/bench.json`](evidence/bench.json)) |
 | No-data path | `make demo-synthetic`, 35.3 s, invented league ([`evidence/bench_synthetic.json`](evidence/bench_synthetic.json)) |
 | Data guard | pre-commit hook blocks data, archives and fitted-parameter files |

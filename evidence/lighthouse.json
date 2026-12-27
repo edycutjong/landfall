@@ -1,25 +1,51 @@
 {
- "what": "the hosted build (make site), served locally by web/e2e/serve-site.mjs",
+ "what": "both hosted builds, served locally by web/e2e/serve-site.mjs",
  "config": "lighthouserc.json (desktop)",
  "date": "2026-12-27",
- "runs": [
-  {
-   "performance": 94,
-   "accessibility": 100,
-   "best-practices": 100,
-   "seo": 100
-  },
-  {
-   "performance": 94,
-   "accessibility": 100,
-   "best-practices": 100,
-   "seo": 100
-  },
-  {
-   "performance": 94,
-   "accessibility": 100,
-   "best-practices": 100,
-   "seo": 100
-  }
- ]
+ "live_demo_build_grid_results": {
+  "made_by": "make real-site",
+  "runs": [
+   {
+    "performance": 92,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   },
+   {
+    "performance": 92,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   },
+   {
+    "performance": 88,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   }
+  ]
+ },
+ "invented_data_build": {
+  "made_by": "make site",
+  "runs": [
+   {
+    "performance": 99,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   },
+   {
+    "performance": 99,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   },
+   {
+    "performance": 99,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100
+   }
+  ]
+ }
 }
