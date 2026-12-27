@@ -6,7 +6,7 @@
   <br/>
 
   [![Live demo](https://img.shields.io/badge/🚀_Live_demo-real_results-06b6d4?style=for-the-badge)](https://landfall.edycu.dev/)
-  [![Demo video](https://img.shields.io/badge/🎬_Demo-Video-ef4444?style=for-the-badge)](https://youtu.be/PBdVQRjD-vA)
+  [![Demo video](https://img.shields.io/badge/🎬_Demo-Video-ef4444?style=for-the-badge)](https://youtu.be/1wLy4ykpeJo)
   [![For judges](https://img.shields.io/badge/⏱️_For_judges-30_seconds-f59e0b?style=for-the-badge)](JUDGE.md)
   [![Devpost](https://img.shields.io/badge/Devpost-Sky's_the_Limit_2026-003e54?style=for-the-badge)](https://cloud9.devpost.com/)
   [![Architecture](https://img.shields.io/badge/🏗️_Architecture-as_built-8b5cf6?style=for-the-badge)](docs/ARCHITECTURE.md)
@@ -37,7 +37,7 @@
 **[Open the live demo](https://landfall.edycu.dev/)** (nothing to install). It shows our results on the hackathon's GRID data, all 856 series, with
 opponents anonymised. It is a saved copy: spots, counts, held-out rates and the plotted cast marks, made by [`scripts/export_static.py`](scripts/export_static.py).
 There is no GRID file in it and no player, series or team id. Those saved files are on the demo site only, not in this repo. The [invented-data version](https://edycutjong.github.io/landfall/) is the same app on the league `make demo-synthetic` makes up.
-[Watch the video](https://youtu.be/PBdVQRjD-vA) (2:36; recorded on invented data, before placeables were added).
+[Watch the video](https://youtu.be/1wLy4ykpeJo) (2:50; recorded on the live demo with real results).
 
 <p align="center">
   <img src="docs/broll.gif" alt="landfall on an invented league: Replay the plant clock, invented casts rain in, three red rings lock onto the spots to clear, then the whole answer with its held-out check" width="100%">

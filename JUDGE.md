@@ -13,8 +13,8 @@
 4. Open **Calibration**. This is the throw model we tried and turned off. It missed its own bar, so no landing is drawn.
 
 The demo shows results derived from the hackathon's GRID data, all 856 series, opponents anonymised; there is no GRID file in it. An
-[invented-data version](https://edycutjong.github.io/landfall/) is one click away. The **[video](https://youtu.be/PBdVQRjD-vA)**
-(2:36) was recorded on invented data, before placeables were added.
+[invented-data version](https://edycutjong.github.io/landfall/) is one click away. The **[video](https://youtu.be/1wLy4ykpeJo)**
+(2:50) was recorded on the live demo, with these results.
 
 ## On your own GRID clone (real data)
 
